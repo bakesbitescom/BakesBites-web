@@ -1,0 +1,379 @@
+<!-- ============================================================
+     BAKERY TEAM NOTIFICATIONS — drop-in module
+     Place this <script> just before </body>
+     ============================================================ -->
+<script>
+(function () {
+  'use strict';
+
+  /* ---------------- Config ---------------- */
+  const NOTIF_KEY  = 'bakesbites_bakery_notifications';
+  const MAX_NOTIFS = 100;
+  const CHANNEL    = 'bakesbites-orders';
+
+  let channel = null;
+  try { channel = new BroadcastChannel(CHANNEL); } catch (e) { /* older browser */ }
+
+  const seenIds = new Set();   // dedupe between BroadcastChannel + storage event
+  let originalTitle = document.title;
+
+  /* ---------------- Helpers ---------------- */
+  const $ = (sel, root = document) => (root || document).querySelector(sel);
+
+  function readList() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(NOTIF_KEY) || '[]');
+      return Array.isArray(raw) ? raw : [];
+    } catch (e) { return []; }
+  }
+  function writeList(list) {
+    try { localStorage.setItem(NOTIF_KEY, JSON.stringify(list.slice(0, MAX_NOTIFS))); }
+    catch (e) { /* private mode / quota */ }
+  }
+  function unreadCount() {
+    return readList().reduce((n, x) => n + (x.read ? 0 : 1), 0);
+  }
+  function teamUnlocked() {
+    const btn = document.getElementById('nav-baker');
+    return !!btn && !btn.classList.contains('hidden');
+  }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[c]));
+  }
+  function money(n) { return 'RM' + Number(n || 0).toFixed(2); }
+  function timeAgo(iso) {
+    const t = new Date(iso).getTime();
+    if (!t) return '';
+    const s = Math.max(0, Math.floor((Date.now() - t) / 1000));
+    if (s < 60)     return 'just now';
+    if (s < 3600)   return Math.floor(s / 60) + ' min ago';
+    if (s < 86400)  return Math.floor(s / 3600) + ' hr ago';
+    return Math.floor(s / 86400) + ' day(s) ago';
+  }
+
+  /* ---------------- Notification creation ---------------- */
+  function normalize(order) {
+    order = order || {};
+    const items = Array.isArray(order.items) ? order.items
+                : Array.isArray(order.cart)  ? order.cart : [];
+    const itemCount = items.reduce((s, i) => s + Number(i.qty || i.quantity || 1), 0);
+    const total = Number(
+      order.total ?? order.totalPrice ?? order.amount ?? order.grandTotal ?? 0
+    );
+    return {
+      id:           order.id || order.orderId || ('ORD-' + Date.now()),
+      type:         'new-order',
+      orderId:      order.id || order.orderId || ('ORD-' + Date.now()),
+      customerName: order.customerName || order.name || order.customer || 'Customer',
+      phone:        order.phone || order.contact || '',
+      total:        total,
+      itemCount:    itemCount || 1,
+      items:        items.map(i => ({ name: i.name || i.title || 'Item',
+                                      qty:  Number(i.qty || i.quantity || 1) })),
+      createdAt:    order.createdAt || new Date().toISOString(),
+      read:         false
+    };
+  }
+
+  /**
+   * PUBLIC API — call this whenever an order is submitted.
+   * @param {Object} order
+   */
+  function notifyBakeryTeam(order) {
+    const notif = normalize(order);
+
+    const list = readList();
+    list.unshift(notif);
+    writeList(list);
+
+    seenIds.add(notif.id);
+
+    // Notify other tabs
+    if (channel) {
+      try { channel.postMessage({ type: 'new-order', notif }); } catch (e) {}
+    }
+
+    // Handle locally (this tab)
+    handleIncoming(notif);
+    return notif;
+  }
+
+  /* ---------------- Incoming handler ---------------- */
+  function handleIncoming(notif) {
+    if (!notif || !notif.id) return;
+    if (seenIds.has(notif.id) && notif.__localHandled) return;
+    seenIds.add(notif.id);
+
+    renderBadge();
+    renderPanel();
+
+    if (teamUnlocked()) {
+      showToast(notif);
+      playChime();
+      flashTitle();
+    }
+  }
+
+  /* ---------------- Badge ---------------- */
+  function renderBadge() {
+    const badge = document.getElementById('notif-badge');
+    if (!badge) return;
+    const n = unreadCount();
+    if (n > 0) {
+      badge.textContent = n > 99 ? '99+' : n;
+      badge.classList.remove('hidden');
+    } else {
+      badge.classList.add('hidden');
+    }
+  }
+
+  /* ---------------- Panel ---------------- */
+  function renderPanel() {
+    const panel = document.getElementById('notif-panel');
+    if (!panel) return;
+    const list = readList();
+
+    if (!list.length) {
+      panel.innerHTML =
+        '<div class="p-5 text-center text-xs text-[#7D5A50]">No bakery alerts yet.</div>';
+      return;
+    }
+
+    panel.innerHTML =
+      '<div class="flex items-center justify-between px-3.5 py-2.5 border-b border-[#EEDFCC] sticky top-0 bg-white rounded-t-2xl">' +
+        '<span class="text-xs font-semibold text-[#8B1A24]">Bakery alerts</span>' +
+        '<button id="notif-read-all" class="text-[11px] font-medium text-[#C89B3C] hover:underline">Mark all read</button>' +
+      '</div>' +
+      '<ul class="divide-y divide-[#F3E5D5]">' +
+        list.map(n =>
+          '<li class="px-3.5 py-3 flex gap-2.5 ' + (n.read ? '' : 'bg-[#FFF9EC]') + '">' +
+            '<span class="mt-1 w-2 h-2 rounded-full shrink-0 ' +
+              (n.read ? 'bg-[#E2D5C3]' : 'bg-[#ED2C67]') + '"></span>' +
+            '<div class="min-w-0 flex-1">' +
+              '<p class="text-xs font-semibold text-[#2D1815] truncate">' +
+                esc(n.customerName) + ' &bull; ' + esc(n.orderId) + '</p>' +
+              '<p class="text-[11px] text-[#7D5A50] mt-0.5">' +
+                n.itemCount + ' item(s) &bull; ' + money(n.total) + '</p>' +
+              '<p class="text-[10px] text-[#B39C86] mt-0.5">' + timeAgo(n.createdAt) + '</p>' +
+            '</div>' +
+          '</li>'
+        ).join('') +
+      '</ul>';
+  }
+
+  /* ---------------- Toast ---------------- */
+  function showToast(notif) {
+    let host = document.getElementById('toast-host');
+    if (!host) {
+      host = document.createElement('div');
+      host.id = 'toast-host';
+      host.className = 'fixed bottom-4 right-4 z-[60] flex flex-col gap-2 items-end';
+      document.body.appendChild(host);
+    }
+
+    const el = document.createElement('div');
+    el.className =
+      'animate-fade-slide w-[min(92vw,320px)] rounded-2xl bg-[#8B1A24] text-white ' +
+      'shadow-xl border border-[#F3D27A]/40 p-3.5';
+
+    el.innerHTML =
+      '<div class="flex items-start gap-2.5">' +
+        '<div class="w-8 h-8 rounded-full bg-[#C89B3C] flex items-center justify-center shrink-0">' +
+          '<i data-lucide="bell-ring" class="w-4 h-4"></i>' +
+        '</div>' +
+        '<div class="min-w-0 flex-1">' +
+          '<p class="text-sm font-semibold leading-tight">New order received</p>' +
+          '<p class="text-xs text-[#FDE8B4]/90 mt-0.5 break-words">' +
+            esc(notif.customerName) + ' &bull; ' + esc(notif.orderId) + '<br>' +
+            notif.itemCount + ' item(s) &bull; ' + money(notif.total) +
+          '</p>' +
+          '<div class="flex gap-2 mt-2.5">' +
+            '<button data-go-baker class="px-2.5 py-1 rounded-lg bg-[#C89B3C] hover:bg-[#B5892E] text-[11px] font-semibold transition">View order</button>' +
+            '<button data-dismiss class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[11px] font-medium transition">Dismiss</button>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+
+    host.appendChild(el);
+    if (window.lucide) lucide.createIcons();
+
+    el.querySelector('[data-dismiss]').addEventListener('click', () => el.remove());
+    el.querySelector('[data-go-baker]').addEventListener('click', () => {
+      const bakerBtn = document.getElementById('nav-baker');
+      if (bakerBtn) bakerBtn.click();
+      el.remove();
+    });
+
+    // auto-dismiss after 12s
+    setTimeout(() => { if (el.isConnected) el.remove(); }, 12000);
+  }
+
+  /* ---------------- Chime (no audio file needed) ---------------- */
+  function playChime() {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      const ctx = new AC();
+      const now = ctx.currentTime;
+      [880, 1174.66].forEach((freq, i) => {
+        const osc  = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = freq;
+        const t = now + i * 0.16;
+        gain.gain.setValueAtTime(0.0001, t);
+        gain.gain.exponentialRampToValueAtTime(0.12, t + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.28);
+        osc.connect(gain).connect(ctx.destination);
+        osc.start(t);
+        osc.stop(t + 0.3);
+      });
+      setTimeout(() => { try { ctx.close(); } catch (e) {} }, 900);
+    } catch (e) { /* autoplay blocked */ }
+  }
+
+  /* ---------------- Title flash ---------------- */
+  let titleTimer = null;
+  function flashTitle() {
+    if (titleTimer) return;
+    let on = false;
+    titleTimer = setInterval(() => {
+      document.title = on ? '🔔 New order!' : originalTitle;
+      on = !on;
+    }, 900);
+
+    const stop = () => {
+      if (titleTimer) { clearInterval(titleTimer); titleTimer = null; }
+      document.title = originalTitle;
+      document.removeEventListener('visibilitychange', onVis);
+      window.removeEventListener('focus', stop);
+    };
+    function onVis() { if (!document.hidden) stop(); }
+    document.addEventListener('visibilitychange', onVis);
+    window.addEventListener('focus', stop);
+  }
+
+  /* ---------------- UI injection ---------------- */
+  function injectBell() {
+    if (document.getElementById('notif-bell')) return;
+
+    const anchor = document.getElementById('btn-team-auth');
+    if (!anchor || !anchor.parentNode) return;
+
+    const wrap = document.createElement('div');
+    wrap.className = 'relative';
+    wrap.innerHTML =
+      '<button id="notif-bell" title="Bakery notifications" ' +
+        'class="hidden relative items-center gap-1 px-2.5 py-1.5 rounded-full border border-[#E2C693] ' +
+        'bg-[#FFF9EC] hover:bg-[#F7E5C4] text-[11px] font-semibold text-[#6E4912] transition">' +
+        '<i data-lucide="bell" class="w-3.5 h-3.5"></i>' +
+        '<span class="hidden sm:inline">Alerts</span>' +
+        '<span id="notif-badge" ' +
+          'class="hidden absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full ' +
+          'bg-[#ED2C67] text-white text-[10px] font-bold flex items-center justify-center">0</span>' +
+      '</button>' +
+      '<div id="notif-panel" ' +
+        'class="hidden absolute right-0 mt-2 w-80 max-h-96 overflow-y-auto rounded-2xl ' +
+        'border border-[#EEDFCC] bg-white shadow-xl z-50"></div>';
+
+    anchor.parentNode.insertBefore(wrap, anchor);
+
+    if (window.lucide) lucide.createIcons();
+
+    const bell  = document.getElementById('notif-bell');
+    const panel = document.getElementById('notif-panel');
+
+    bell.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const open = !panel.classList.contains('hidden');
+      if (open) {
+        panel.classList.add('hidden');
+      } else {
+        renderPanel();
+        panel.classList.remove('hidden');
+      }
+    });
+
+    // close on outside click
+    document.addEventListener('click', (e) => {
+      if (!panel.contains(e.target) && e.target !== bell) panel.classList.add('hidden');
+    });
+
+    // "Mark all read" via delegation
+    panel.addEventListener('click', (e) => {
+      if (e.target && e.target.id === 'notif-read-all') {
+        const list = readList().map(n => ({ ...n, read: true }));
+        writeList(list);
+        renderBadge();
+        renderPanel();
+      }
+    });
+  }
+
+  /* ---------------- Show/hide bell with team auth ---------------- */
+  function syncBellVisibility() {
+    const bell = document.getElementById('notif-bell');
+    if (!bell) return;
+    if (teamUnlocked()) {
+      bell.classList.remove('hidden');
+      bell.classList.add('flex');
+      renderBadge();
+    } else {
+      bell.classList.add('hidden');
+      bell.classList.remove('flex');
+      const panel = document.getElementById('notif-panel');
+      if (panel) panel.classList.add('hidden');
+    }
+  }
+
+  /* ---------------- Cross-tab listeners ---------------- */
+  if (channel) {
+    channel.onmessage = (ev) => {
+      if (ev.data && ev.data.type === 'new-order') handleIncoming(ev.data.notif);
+    };
+  }
+
+  window.addEventListener('storage', (ev) => {
+    if (ev.key !== NOTIF_KEY || !ev.newValue) return;
+    let list;
+    try { list = JSON.parse(ev.newValue); } catch (e) { return; }
+    renderBadge();
+    renderPanel();
+    const newest = Array.isArray(list) && list[0];
+    if (newest && !seenIds.has(newest.id)) {
+      seenIds.add(newest.id);
+      if (teamUnlocked()) { showToast(newest); playChime(); flashTitle(); }
+    }
+  });
+
+  /* ---------------- Public API + event bridge ---------------- */
+  window.notifyBakeryTeam = notifyBakeryTeam;
+
+  window.addEventListener('bakesbites:order-submitted', (e) => {
+    notifyBakeryTeam(e.detail || {});
+  });
+
+  /* ---------------- Boot ---------------- */
+  function boot() {
+    injectBell();
+    syncBellVisibility();
+    renderBadge();
+    renderPanel();
+
+    // Watch the Baker Admin nav button for unlock/lock changes
+    const bakerBtn = document.getElementById('nav-baker');
+    if (bakerBtn && window.MutationObserver) {
+      new MutationObserver(syncBellVisibility)
+        .observe(bakerBtn, { attributes: true, attributeFilter: ['class'] });
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot);
+  } else {
+    boot();
+  }
+})();
+</script>
