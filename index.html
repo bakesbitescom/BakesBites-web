@@ -1,379 +1,1767 @@
-<!-- ============================================================
-     BAKERY TEAM NOTIFICATIONS — drop-in module
-     Place this <script> just before </body>
-     ============================================================ -->
-<script>
-(function () {
-  'use strict';
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>@bakesbitesmy • Christmas Pre-Order &amp; Kitchen Suite</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #FDF8F3;
+      color: #2D1815;
+    }
+    .font-serif-brand { font-family: 'Playfair Display', Georgia, serif; }
+    .duitnow-pink { background-color: #ED2C67; }
+    .duitnow-border { border-color: #ED2C67; }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-slide { animation: fadeSlide 0.2s ease-out; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    select { -webkit-appearance: none; appearance: none; }
+    .poster-bg {
+      background:
+        radial-gradient(circle at 20% 15%, rgba(243,210,122,.20), transparent 45%),
+        radial-gradient(circle at 85% 80%, rgba(237,44,103,.18), transparent 45%),
+        linear-gradient(150deg, #8B1A24 0%, #75131C 45%, #580D14 100%);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
 
-  /* ---------------- Config ---------------- */
-  const NOTIF_KEY  = 'bakesbites_bakery_notifications';
-  const MAX_NOTIFS = 100;
-  const CHANNEL    = 'bakesbites-orders';
+  <!-- ============ Top Festive Strip ============ -->
+  <div class="bg-[#7A141E] text-[#FDE8B4] text-xs py-2 px-4 text-center font-medium tracking-wide">
+    @bakesbitesmy &nbsp;•&nbsp; Pure Butter • Dark Couverture • Less Sweet • Ready-to-Gift &nbsp;|&nbsp; Pre-order slots close 20 Dec
+  </div>
 
-  let channel = null;
-  try { channel = new BroadcastChannel(CHANNEL); } catch (e) { /* older browser */ }
+  <!-- ============ Header ============ -->
+  <header class="sticky top-0 z-30 bg-[#FDF8F3]/95 backdrop-blur border-b border-[#EEDFCC]">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
 
-  const seenIds = new Set();   // dedupe between BroadcastChannel + storage event
-  let originalTitle = document.title;
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-full bg-[#8B1A24] text-[#FDE8B4] flex items-center justify-center font-serif-brand font-bold text-base shrink-0 shadow-sm">@</div>
+        <div class="min-w-0">
+          <h1 class="font-serif-brand font-bold text-lg sm:text-xl text-[#8B1A24] leading-tight truncate">@bakesbitesmy</h1>
+          <p class="text-[11px] text-[#7D5A50] truncate">Klang Valley Christmas Bake Box</p>
+        </div>
+      </div>
 
-  /* ---------------- Helpers ---------------- */
-  const $ = (sel, root = document) => (root || document).querySelector(sel);
+      <nav class="flex items-center gap-1 sm:gap-1.5 overflow-x-auto no-scrollbar">
+        <button id="nav-menu" class="nav-btn px-3 py-1.5 rounded-full text-xs sm:text-sm font-medium bg-[#8B1A24] text-white transition whitespace-nowrap">
+          Order Menu
+        </button>
+        <button id="nav-orders" class="nav-btn px-3 py-1.5 rounded-full text-xs sm:text-sm font-medium text-[#5C3A32] hover:bg-[#F3E5D5] transition flex items-center gap-1 whitespace-nowrap">
+          My Orders &amp; Payment
+          <span id="orders-badge" class="hidden bg-[#C89B3C] text-white text-[10px] px-1.5 rounded-full">0</span>
+        </button>
+        <button id="nav-baker" class="hidden nav-btn px-3 py-1.5 rounded-full text-xs sm:text-sm font-medium text-[#5C3A32] hover:bg-[#F3E5D5] transition whitespace-nowrap">
+          Baker Admin
+        </button>
+        <button id="nav-packing" class="hidden nav-btn px-3 py-1.5 rounded-full text-xs sm:text-sm font-medium text-[#5C3A32] hover:bg-[#F3E5D5] transition whitespace-nowrap">
+          Packing &amp; Delivery
+        </button>
+      </nav>
 
-  function readList() {
-    try {
-      const raw = JSON.parse(localStorage.getItem(NOTIF_KEY) || '[]');
-      return Array.isArray(raw) ? raw : [];
-    } catch (e) { return []; }
-  }
-  function writeList(list) {
-    try { localStorage.setItem(NOTIF_KEY, JSON.stringify(list.slice(0, MAX_NOTIFS))); }
-    catch (e) { /* private mode / quota */ }
-  }
-  function unreadCount() {
-    return readList().reduce((n, x) => n + (x.read ? 0 : 1), 0);
-  }
-  function teamUnlocked() {
-    const btn = document.getElementById('nav-baker');
-    return !!btn && !btn.classList.contains('hidden');
-  }
-  function esc(s) {
-    return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({
-      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-    }[c]));
-  }
-  function money(n) { return 'RM' + Number(n || 0).toFixed(2); }
-  function timeAgo(iso) {
-    const t = new Date(iso).getTime();
-    if (!t) return '';
-    const s = Math.max(0, Math.floor((Date.now() - t) / 1000));
-    if (s < 60)     return 'just now';
-    if (s < 3600)   return Math.floor(s / 60) + ' min ago';
-    if (s < 86400)  return Math.floor(s / 3600) + ' hr ago';
-    return Math.floor(s / 86400) + ' day(s) ago';
-  }
+      <div class="flex items-center gap-2 shrink-0">
+        <!-- Bakery Team Lock/Unlock Pill -->
+        <button id="btn-team-auth" class="flex items-center gap-1 px-2.5 py-1.5 rounded-full border border-[#E2C693] bg-[#FFF9EC] hover:bg-[#F7E5C4] text-[11px] font-semibold text-[#6E4912] transition">
+          <i data-lucide="lock" class="w-3 h-3"></i>
+          <span id="team-auth-label">Bakery Team</span>
+        </button>
+        <!-- Customer Login Pill -->
+        <button id="btn-login-open" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-[#D9C2A8] bg-white hover:bg-[#FAF0E4] text-xs font-medium text-[#4A251D] transition shadow-sm">
+          <i data-lucide="user" class="w-3.5 h-3.5 text-[#8B1A24]"></i>
+          <span id="header-user-label">Sign In</span>
+        </button>
+      </div>
+    </div>
+  </header>
 
-  /* ---------------- Notification creation ---------------- */
-  function normalize(order) {
-    order = order || {};
-    const items = Array.isArray(order.items) ? order.items
-                : Array.isArray(order.cart)  ? order.cart : [];
-    const itemCount = items.reduce((s, i) => s + Number(i.qty || i.quantity || 1), 0);
-    const total = Number(
-      order.total ?? order.totalPrice ?? order.amount ?? order.grandTotal ?? 0
-    );
-    return {
-      id:           order.id || order.orderId || ('ORD-' + Date.now()),
-      type:         'new-order',
-      orderId:      order.id || order.orderId || ('ORD-' + Date.now()),
-      customerName: order.customerName || order.name || order.customer || 'Customer',
-      phone:        order.phone || order.contact || '',
-      total:        total,
-      itemCount:    itemCount || 1,
-      items:        items.map(i => ({ name: i.name || i.title || 'Item',
-                                      qty:  Number(i.qty || i.quantity || 1) })),
-      createdAt:    order.createdAt || new Date().toISOString(),
-      read:         false
-    };
-  }
+  <!-- ============ Main ============ -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6">
 
-  /**
-   * PUBLIC API — call this whenever an order is submitted.
-   * @param {Object} order
-   */
-  function notifyBakeryTeam(order) {
-    const notif = normalize(order);
+    <!-- ==================== 1. CUSTOMER MENU VIEW ==================== -->
+    <section id="view-menu" class="space-y-6 animate-fade-slide">
 
-    const list = readList();
-    list.unshift(notif);
-    writeList(list);
+      <!-- Hero -->
+      <div class="rounded-2xl poster-bg text-white p-5 sm:p-7 shadow-md">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
+          <div class="md:col-span-8 space-y-3">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#C89B3C]/25 border border-[#F3D27A]/40 text-[#FDE8B4] text-xs font-medium">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> @bakesbitesmy • 2026 Christmas Menu
+            </span>
+            <h2 class="font-serif-brand text-2xl sm:text-3xl font-bold leading-snug">
+              Pure Butter, Dark Couverture &amp; Less Sweet
+            </h2>
+            <p class="text-xs sm:text-sm text-[#F9E8D6]/90 leading-relaxed">
+              Every box is ready-to-gift with a free festive ribbon &amp; tag. Free Klang Valley delivery on orders RM150+.
+            </p>
+            <div class="flex flex-wrap items-center gap-3 pt-1">
+              <div class="bg-white/10 backdrop-blur border border-white/20 rounded-xl px-3.5 py-2.5 text-xs space-y-0.5">
+                <div class="font-semibold text-[#FDE8B4] flex items-center gap-1.5">
+                  <i data-lucide="calendar-heart" class="w-3.5 h-3.5"></i> Delivery Waves: 19, 22, 23 &amp; 24 Dec
+                </div>
+                <div class="text-[#FDE8B4]/80">Subang Jaya Self-Pickup: RM0</div>
+              </div>
+              <button type="button" id="btn-zoom-poster" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-[#C89B3C] hover:bg-[#B5892E] text-white text-xs font-semibold shadow-sm transition">
+                <i data-lucide="maximize-2" class="w-3.5 h-3.5"></i> View Full Poster
+              </button>
+            </div>
+          </div>
+          <div class="md:col-span-4 flex justify-center md:justify-end">
+            <button type="button" id="btn-poster-thumb" class="group relative rounded-xl overflow-hidden border-2 border-[#F3D27A]/60 shadow-lg w-[190px] sm:w-[210px] hover:scale-[1.02] transition poster-bg p-3 text-left">
+              <div class="text-[9px] tracking-[0.2em] text-[#FDE8B4]/70 uppercase">Christmas 2026</div>
+              <div class="font-serif-brand text-base font-bold text-[#FDE8B4] leading-tight mt-1">Bake Box Menu</div>
+              <div class="mt-2 space-y-1">
+                <div class="flex justify-between text-[10px] text-white/85"><span>Butter Cookies</span><span>RM 38</span></div>
+                <div class="flex justify-between text-[10px] text-white/85"><span>Couverture Brownies</span><span>RM 45</span></div>
+                <div class="flex justify-between text-[10px] text-white/85"><span>Pandan Kaya Cake</span><span>RM 42</span></div>
+                <div class="flex justify-between text-[10px] text-white/85"><span>Fruit Cake</span><span>RM 58</span></div>
+              </div>
+              <div class="mt-2 pt-2 border-t border-white/20 text-[9px] text-[#FDE8B4]/80">
+                Tap to enlarge
+              </div>
+            </button>
+          </div>
+        </div>
+      </div>
 
-    seenIds.add(notif.id);
+      <!-- Menu + Cart -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
 
-    // Notify other tabs
-    if (channel) {
-      try { channel.postMessage({ type: 'new-order', notif }); } catch (e) {}
+        <div class="lg:col-span-8 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="font-serif-brand text-lg font-bold text-[#2D1815]">This Season's Bakes</h3>
+            <span class="text-[11px] text-[#7D5A50]">Prices in MYR • Halal ingredients</span>
+          </div>
+          <div id="product-grid" class="grid sm:grid-cols-2 gap-4"></div>
+        </div>
+
+        <aside class="lg:col-span-4">
+          <div id="cart-card" class="lg:sticky lg:top-24 rounded-2xl border border-[#EEDFCC] bg-white shadow-sm overflow-hidden"></div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==================== 2. MY ORDERS & PAYMENT ==================== -->
+    <section id="view-orders" class="hidden space-y-5 animate-fade-slide">
+      <div class="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h2 class="font-serif-brand text-xl font-bold text-[#8B1A24]">My Orders &amp; Payment</h2>
+          <p id="orders-subtitle" class="text-xs text-[#7D5A50] mt-0.5">Track your pre-orders and settle payment.</p>
+        </div>
+        <button id="btn-orders-refresh" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-[#E2C693] bg-[#FFF9EC] hover:bg-[#F7E5C4] text-xs font-semibold text-[#6E4912] transition">
+          <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Refresh
+        </button>
+      </div>
+      <div id="orders-list" class="space-y-4"></div>
+    </section>
+
+    <!-- ==================== 3. BAKER ADMIN ==================== -->
+    <section id="view-baker" class="hidden space-y-5 animate-fade-slide">
+      <div class="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h2 class="font-serif-brand text-xl font-bold text-[#8B1A24]">Baker Admin</h2>
+          <p class="text-xs text-[#7D5A50] mt-0.5">All incoming pre-orders, status control and revenue.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <input id="baker-search" type="search" placeholder="Search name / order ID"
+                 class="px-3 py-1.5 rounded-full border border-[#D9C2A8] bg-white text-xs outline-none focus:border-[#8B1A24] w-48" />
+          <button id="btn-baker-refresh" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-[#E2C693] bg-[#FFF9EC] hover:bg-[#F7E5C4] text-xs font-semibold text-[#6E4912] transition">
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Refresh
+          </button>
+        </div>
+      </div>
+
+      <div id="baker-stats" class="grid grid-cols-2 md:grid-cols-4 gap-3"></div>
+      <div id="baker-list" class="space-y-3"></div>
+    </section>
+
+    <!-- ==================== 4. PACKING & DELIVERY ==================== -->
+    <section id="view-packing" class="hidden space-y-5 animate-fade-slide">
+      <div class="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h2 class="font-serif-brand text-xl font-bold text-[#8B1A24]">Packing &amp; Delivery</h2>
+          <p class="text-xs text-[#7D5A50] mt-0.5">Grouped by delivery wave — tick off as you pack.</p>
+        </div>
+        <button id="btn-packing-refresh" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-[#E2C693] bg-[#FFF9EC] hover:bg-[#F7E5C4] text-xs font-semibold text-[#6E4912] transition">
+          <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Refresh
+        </button>
+      </div>
+      <div id="packing-tabs" class="flex flex-wrap gap-2"></div>
+      <div id="packing-list" class="space-y-3"></div>
+    </section>
+  </main>
+
+  <!-- ============ Footer ============ -->
+  <footer class="border-t border-[#EEDFCC] bg-[#FDF8F3]">
+    <div class="max-w-6xl mx-auto px-4 py-4 text-[11px] text-[#7D5A50] flex flex-wrap items-center justify-between gap-2">
+      <span>© 2026 @bakesbitesmy • Subang Jaya, Klang Valley</span>
+      <span>Bakery team PIN (demo): 1234</span>
+    </div>
+  </footer>
+
+  <!-- ============================================================
+       MODALS
+       ============================================================ -->
+
+  <!-- Login modal -->
+  <div id="modal-login" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm p-4 overflow-y-auto">
+    <div class="max-w-sm mx-auto my-16 rounded-2xl bg-white shadow-2xl overflow-hidden">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-[#EEDFCC]">
+        <h3 class="font-serif-brand text-base font-bold text-[#8B1A24]">Sign In</h3>
+        <button data-close-modal="modal-login" class="text-[#7D5A50] hover:text-[#8B1A24]"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form id="login-form" class="p-5 space-y-3">
+        <div>
+          <label class="block text-[11px] font-semibold text-[#5C3A32] mb-1">Name</label>
+          <input id="login-name" type="text" required placeholder="Aisyah Rahman"
+                 class="w-full px-3 py-2 rounded-xl border border-[#D9C2A8] bg-white text-sm outline-none focus:border-[#8B1A24]" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold text-[#5C3A32] mb-1">Phone</label>
+          <input id="login-phone" type="tel" required placeholder="0123456789"
+                 class="w-full px-3 py-2 rounded-xl border border-[#D9C2A8] bg-white text-sm outline-none focus:border-[#8B1A24]" />
+        </div>
+        <button type="submit" class="w-full px-4 py-2.5 rounded-xl bg-[#8B1A24] hover:bg-[#75131C] text-white text-sm font-semibold transition">
+          Save my details
+        </button>
+        <button type="button" id="btn-logout" class="hidden w-full px-4 py-2 rounded-xl border border-[#E2C693] bg-[#FFF9EC] text-xs font-semibold text-[#6E4912] hover:bg-[#F7E5C4] transition">
+          Sign out
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Team auth modal -->
+  <div id="modal-team" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm p-4 overflow-y-auto">
+    <div class="max-w-sm mx-auto my-16 rounded-2xl bg-white shadow-2xl overflow-hidden">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-[#EEDFCC]">
+        <h3 class="font-serif-brand text-base font-bold text-[#8B1A24]">Bakery Team Access</h3>
+        <button data-close-modal="modal-team" class="text-[#7D5A50] hover:text-[#8B1A24]"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form id="team-form" class="p-5 space-y-3">
+        <p class="text-[11px] text-[#7D5A50]">Enter the kitchen PIN to unlock Baker Admin and Packing views.</p>
+        <input id="team-pin" type="password" inputmode="numeric" placeholder="••••" required
+               class="w-full px-3 py-2 rounded-xl border border-[#D9C2A8] bg-white text-sm text-center tracking-[0.5em] outline-none focus:border-[#8B1A24]" />
+        <p id="team-error" class="hidden text-[11px] text-[#ED2C67] font-semibold">Incorrect PIN. Try again.</p>
+        <button type="submit" class="w-full px-4 py-2.5 rounded-xl bg-[#8B1A24] hover:bg-[#75131C] text-white text-sm font-semibold transition">
+          Unlock
+        </button>
+        <button type="button" id="btn-team-lock" class="hidden w-full px-4 py-2 rounded-xl border border-[#E2C693] bg-[#FFF9EC] text-xs font-semibold text-[#6E4912] hover:bg-[#F7E5C4] transition">
+          Lock team access
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Poster modal -->
+  <div id="modal-poster" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm p-4 overflow-y-auto">
+    <div class="max-w-lg mx-auto my-8">
+      <div class="rounded-2xl poster-bg p-6 text-white shadow-2xl border border-[#F3D27A]/40">
+        <div class="flex items-start justify-between">
+          <div>
+            <div class="text-[10px] tracking-[0.25em] text-[#FDE8B4]/70 uppercase">@bakesbitesmy</div>
+            <h3 class="font-serif-brand text-2xl font-bold text-[#FDE8B4] leading-tight mt-1">Christmas 2026<br/>Pre-Order Menu</h3>
+          </div>
+          <button data-close-modal="modal-poster" class="text-[#FDE8B4]/80 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+        </div>
+
+        <div class="mt-5 space-y-2">
+          <div class="flex justify-between text-sm border-b border-white/15 pb-2"><span>Christmas Butter Cookies <span class="text-white/60 text-xs">• jar 220g</span></span><span class="font-semibold text-[#FDE8B4]">RM 38</span></div>
+          <div class="flex justify-between text-sm border-b border-white/15 pb-2"><span>Dark Couverture Brownies <span class="text-white/60 text-xs">• box of 9</span></span><span class="font-semibold text-[#FDE8B4]">RM 45</span></div>
+          <div class="flex justify-between text-sm border-b border-white/15 pb-2"><span>Pandan Kaya Butter Cake <span class="text-white/60 text-xs">• 8" loaf</span></span><span class="font-semibold text-[#FDE8B4]">RM 42</span></div>
+          <div class="flex justify-between text-sm border-b border-white/15 pb-2"><span>Nutella Sea Salt Cookies <span class="text-white/60 text-xs">• jar 200g</span></span><span class="font-semibold text-[#FDE8B4]">RM 36</span></div>
+          <div class="flex justify-between text-sm border-b border-white/15 pb-2"><span>Classic Fruit Cake <span class="text-white/60 text-xs">• 7" round</span></span><span class="font-semibold text-[#FDE8B4]">RM 58</span></div>
+          <div class="flex justify-between text-sm border-b border-white/15 pb-2"><span>Gingerbread Men <span class="text-white/60 text-xs">• box of 6</span></span><span class="font-semibold text-[#FDE8B4]">RM 28</span></div>
+          <div class="flex justify-between text-sm border-b border-white/15 pb-2"><span>Red Velvet Cookies <span class="text-white/60 text-xs">• jar 200g</span></span><span class="font-semibold text-[#FDE8B4]">RM 34</span></div>
+          <div class="flex justify-between text-sm"><span>Matcha White Choc Cookies <span class="text-white/60 text-xs">• jar 200g</span></span><span class="font-semibold text-[#FDE8B4]">RM 36</span></div>
+        </div>
+
+        <div class="mt-5 rounded-xl bg-white/10 border border-white/20 p-3 text-[11px] space-y-1">
+          <div class="text-[#FDE8B4] font-semibold">Delivery waves: 19, 22, 23 &amp; 24 Dec</div>
+          <div class="text-white/80">Free Klang Valley delivery on orders RM150+. Subang Jaya self-pickup RM0.</div>
+          <div class="text-white/80">Pre-order slots close 20 Dec.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Checkout modal -->
+  <div id="modal-checkout" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm p-4 overflow-y-auto">
+    <div class="max-w-lg mx-auto my-6 rounded-2xl bg-white shadow-2xl overflow-hidden">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-[#EEDFCC]">
+        <h3 class="font-serif-brand text-base font-bold text-[#8B1A24]">Checkout</h3>
+        <button data-close-modal="modal-checkout" class="text-[#7D5A50] hover:text-[#8B1A24]"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+
+      <form id="checkout-form" class="p-5 space-y-4 max-h-[70vh] overflow-y-auto">
+
+        <div id="checkout-summary" class="rounded-xl bg-[#FFF9EC] border border-[#F3E5D5] p-3 text-xs"></div>
+
+        <div class="grid sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] font-semibold text-[#5C3A32] mb-1">Name *</label>
+            <input id="co-name" type="text" required class="w-full px-3 py-2 rounded-xl border border-[#D9C2A8] bg-white text-sm outline-none focus:border-[#8B1A24]" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-[#5C3A32] mb-1">Phone *</label>
+            <input id="co-phone" type="tel" required class="w-full px-3 py-2 rounded-xl border border-[#D9C2A8] bg-white text-sm outline-none focus:border-[#8B1A24]" />
+          </div>
+        </div>
+
+        <div class="grid sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] font-semibold text-[#5C3A32] mb-1">Fulfilment *</label>
+            <select id="co-method" class="w-full px-3 py-2 rounded-xl border border-[#D9C2A8] bg-white text-sm outline-none focus:border-[#8B1A24]">
+              <option value="delivery">Delivery (Klang Valley)</option>
+              <option value="pickup">Self-pickup (Subang Jaya)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-[#5C3A32] mb-1">Delivery wave *</label>
+            <select id="co-wave" class="w-full px-3 py-2 rounded-xl border border-[#D9C2A8] bg-white text-sm outline-none focus:border-[#8B1A24]"></select>
+          </div>
+        </div>
+
+        <div id="co-address-wrap">
+          <label class="block text-[11px] font-semibold text-[#5C3A32] mb-1">Delivery address *</label>
+          <textarea id="co-address" rows="2" class="w-full px-3 py-2 rounded-xl border border-[#D9C2A8] bg-white text-sm outline-none focus:border-[#8B1A24]" placeholder="No, street, postcode, area"></textarea>
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-semibold text-[#5C3A32] mb-1">Notes (optional)</label>
+          <input id="co-notes" type="text" class="w-full px-3 py-2 rounded-xl border border-[#D9C2A8] bg-white text-sm outline-none focus:border-[#8B1A24]" placeholder="Ribbon colour, gift message, etc." />
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-semibold text-[#5C3A32] mb-1">Payment method *</label>
+          <div class="grid grid-cols-2 gap-2">
+            <label class="flex items-center gap-2 px-3 py-2 rounded-xl border border-[#D9C2A8] bg-white text-xs cursor-pointer has-[:checked]:border-[#ED2C67] has-[:checked]:bg-[#FFF0F5]">
+              <input type="radio" name="co-pay" value="duitnow" checked class="accent-[#ED2C67]" />
+              <span class="font-semibold text-[#4A251D]">DuitNow QR</span>
+            </label>
+            <label class="flex items-center gap-2 px-3 py-2 rounded-xl border border-[#D9C2A8] bg-white text-xs cursor-pointer has-[:checked]:border-[#ED2C67] has-[:checked]:bg-[#FFF0F5]">
+              <input type="radio" name="co-pay" value="cash" class="accent-[#ED2C67]" />
+              <span class="font-semibold text-[#4A251D]">Cash on delivery</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between pt-1 border-t border-[#F3E5D5]">
+          <span class="text-xs text-[#7D5A50]">Total payable</span>
+          <span id="co-total" class="font-serif-brand text-xl font-bold text-[#8B1A24]">RM 0.00</span>
+        </div>
+
+        <button type="submit" class="w-full px-4 py-2.5 rounded-xl bg-[#8B1A24] hover:bg-[#75131C] text-white text-sm font-semibold transition">
+          Place pre-order
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Order success modal -->
+  <div id="modal-success" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm p-4 overflow-y-auto">
+    <div class="max-w-sm mx-auto my-20 rounded-2xl bg-white shadow-2xl overflow-hidden text-center">
+      <div class="p-6 space-y-3">
+        <div class="w-14 h-14 rounded-full bg-[#E7F7EC] text-[#1E6B3A] flex items-center justify-center mx-auto">
+          <i data-lucide="check" class="w-7 h-7"></i>
+        </div>
+        <h3 class="font-serif-brand text-lg font-bold text-[#8B1A24]">Pre-order confirmed!</h3>
+        <p class="text-xs text-[#7D5A50]">Your order has been sent to the bakery team.</p>
+        <div id="success-detail" class="rounded-xl bg-[#FFF9EC] border border-[#F3E5D5] p-3 text-xs text-left space-y-1"></div>
+        <button id="btn-success-close" class="w-full px-4 py-2.5 rounded-xl bg-[#8B1A24] hover:bg-[#75131C] text-white text-sm font-semibold transition">
+          View my orders
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Payment modal -->
+  <div id="modal-payment" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm p-4 overflow-y-auto">
+    <div class="max-w-sm mx-auto my-12 rounded-2xl bg-white shadow-2xl overflow-hidden">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-[#EEDFCC]">
+        <h3 class="font-serif-brand text-base font-bold text-[#8B1A24]">DuitNow QR Payment</h3>
+        <button data-close-modal="modal-payment" class="text-[#7D5A50] hover:text-[#8B1A24]"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div class="p-5 space-y-4 text-center">
+        <div id="payment-order-id" class="text-xs text-[#7D5A50]"></div>
+        <div class="mx-auto w-44 h-44 rounded-2xl duitnow-pink p-3">
+          <div class="w-full h-full bg-white rounded-xl grid grid-cols-8 grid-rows-8 gap-[2px] p-1.5">
+            <!-- deterministic pseudo-QR -->
+            <script>/* placeholder cells injected by JS */</script>
+          </div>
+        </div>
+        <div id="payment-qr" class="mx-auto w-44 h-44 rounded-2xl duitnow-pink p-3 hidden"></div>
+        <div>
+          <div class="text-[11px] text-[#7D5A50]">Amount due</div>
+          <div id="payment-amount" class="font-serif-brand text-2xl font-bold text-[#8B1A24]">RM 0.00</div>
+        </div>
+        <div class="rounded-xl bg-[#FFF0F5] border duitnow-border p-2.5 text-[11px] text-[#8B1A24]">
+          Scan with any DuitNow QR enabled banking app, then tap below once paid.
+        </div>
+        <button id="btn-mark-paid" class="w-full px-4 py-2.5 rounded-xl duitnow-pink text-white text-sm font-semibold transition hover:opacity-90">
+          I've paid — mark as paid
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast host -->
+  <div id="toast-host" class="fixed bottom-4 right-4 z-[60] flex flex-col gap-2 items-end"></div>
+
+  <!-- ============================================================
+       BAKERY TEAM NOTIFICATIONS — drop-in module
+       ============================================================ -->
+  <script>
+  (function () {
+    'use strict';
+
+    /* ---------------- Config ---------------- */
+    const NOTIF_KEY  = 'bakesbites_bakery_notifications';
+    const MAX_NOTIFS = 100;
+    const CHANNEL    = 'bakesbites-orders';
+
+    let channel = null;
+    try { channel = new BroadcastChannel(CHANNEL); } catch (e) { /* older browser */ }
+
+    const seenIds = new Set();   // dedupe between BroadcastChannel + storage event
+    let originalTitle = document.title;
+
+    /* ---------------- Helpers ---------------- */
+    function readList() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(NOTIF_KEY) || '[]');
+        return Array.isArray(raw) ? raw : [];
+      } catch (e) { return []; }
+    }
+    function writeList(list) {
+      try { localStorage.setItem(NOTIF_KEY, JSON.stringify(list.slice(0, MAX_NOTIFS))); }
+      catch (e) { /* private mode / quota */ }
+    }
+    function unreadCount() {
+      return readList().reduce((n, x) => n + (x.read ? 0 : 1), 0);
+    }
+    function teamUnlocked() {
+      const btn = document.getElementById('nav-baker');
+      return !!btn && !btn.classList.contains('hidden');
+    }
+    function esc(s) {
+      return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[c]));
+    }
+    function money(n) { return 'RM ' + Number(n || 0).toFixed(2); }
+    function timeAgo(iso) {
+      const t = new Date(iso).getTime();
+      if (!t) return '';
+      const s = Math.max(0, Math.floor((Date.now() - t) / 1000));
+      if (s < 60)     return 'just now';
+      if (s < 3600)   return Math.floor(s / 60) + ' min ago';
+      if (s < 86400)  return Math.floor(s / 3600) + ' hr ago';
+      return Math.floor(s / 86400) + ' day(s) ago';
     }
 
-    // Handle locally (this tab)
-    handleIncoming(notif);
-    return notif;
-  }
-
-  /* ---------------- Incoming handler ---------------- */
-  function handleIncoming(notif) {
-    if (!notif || !notif.id) return;
-    if (seenIds.has(notif.id) && notif.__localHandled) return;
-    seenIds.add(notif.id);
-
-    renderBadge();
-    renderPanel();
-
-    if (teamUnlocked()) {
-      showToast(notif);
-      playChime();
-      flashTitle();
+    /* ---------------- Notification creation ---------------- */
+    function normalize(order) {
+      order = order || {};
+      const items = Array.isArray(order.items) ? order.items
+                  : Array.isArray(order.cart)  ? order.cart : [];
+      const itemCount = items.reduce((s, i) => s + Number(i.qty || i.quantity || 1), 0);
+      const total = Number(
+        order.total ?? order.totalPrice ?? order.amount ?? order.grandTotal ?? 0
+      );
+      return {
+        id:           order.id || order.orderId || ('ORD-' + Date.now()),
+        type:         'new-order',
+        orderId:      order.id || order.orderId || ('ORD-' + Date.now()),
+        customerName: order.customerName || order.name || order.customer || 'Customer',
+        phone:        order.phone || order.contact || '',
+        total:        total,
+        itemCount:    itemCount || 1,
+        items:        items.map(i => ({ name: i.name || i.title || 'Item',
+                                        qty:  Number(i.qty || i.quantity || 1) })),
+        createdAt:    order.createdAt || new Date().toISOString(),
+        read:         false
+      };
     }
-  }
 
-  /* ---------------- Badge ---------------- */
-  function renderBadge() {
-    const badge = document.getElementById('notif-badge');
-    if (!badge) return;
-    const n = unreadCount();
-    if (n > 0) {
-      badge.textContent = n > 99 ? '99+' : n;
-      badge.classList.remove('hidden');
-    } else {
-      badge.classList.add('hidden');
+    /**
+     * PUBLIC API — call this whenever an order is submitted.
+     * @param {Object} order
+     */
+    function notifyBakeryTeam(order) {
+      const notif = normalize(order);
+
+      const list = readList();
+      list.unshift(notif);
+      writeList(list);
+
+      seenIds.add(notif.id);
+
+      // Notify other tabs
+      if (channel) {
+        try { channel.postMessage({ type: 'new-order', notif }); } catch (e) {}
+      }
+
+      // Handle locally (this tab)
+      handleIncoming(notif);
+      return notif;
     }
-  }
 
-  /* ---------------- Panel ---------------- */
-  function renderPanel() {
-    const panel = document.getElementById('notif-panel');
-    if (!panel) return;
-    const list = readList();
+    /* ---------------- Incoming handler ---------------- */
+    function handleIncoming(notif) {
+      if (!notif || !notif.id) return;
+      if (seenIds.has(notif.id) && notif.__localHandled) return;
+      seenIds.add(notif.id);
 
-    if (!list.length) {
+      renderBadge();
+      renderPanel();
+
+      if (teamUnlocked()) {
+        showToast(notif);
+        playChime();
+        flashTitle();
+      }
+    }
+
+    /* ---------------- Badge ---------------- */
+    function renderBadge() {
+      const badge = document.getElementById('notif-badge');
+      if (!badge) return;
+      const n = unreadCount();
+      if (n > 0) {
+        badge.textContent = n > 99 ? '99+' : n;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
+
+    /* ---------------- Panel ---------------- */
+    function renderPanel() {
+      const panel = document.getElementById('notif-panel');
+      if (!panel) return;
+      const list = readList();
+
+      if (!list.length) {
+        panel.innerHTML =
+          '<div class="p-5 text-center text-xs text-[#7D5A50]">No bakery alerts yet.</div>';
+        return;
+      }
+
       panel.innerHTML =
-        '<div class="p-5 text-center text-xs text-[#7D5A50]">No bakery alerts yet.</div>';
-      return;
+        '<div class="flex items-center justify-between px-3.5 py-2.5 border-b border-[#EEDFCC] sticky top-0 bg-white rounded-t-2xl">' +
+          '<span class="text-xs font-semibold text-[#8B1A24]">Bakery alerts</span>' +
+          '<button id="notif-read-all" class="text-[11px] font-medium text-[#C89B3C] hover:underline">Mark all read</button>' +
+        '</div>' +
+        '<ul class="divide-y divide-[#F3E5D5]">' +
+          list.map(n =>
+            '<li class="px-3.5 py-3 flex gap-2.5 ' + (n.read ? '' : 'bg-[#FFF9EC]') + '">' +
+              '<span class="mt-1 w-2 h-2 rounded-full shrink-0 ' +
+                (n.read ? 'bg-[#E2D5C3]' : 'bg-[#ED2C67]') + '"></span>' +
+              '<div class="min-w-0 flex-1">' +
+                '<p class="text-xs font-semibold text-[#2D1815] truncate">' +
+                  esc(n.customerName) + ' &bull; ' + esc(n.orderId) + '</p>' +
+                '<p class="text-[11px] text-[#7D5A50] mt-0.5">' +
+                  n.itemCount + ' item(s) &bull; ' + money(n.total) + '</p>' +
+                '<p class="text-[10px] text-[#B39C86] mt-0.5">' + timeAgo(n.createdAt) + '</p>' +
+              '</div>' +
+            '</li>'
+          ).join('') +
+        '</ul>';
     }
 
-    panel.innerHTML =
-      '<div class="flex items-center justify-between px-3.5 py-2.5 border-b border-[#EEDFCC] sticky top-0 bg-white rounded-t-2xl">' +
-        '<span class="text-xs font-semibold text-[#8B1A24]">Bakery alerts</span>' +
-        '<button id="notif-read-all" class="text-[11px] font-medium text-[#C89B3C] hover:underline">Mark all read</button>' +
-      '</div>' +
-      '<ul class="divide-y divide-[#F3E5D5]">' +
-        list.map(n =>
-          '<li class="px-3.5 py-3 flex gap-2.5 ' + (n.read ? '' : 'bg-[#FFF9EC]') + '">' +
-            '<span class="mt-1 w-2 h-2 rounded-full shrink-0 ' +
-              (n.read ? 'bg-[#E2D5C3]' : 'bg-[#ED2C67]') + '"></span>' +
+    /* ---------------- Toast ---------------- */
+    function showToast(notif) {
+      let host = document.getElementById('toast-host');
+      if (!host) {
+        host = document.createElement('div');
+        host.id = 'toast-host';
+        host.className = 'fixed bottom-4 right-4 z-[60] flex flex-col gap-2 items-end';
+        document.body.appendChild(host);
+      }
+
+      const el = document.createElement('div');
+      el.className =
+        'animate-fade-slide w-[min(92vw,320px)] rounded-2xl bg-[#8B1A24] text-white ' +
+        'shadow-xl border border-[#F3D27A]/40 p-3.5';
+
+      el.innerHTML =
+        '<div class="flex items-start gap-2.5">' +
+          '<div class="w-8 h-8 rounded-full bg-[#C89B3C] flex items-center justify-center shrink-0">' +
+            '<i data-lucide="bell-ring" class="w-4 h-4"></i>' +
+          '</div>' +
+          '<div class="min-w-0 flex-1">' +
+            '<p class="text-sm font-semibold leading-tight">New order received</p>' +
+            '<p class="text-xs text-[#FDE8B4]/90 mt-0.5 break-words">' +
+              esc(notif.customerName) + ' &bull; ' + esc(notif.orderId) + '<br>' +
+              notif.itemCount + ' item(s) &bull; ' + money(notif.total) +
+            '</p>' +
+            '<div class="flex gap-2 mt-2.5">' +
+              '<button data-go-baker class="px-2.5 py-1 rounded-lg bg-[#C89B3C] hover:bg-[#B5892E] text-[11px] font-semibold transition">View order</button>' +
+              '<button data-dismiss class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[11px] font-medium transition">Dismiss</button>' +
+            '</div>' +
+          '</div>' +
+        '</div>';
+
+      host.appendChild(el);
+      if (window.lucide) lucide.createIcons();
+
+      el.querySelector('[data-dismiss]').addEventListener('click', () => el.remove());
+      el.querySelector('[data-go-baker]').addEventListener('click', () => {
+        const bakerBtn = document.getElementById('nav-baker');
+        if (bakerBtn) bakerBtn.click();
+        el.remove();
+      });
+
+      // auto-dismiss after 12s
+      setTimeout(() => { if (el.isConnected) el.remove(); }, 12000);
+    }
+
+    /* ---------------- Chime (no audio file needed) ---------------- */
+    function playChime() {
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        const ctx = new AC();
+        const now = ctx.currentTime;
+        [880, 1174.66].forEach((freq, i) => {
+          const osc  = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.value = freq;
+          const t = now + i * 0.16;
+          gain.gain.setValueAtTime(0.0001, t);
+          gain.gain.exponentialRampToValueAtTime(0.12, t + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.28);
+          osc.connect(gain).connect(ctx.destination);
+          osc.start(t);
+          osc.stop(t + 0.3);
+        });
+        setTimeout(() => { try { ctx.close(); } catch (e) {} }, 900);
+      } catch (e) { /* autoplay blocked */ }
+    }
+
+    /* ---------------- Title flash ---------------- */
+    let titleTimer = null;
+    function flashTitle() {
+      if (titleTimer) return;
+      let on = false;
+      titleTimer = setInterval(() => {
+        document.title = on ? '🔔 New order!' : originalTitle;
+        on = !on;
+      }, 900);
+
+      const stop = () => {
+        if (titleTimer) { clearInterval(titleTimer); titleTimer = null; }
+        document.title = originalTitle;
+        document.removeEventListener('visibilitychange', onVis);
+        window.removeEventListener('focus', stop);
+      };
+      function onVis() { if (!document.hidden) stop(); }
+      document.addEventListener('visibilitychange', onVis);
+      window.addEventListener('focus', stop);
+    }
+
+    /* ---------------- UI injection ---------------- */
+    function injectBell() {
+      if (document.getElementById('notif-bell')) return;
+
+      const anchor = document.getElementById('btn-team-auth');
+      if (!anchor || !anchor.parentNode) return;
+
+      const wrap = document.createElement('div');
+      wrap.className = 'relative';
+      wrap.innerHTML =
+        '<button id="notif-bell" title="Bakery notifications" ' +
+          'class="hidden relative items-center gap-1 px-2.5 py-1.5 rounded-full border border-[#E2C693] ' +
+          'bg-[#FFF9EC] hover:bg-[#F7E5C4] text-[11px] font-semibold text-[#6E4912] transition">' +
+          '<i data-lucide="bell" class="w-3.5 h-3.5"></i>' +
+          '<span class="hidden sm:inline">Alerts</span>' +
+          '<span id="notif-badge" ' +
+            'class="hidden absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full ' +
+            'bg-[#ED2C67] text-white text-[10px] font-bold flex items-center justify-center">0</span>' +
+        '</button>' +
+        '<div id="notif-panel" ' +
+          'class="hidden absolute right-0 mt-2 w-80 max-h-96 overflow-y-auto rounded-2xl ' +
+          'border border-[#EEDFCC] bg-white shadow-xl z-50"></div>';
+
+      anchor.parentNode.insertBefore(wrap, anchor);
+
+      if (window.lucide) lucide.createIcons();
+
+      const bell  = document.getElementById('notif-bell');
+      const panel = document.getElementById('notif-panel');
+
+      bell.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const open = !panel.classList.contains('hidden');
+        if (open) {
+          panel.classList.add('hidden');
+        } else {
+          renderPanel();
+          panel.classList.remove('hidden');
+        }
+      });
+
+      // close on outside click
+      document.addEventListener('click', (e) => {
+        if (!panel.contains(e.target) && e.target !== bell) panel.classList.add('hidden');
+      });
+
+      // "Mark all read" via delegation
+      panel.addEventListener('click', (e) => {
+        if (e.target && e.target.id === 'notif-read-all') {
+          const list = readList().map(n => Object.assign({}, n, { read: true }));
+          writeList(list);
+          renderBadge();
+          renderPanel();
+        }
+      });
+    }
+
+    /* ---------------- Show/hide bell with team auth ---------------- */
+    function syncBellVisibility() {
+      const bell = document.getElementById('notif-bell');
+      if (!bell) return;
+      if (teamUnlocked()) {
+        bell.classList.remove('hidden');
+        bell.classList.add('flex');
+        renderBadge();
+      } else {
+        bell.classList.add('hidden');
+        bell.classList.remove('flex');
+        const panel = document.getElementById('notif-panel');
+        if (panel) panel.classList.add('hidden');
+      }
+    }
+
+    /* ---------------- Cross-tab listeners ---------------- */
+    if (channel) {
+      channel.onmessage = (ev) => {
+        if (ev.data && ev.data.type === 'new-order') handleIncoming(ev.data.notif);
+      };
+    }
+
+    window.addEventListener('storage', (ev) => {
+      if (ev.key !== NOTIF_KEY || !ev.newValue) return;
+      let list;
+      try { list = JSON.parse(ev.newValue); } catch (e) { return; }
+      renderBadge();
+      renderPanel();
+      const newest = Array.isArray(list) && list[0];
+      if (newest && !seenIds.has(newest.id)) {
+        seenIds.add(newest.id);
+        if (teamUnlocked()) { showToast(newest); playChime(); flashTitle(); }
+      }
+    });
+
+    /* ---------------- Public API + event bridge ---------------- */
+    window.notifyBakeryTeam = notifyBakeryTeam;
+
+    window.addEventListener('bakesbites:order-submitted', (e) => {
+      notifyBakeryTeam(e.detail || {});
+    });
+
+    /* ---------------- Boot ---------------- */
+    function boot() {
+      injectBell();
+      syncBellVisibility();
+      renderBadge();
+      renderPanel();
+
+      // Watch the Baker Admin nav button for unlock/lock changes
+      const bakerBtn = document.getElementById('nav-baker');
+      if (bakerBtn && window.MutationObserver) {
+        new MutationObserver(syncBellVisibility)
+          .observe(bakerBtn, { attributes: true, attributeFilter: ['class'] });
+      }
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', boot);
+    } else {
+      boot();
+    }
+  })();
+  </script>
+
+  <!-- ============================================================
+       APPLICATION
+       ============================================================ -->
+  <script>
+  (function () {
+    'use strict';
+
+    /* ---------------- Keys ---------------- */
+    const KEY = {
+      cart:   'bb_cart',
+      orders: 'bb_orders',
+      user:   'bb_user',
+      team:   'bb_team'
+    };
+
+    const TEAM_PIN = '1234';
+
+    /* ---------------- Catalogue ---------------- */
+    const PRODUCTS = [
+      { id:'p1', name:'Christmas Butter Cookies',     desc:'Pure butter, dark couverture chips',  price:38, unit:'jar 220g', tag:'Bestseller', emoji:'🍪' },
+      { id:'p2', name:'Dark Couverture Brownies',     desc:'70% dark couverture, fudgy center',   price:45, unit:'box of 9', tag:'',           emoji:'🍫' },
+      { id:'p3', name:'Pandan Kaya Butter Cake',      desc:'Less sweet, gula melaka kaya swirl',  price:42, unit:'8" loaf',  tag:'',           emoji:'🍰' },
+      { id:'p4', name:'Nutella Sea Salt Cookies',     desc:'Sea salt flakes, hazelnut spread',    price:36, unit:'jar 200g', tag:'New',        emoji:'🍪' },
+      { id:'p5', name:'Classic Fruit Cake',           desc:'Brandy-soaked fruits, 3-week aged',   price:58, unit:'7" round', tag:'Limited',    emoji:'🎄' },
+      { id:'p6', name:'Gingerbread Men',              desc:'Spiced molasses, royal icing',        price:28, unit:'box of 6', tag:'',           emoji:'🧑‍🍳' },
+      { id:'p7', name:'Red Velvet Cookies',           desc:'Cream cheese chips, cocoa crumb',     price:34, unit:'jar 200g', tag:'',           emoji:'🍪' },
+      { id:'p8', name:'Matcha White Choc Cookies',    desc:'Uji matcha, white couverture',        price:36, unit:'jar 200g', tag:'',           emoji:'🍵' }
+    ];
+
+    const WAVES = ['19 Dec', '22 Dec', '23 Dec', '24 Dec'];
+
+    const STATUSES = [
+      { key:'pending',   label:'Pending',           cls:'bg-[#FFF1D6] text-[#8A6A1F]' },
+      { key:'confirmed', label:'Confirmed',         cls:'bg-[#E7F0FF] text-[#2B4E8A]' },
+      { key:'baking',    label:'Baking',            cls:'bg-[#FFE9D9] text-[#9A4A15]' },
+      { key:'packed',    label:'Packed',            cls:'bg-[#EAF6E4] text-[#3C6B2A]' },
+      { key:'out',       label:'Out for delivery',  cls:'bg-[#E4F2F7] text-[#1F5E78]' },
+      { key:'completed', label:'Completed',         cls:'bg-[#E7F7EC] text-[#1E6B3A]' },
+      { key:'cancelled', label:'Cancelled',         cls:'bg-[#FDE4E7] text-[#8B1A24]' }
+    ];
+
+    const DELIVERY_FEE = 12;
+    const FREE_DELIVERY_THRESHOLD = 150;
+
+    /* ---------------- State helpers ---------------- */
+    function readJSON(key, fallback) {
+      try {
+        const v = JSON.parse(localStorage.getItem(key) || 'null');
+        return v == null ? fallback : v;
+      } catch (e) { return fallback; }
+    }
+    function writeJSON(key, value) {
+      try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {}
+    }
+
+    let cart   = readJSON(KEY.cart, []);      // [{id, qty}]
+    let orders = readJSON(KEY.orders, []);    // [order]
+    let user   = readJSON(KEY.user, null);    // {name, phone}
+    let team   = localStorage.getItem(KEY.team) === '1';
+    let packingWave = WAVES[0];
+
+    /* ---------------- Small utilities ---------------- */
+    const $  = (sel, root) => (root || document).querySelector(sel);
+    const $$ = (sel, root) => Array.from((root || document).querySelectorAll(sel));
+
+    function rm(n) { return 'RM ' + Number(n || 0).toFixed(2); }
+    function esc(s) {
+      return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[c]));
+    }
+    function refreshIcons() { if (window.lucide) lucide.createIcons(); }
+    function productById(id) { return PRODUCTS.find(p => p.id === id); }
+    function statusMeta(key) {
+      return STATUSES.find(s => s.key === key) || STATUSES[0];
+    }
+    function todayStamp() {
+      const d = new Date();
+      const p = n => String(n).padStart(2, '0');
+      return d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate());
+    }
+    function nextOrderId() {
+      const stamp = todayStamp();
+      const seq = orders.filter(o => o.id && o.id.indexOf('BB-' + stamp) === 0).length + 1;
+      return 'BB-' + stamp + '-' + String(seq).padStart(3, '0');
+    }
+    function formatDateTime(iso) {
+      const d = new Date(iso);
+      if (isNaN(d.getTime())) return '';
+      const p = n => String(n).padStart(2, '0');
+      return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) +
+             ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+    }
+
+    /* ---------------- Cart logic ---------------- */
+    function cartQty(id) {
+      const line = cart.find(l => l.id === id);
+      return line ? line.qty : 0;
+    }
+    function setCartQty(id, qty) {
+      const line = cart.find(l => l.id === id);
+      if (qty <= 0) {
+        cart = cart.filter(l => l.id !== id);
+      } else if (line) {
+        line.qty = qty;
+      } else {
+        cart.push({ id, qty });
+      }
+      writeJSON(KEY.cart, cart);
+      renderProducts();
+      renderCart();
+    }
+    function cartTotals() {
+      let subtotal = 0;
+      let units = 0;
+      cart.forEach(line => {
+        const p = productById(line.id);
+        if (!p) return;
+        subtotal += p.price * line.qty;
+        units += line.qty;
+      });
+      return { subtotal, units };
+    }
+
+    /* ---------------- Views ---------------- */
+    const VIEWS = ['view-menu', 'view-orders', 'view-baker', 'view-packing'];
+
+    function showView(name) {
+      VIEWS.forEach(v => {
+        const el = document.getElementById(v);
+        if (el) el.classList.toggle('hidden', v !== name);
+      });
+
+      $$('.nav-btn').forEach(b => {
+        const active = b.id === 'nav-' + name.replace('view-', '');
+        b.classList.toggle('bg-[#8B1A24]', active);
+        b.classList.toggle('text-white', active);
+        b.classList.toggle('text-[#5C3A32]', !active);
+        b.classList.toggle('hover:bg-[#F3E5D5]', !active);
+      });
+
+      if (name === 'view-orders')  renderOrders();
+      if (name === 'view-baker')   renderBaker();
+      if (name === 'view-packing') renderPacking();
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /* ---------------- Render: products ---------------- */
+    function renderProducts() {
+      const grid = $('#product-grid');
+      if (!grid) return;
+
+      grid.innerHTML = PRODUCTS.map(p => {
+        const q = cartQty(p.id);
+        const stepper = q === 0
+          ? '<button data-add="' + p.id + '" class="px-3.5 py-1.5 rounded-full bg-[#8B1A24] hover:bg-[#75131C] text-white text-xs font-semibold transition">Add</button>'
+          : '<div class="flex items-center gap-1.5">' +
+              '<button data-dec="' + p.id + '" class="w-7 h-7 rounded-full border border-[#E2C693] text-[#8B1A24] font-bold leading-none">−</button>' +
+              '<span class="w-6 text-center text-sm font-semibold text-[#2D1815]">' + q + '</span>' +
+              '<button data-inc="' + p.id + '" class="w-7 h-7 rounded-full bg-[#8B1A24] text-white font-bold leading-none">+</button>' +
+            '</div>';
+
+        return (
+          '<article class="rounded-2xl border border-[#EEDFCC] bg-white p-4 flex flex-col shadow-sm hover:shadow-md transition">' +
+            '<div class="flex items-start justify-between gap-3">' +
+              '<div class="w-12 h-12 rounded-xl bg-gradient-to-br from-[#FDE8B4] to-[#F3D27A] flex items-center justify-center text-2xl shrink-0">' + p.emoji + '</div>' +
+              (p.tag ? '<span class="text-[10px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-full bg-[#8B1A24] text-[#FDE8B4]">' + esc(p.tag) + '</span>' : '') +
+            '</div>' +
+            '<h3 class="font-serif-brand text-base font-bold text-[#2D1815] mt-3 leading-tight">' + esc(p.name) + '</h3>' +
+            '<p class="text-[11px] text-[#7D5A50] mt-1 flex-1">' + esc(p.desc) + '</p>' +
+            '<p class="text-[10px] text-[#B39C86] mt-1">' + esc(p.unit) + '</p>' +
+            '<div class="flex items-center justify-between mt-3 pt-3 border-t border-[#F3E5D5]">' +
+              '<span class="font-bold text-[#8B1A24]">' + rm(p.price) + '</span>' +
+              stepper +
+            '</div>' +
+          '</article>'
+        );
+      }).join('');
+    }
+
+    /* ---------------- Render: cart ---------------- */
+    function renderCart() {
+      const card = $('#cart-card');
+      if (!card) return;
+
+      const { subtotal, units } = cartTotals();
+
+      if (!cart.length) {
+        card.innerHTML =
+          '<div class="p-5 text-center">' +
+            '<div class="w-12 h-12 rounded-full bg-[#FFF9EC] border border-[#F3E5D5] flex items-center justify-center mx-auto">' +
+              '<i data-lucide="shopping-bag" class="w-5 h-5 text-[#C89B3C]"></i>' +
+            '</div>' +
+            '<p class="font-serif-brand text-base font-bold text-[#2D1815] mt-3">Your box is empty</p>' +
+            '<p class="text-[11px] text-[#7D5A50] mt-1">Add some Christmas bakes to get started.</p>' +
+          '</div>';
+        refreshIcons();
+        return;
+      }
+
+      const lines = cart.map(line => {
+        const p = productById(line.id);
+        if (!p) return '';
+        return (
+          '<li class="flex items-start gap-2.5 py-2.5">' +
+            '<div class="w-9 h-9 rounded-lg bg-[#FFF9EC] border border-[#F3E5D5] flex items-center justify-center text-lg shrink-0">' + p.emoji + '</div>' +
             '<div class="min-w-0 flex-1">' +
-              '<p class="text-xs font-semibold text-[#2D1815] truncate">' +
-                esc(n.customerName) + ' &bull; ' + esc(n.orderId) + '</p>' +
-              '<p class="text-[11px] text-[#7D5A50] mt-0.5">' +
-                n.itemCount + ' item(s) &bull; ' + money(n.total) + '</p>' +
-              '<p class="text-[10px] text-[#B39C86] mt-0.5">' + timeAgo(n.createdAt) + '</p>' +
+              '<p class="text-xs font-semibold text-[#2D1815] leading-tight">' + esc(p.name) + '</p>' +
+              '<p class="text-[10px] text-[#7D5A50] mt-0.5">' + rm(p.price) + ' × ' + line.qty + '</p>' +
+            '</div>' +
+            '<div class="flex items-center gap-1 shrink-0">' +
+              '<button data-dec="' + p.id + '" class="w-6 h-6 rounded-full border border-[#E2C693] text-[#8B1A24] text-xs font-bold leading-none">−</button>' +
+              '<span class="w-5 text-center text-xs font-semibold">' + line.qty + '</span>' +
+              '<button data-inc="' + p.id + '" class="w-6 h-6 rounded-full bg-[#8B1A24] text-white text-xs font-bold leading-none">+</button>' +
             '</div>' +
           '</li>'
-        ).join('') +
-      '</ul>';
-  }
+        );
+      }).join('');
 
-  /* ---------------- Toast ---------------- */
-  function showToast(notif) {
-    let host = document.getElementById('toast-host');
-    if (!host) {
-      host = document.createElement('div');
-      host.id = 'toast-host';
-      host.className = 'fixed bottom-4 right-4 z-[60] flex flex-col gap-2 items-end';
-      document.body.appendChild(host);
-    }
+      const freeGap = Math.max(0, FREE_DELIVERY_THRESHOLD - subtotal);
 
-    const el = document.createElement('div');
-    el.className =
-      'animate-fade-slide w-[min(92vw,320px)] rounded-2xl bg-[#8B1A24] text-white ' +
-      'shadow-xl border border-[#F3D27A]/40 p-3.5';
-
-    el.innerHTML =
-      '<div class="flex items-start gap-2.5">' +
-        '<div class="w-8 h-8 rounded-full bg-[#C89B3C] flex items-center justify-center shrink-0">' +
-          '<i data-lucide="bell-ring" class="w-4 h-4"></i>' +
+      card.innerHTML =
+        '<div class="px-4 py-3 border-b border-[#EEDFCC] bg-[#FFF9EC] flex items-center justify-between">' +
+          '<span class="font-serif-brand text-sm font-bold text-[#8B1A24]">Your Bake Box</span>' +
+          '<span class="text-[11px] font-semibold text-[#7D5A50]">' + units + ' item(s)</span>' +
         '</div>' +
-        '<div class="min-w-0 flex-1">' +
-          '<p class="text-sm font-semibold leading-tight">New order received</p>' +
-          '<p class="text-xs text-[#FDE8B4]/90 mt-0.5 break-words">' +
-            esc(notif.customerName) + ' &bull; ' + esc(notif.orderId) + '<br>' +
-            notif.itemCount + ' item(s) &bull; ' + money(notif.total) +
-          '</p>' +
-          '<div class="flex gap-2 mt-2.5">' +
-            '<button data-go-baker class="px-2.5 py-1 rounded-lg bg-[#C89B3C] hover:bg-[#B5892E] text-[11px] font-semibold transition">View order</button>' +
-            '<button data-dismiss class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[11px] font-medium transition">Dismiss</button>' +
+        '<ul class="px-4 divide-y divide-[#F3E5D5]">' + lines + '</ul>' +
+        '<div class="px-4 py-3 border-t border-[#EEDFCC] space-y-2">' +
+          (freeGap > 0
+            ? '<div class="rounded-lg bg-[#FFF0F5] border duitnow-border px-2.5 py-1.5 text-[10px] text-[#8B1A24] font-medium">Add ' + rm(freeGap) + ' more for free Klang Valley delivery</div>'
+            : '<div class="rounded-lg bg-[#E7F7EC] border border-[#BFE3CB] px-2.5 py-1.5 text-[10px] text-[#1E6B3A] font-semibold">Free Klang Valley delivery unlocked 🎉</div>') +
+          '<div class="flex items-center justify-between text-sm">' +
+            '<span class="text-[#5C3A32]">Subtotal</span>' +
+            '<span class="font-semibold text-[#2D1815]">' + rm(subtotal) + '</span>' +
           '</div>' +
-        '</div>' +
-      '</div>';
+          '<button id="btn-checkout" class="w-full px-4 py-2.5 rounded-xl bg-[#8B1A24] hover:bg-[#75131C] text-white text-sm font-semibold transition">' +
+            'Proceed to Checkout' +
+          '</button>' +
+          '<button id="btn-clear-cart" class="w-full px-4 py-2 rounded-xl border border-[#E2C693] bg-white hover:bg-[#FAF0E4] text-[11px] font-semibold text-[#6E4912] transition">' +
+            'Clear box' +
+          '</button>' +
+        '</div>';
 
-    host.appendChild(el);
-    if (window.lucide) lucide.createIcons();
+      refreshIcons();
+    }
 
-    el.querySelector('[data-dismiss]').addEventListener('click', () => el.remove());
-    el.querySelector('[data-go-baker]').addEventListener('click', () => {
-      const bakerBtn = document.getElementById('nav-baker');
-      if (bakerBtn) bakerBtn.click();
-      el.remove();
-    });
+    /* ---------------- Render: orders (customer) ---------------- */
+    function myOrders() {
+      if (user && (user.name || user.phone)) {
+        return orders.filter(o =>
+          (user.phone && o.phone === user.phone) ||
+          (user.name && (o.customerName || '').toLowerCase() === (user.name || '').toLowerCase())
+        );
+      }
+      return orders.slice();
+    }
 
-    // auto-dismiss after 12s
-    setTimeout(() => { if (el.isConnected) el.remove(); }, 12000);
-  }
+    function renderOrders() {
+      const list = $('#orders-list');
+      const badge = $('#orders-badge');
+      const sub = $('#orders-subtitle');
+      if (!list) return;
 
-  /* ---------------- Chime (no audio file needed) ---------------- */
-  function playChime() {
-    try {
-      const AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC) return;
-      const ctx = new AC();
-      const now = ctx.currentTime;
-      [880, 1174.66].forEach((freq, i) => {
-        const osc  = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = 'sine';
-        osc.frequency.value = freq;
-        const t = now + i * 0.16;
-        gain.gain.setValueAtTime(0.0001, t);
-        gain.gain.exponentialRampToValueAtTime(0.12, t + 0.02);
-        gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.28);
-        osc.connect(gain).connect(ctx.destination);
-        osc.start(t);
-        osc.stop(t + 0.3);
+      const mine = myOrders();
+
+      if (badge) {
+        const active = mine.filter(o => o.status !== 'completed' && o.status !== 'cancelled').length;
+        if (active > 0) {
+          badge.textContent = active;
+          badge.classList.remove('hidden');
+        } else {
+          badge.classList.add('hidden');
+        }
+      }
+
+      if (sub) {
+        sub.textContent = (user && (user.name || user.phone))
+          ? 'Showing orders for ' + (user.name || user.phone) + '.'
+          : 'Sign in to filter to your own orders. Showing all orders placed on this device.';
+      }
+
+      if (!mine.length) {
+        list.innerHTML =
+          '<div class="rounded-2xl border border-dashed border-[#E2C693] bg-white p-8 text-center">' +
+            '<div class="w-12 h-12 rounded-full bg-[#FFF9EC] flex items-center justify-center mx-auto">' +
+              '<i data-lucide="package-open" class="w-5 h-5 text-[#C89B3C]"></i>' +
+            '</div>' +
+            '<p class="font-serif-brand text-base font-bold text-[#2D1815] mt-3">No pre-orders yet</p>' +
+            '<p class="text-[11px] text-[#7D5A50] mt-1">Head to the Order Menu to build your Christmas bake box.</p>' +
+          '</div>';
+        refreshIcons();
+        return;
+      }
+
+      list.innerHTML = mine.map(o => {
+        const meta = statusMeta(o.status);
+        const items = (o.items || []).map(i =>
+          '<li class="flex justify-between text-[11px] text-[#5C3A32] py-0.5">' +
+            '<span>' + esc(i.name) + ' × ' + i.qty + '</span>' +
+            '<span>' + rm(i.price * i.qty) + '</span>' +
+          '</li>'
+        ).join('');
+
+        const paid = o.payment && o.payment.status === 'paid';
+
+        return (
+          '<article class="rounded-2xl border border-[#EEDFCC] bg-white shadow-sm overflow-hidden animate-fade-slide">' +
+            '<div class="px-4 py-3 bg-[#FFF9EC] border-b border-[#F3E5D5] flex flex-wrap items-center justify-between gap-2">' +
+              '<div>' +
+                '<p class="font-serif-brand text-sm font-bold text-[#8B1A24]">' + esc(o.id) + '</p>' +
+                '<p class="text-[10px] text-[#7D5A50]">' + esc(formatDateTime(o.createdAt)) + ' • Wave ' + esc(o.wave) + '</p>' +
+              '</div>' +
+              '<div class="flex items-center gap-2">' +
+                '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full ' + meta.cls + '">' + esc(meta.label) + '</span>' +
+                '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full ' +
+                  (paid ? 'bg-[#E7F7EC] text-[#1E6B3A]' : 'bg-[#FDE4E7] text-[#8B1A24]') + '">' +
+                  (paid ? 'Paid' : 'Unpaid') + '</span>' +
+              '</div>' +
+            '</div>' +
+            '<div class="px-4 py-3 grid sm:grid-cols-2 gap-4">' +
+              '<div>' +
+                '<p class="text-[10px] font-bold uppercase tracking-wide text-[#B39C86] mb-1">Items</p>' +
+                '<ul>' + items + '</ul>' +
+              '</div>' +
+              '<div class="space-y-1 text-[11px] text-[#5C3A32]">' +
+                '<p><span class="text-[#B39C86]">Customer:</span> ' + esc(o.customerName) + '</p>' +
+                '<p><span class="text-[#B39C86]">Phone:</span> ' + esc(o.phone) + '</p>' +
+                '<p><span class="text-[#B39C86]">Fulfilment:</span> ' + (o.method === 'pickup' ? 'Self-pickup' : 'Delivery') + '</p>' +
+                (o.method === 'delivery' && o.address ? '<p><span class="text-[#B39C86]">Address:</span> ' + esc(o.address) + '</p>' : '') +
+                (o.notes ? '<p><span class="text-[#B39C86]">Notes:</span> ' + esc(o.notes) + '</p>' : '') +
+              '</div>' +
+            '</div>' +
+            '<div class="px-4 py-3 border-t border-[#F3E5D5] flex flex-wrap items-center justify-between gap-2">' +
+              '<div class="text-xs text-[#5C3A32]">' +
+                'Subtotal ' + rm(o.subtotal) + ' + delivery ' + rm(o.deliveryFee) +
+                ' = <span class="font-serif-brand text-base font-bold text-[#8B1A24]">' + rm(o.total) + '</span>' +
+              '</div>' +
+              (!paid
+                ? '<button data-pay="' + esc(o.id) + '" class="px-3.5 py-1.5 rounded-full duitnow-pink text-white text-xs font-semibold hover:opacity-90 transition">Pay with DuitNow QR</button>'
+                : '<span class="text-[11px] font-semibold text-[#1E6B3A] inline-flex items-center gap-1"><i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> Payment received</span>') +
+            '</div>' +
+          '</article>'
+        );
+      }).join('');
+
+      refreshIcons();
+    }
+
+    /* ---------------- Render: baker admin ---------------- */
+    function renderBaker() {
+      const statsEl = $('#baker-stats');
+      const listEl  = $('#baker-list');
+      if (!statsEl || !listEl) return;
+
+      const query = (($('#baker-search') && $('#baker-search').value) || '').trim().toLowerCase();
+
+      const all = orders.slice();
+      const filtered = all.filter(o => {
+        if (!query) return true;
+        return (o.id || '').toLowerCase().includes(query) ||
+               (o.customerName || '').toLowerCase().includes(query) ||
+               (o.phone || '').toLowerCase().includes(query);
       });
-      setTimeout(() => { try { ctx.close(); } catch (e) {} }, 900);
-    } catch (e) { /* autoplay blocked */ }
-  }
 
-  /* ---------------- Title flash ---------------- */
-  let titleTimer = null;
-  function flashTitle() {
-    if (titleTimer) return;
-    let on = false;
-    titleTimer = setInterval(() => {
-      document.title = on ? '🔔 New order!' : originalTitle;
-      on = !on;
-    }, 900);
+      const revenue = all.filter(o => o.status !== 'cancelled')
+                          .reduce((s, o) => s + Number(o.total || 0), 0);
+      const pending = all.filter(o => o.status === 'pending').length;
+      const units = all.reduce((s, o) =>
+        s + (o.items || []).reduce((a, i) => a + Number(i.qty || 0), 0), 0);
 
-    const stop = () => {
-      if (titleTimer) { clearInterval(titleTimer); titleTimer = null; }
-      document.title = originalTitle;
-      document.removeEventListener('visibilitychange', onVis);
-      window.removeEventListener('focus', stop);
-    };
-    function onVis() { if (!document.hidden) stop(); }
-    document.addEventListener('visibilitychange', onVis);
-    window.addEventListener('focus', stop);
-  }
+      statsEl.innerHTML =
+        statCard('Total orders', all.length, 'shopping-bag', '#8B1A24') +
+        statCard('Pending', pending, 'clock', '#C89B3C') +
+        statCard('Units to bake', units, 'chef-hat', '#9A4A15') +
+        statCard('Revenue', rm(revenue), 'banknote', '#1E6B3A');
 
-  /* ---------------- UI injection ---------------- */
-  function injectBell() {
-    if (document.getElementById('notif-bell')) return;
+      if (!filtered.length) {
+        listEl.innerHTML =
+          '<div class="rounded-2xl border border-dashed border-[#E2C693] bg-white p-8 text-center text-xs text-[#7D5A50]">' +
+            'No orders match this view yet.' +
+          '</div>';
+        refreshIcons();
+        return;
+      }
 
-    const anchor = document.getElementById('btn-team-auth');
-    if (!anchor || !anchor.parentNode) return;
+      listEl.innerHTML = filtered.map(o => {
+        const meta = statusMeta(o.status);
+        const options = STATUSES.map(s =>
+          '<option value="' + s.key + '"' + (s.key === o.status ? ' selected' : '') + '>' + s.label + '</option>'
+        ).join('');
 
-    const wrap = document.createElement('div');
-    wrap.className = 'relative';
-    wrap.innerHTML =
-      '<button id="notif-bell" title="Bakery notifications" ' +
-        'class="hidden relative items-center gap-1 px-2.5 py-1.5 rounded-full border border-[#E2C693] ' +
-        'bg-[#FFF9EC] hover:bg-[#F7E5C4] text-[11px] font-semibold text-[#6E4912] transition">' +
-        '<i data-lucide="bell" class="w-3.5 h-3.5"></i>' +
-        '<span class="hidden sm:inline">Alerts</span>' +
-        '<span id="notif-badge" ' +
-          'class="hidden absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full ' +
-          'bg-[#ED2C67] text-white text-[10px] font-bold flex items-center justify-center">0</span>' +
-      '</button>' +
-      '<div id="notif-panel" ' +
-        'class="hidden absolute right-0 mt-2 w-80 max-h-96 overflow-y-auto rounded-2xl ' +
-        'border border-[#EEDFCC] bg-white shadow-xl z-50"></div>';
+        const items = (o.items || []).map(i =>
+          '<li class="flex justify-between text-[11px] text-[#5C3A32] py-0.5">' +
+            '<span>' + esc(i.name) + ' × ' + i.qty + '</span>' +
+            '<span>' + rm(i.price * i.qty) + '</span>' +
+          '</li>'
+        ).join('');
 
-    anchor.parentNode.insertBefore(wrap, anchor);
+        return (
+          '<article class="rounded-2xl border border-[#EEDFCC] bg-white shadow-sm overflow-hidden animate-fade-slide">' +
+            '<div class="px-4 py-3 bg-[#FFF9EC] border-b border-[#F3E5D5] flex flex-wrap items-center justify-between gap-2">' +
+              '<div>' +
+                '<p class="font-serif-brand text-sm font-bold text-[#8B1A24]">' + esc(o.id) + '</p>' +
+                '<p class="text-[10px] text-[#7D5A50]">' + esc(o.customerName) + ' • ' + esc(o.phone) + ' • ' + esc(formatDateTime(o.createdAt)) + '</p>' +
+              '</div>' +
+              '<div class="flex items-center gap-2">' +
+                '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full ' + meta.cls + '">' + esc(meta.label) + '</span>' +
+                '<select data-status="' + esc(o.id) + '" class="px-2.5 py-1 rounded-full border border-[#D9C2A8] bg-white text-[11px] font-semibold text-[#4A251D] outline-none focus:border-[#8B1A24]">' +
+                  options +
+                '</select>' +
+              '</div>' +
+            '</div>' +
+            '<div class="px-4 py-3 grid sm:grid-cols-2 gap-4">' +
+              '<div>' +
+                '<p class="text-[10px] font-bold uppercase tracking-wide text-[#B39C86] mb-1">Items</p>' +
+                '<ul>' + items + '</ul>' +
+              '</div>' +
+              '<div class="space-y-1 text-[11px] text-[#5C3A32]">' +
+                '<p><span class="text-[#B39C86]">Wave:</span> ' + esc(o.wave) + '</p>' +
+                '<p><span class="text-[#B39C86]">Method:</span> ' + (o.method === 'pickup' ? 'Self-pickup' : 'Delivery') + '</p>' +
+                (o.address ? '<p><span class="text-[#B39C86]">Address:</span> ' + esc(o.address) + '</p>' : '') +
+                (o.notes ? '<p><span class="text-[#B39C86]">Notes:</span> ' + esc(o.notes) + '</p>' : '') +
+                '<p><span class="text-[#B39C86]">Payment:</span> ' +
+                  ((o.payment && o.payment.status === 'paid') ? 'Paid' : 'Unpaid') +
+                  (o.payment && o.payment.method ? ' (' + esc(o.payment.method) + ')' : '') +
+                '</p>' +
+              '</div>' +
+            '</div>' +
+            '<div class="px-4 py-3 border-t border-[#F3E5D5] text-xs text-[#5C3A32] flex flex-wrap items-center justify-between gap-2">' +
+              '<span>' + rm(o.subtotal) + ' + ' + rm(o.deliveryFee) + ' delivery</span>' +
+              '<span class="font-serif-brand text-base font-bold text-[#8B1A24]">' + rm(o.total) + '</span>' +
+            '</div>' +
+          '</article>'
+        );
+      }).join('');
 
-    if (window.lucide) lucide.createIcons();
+      refreshIcons();
+    }
 
-    const bell  = document.getElementById('notif-bell');
-    const panel = document.getElementById('notif-panel');
+    function statCard(label, value, icon, color) {
+      return (
+        '<div class="rounded-2xl border border-[#EEDFCC] bg-white p-3.5 shadow-sm">' +
+          '<div class="flex items-center gap-2">' +
+            '<span class="w-7 h-7 rounded-lg flex items-center justify-center" style="background:' + color + '1a;color:' + color + '">' +
+              '<i data-lucide="' + icon + '" class="w-3.5 h-3.5"></i>' +
+            '</span>' +
+            '<span class="text-[10px] font-semibold uppercase tracking-wide text-[#B39C86]">' + esc(label) + '</span>' +
+          '</div>' +
+          '<p class="font-serif-brand text-xl font-bold text-[#2D1815] mt-1.5">' + esc(String(value)) + '</p>' +
+        '</div>'
+      );
+    }
 
-    bell.addEventListener('click', (e) => {
-      e.stopPropagation();
-      const open = !panel.classList.contains('hidden');
-      if (open) {
-        panel.classList.add('hidden');
+    /* ---------------- Render: packing & delivery ---------------- */
+    function renderPacking() {
+      const tabsEl = $('#packing-tabs');
+      const listEl = $('#packing-list');
+      if (!tabsEl || !listEl) return;
+
+      tabsEl.innerHTML = WAVES.map(w => {
+        const count = orders.filter(o => o.wave === w && o.status !== 'cancelled').length;
+        const active = w === packingWave;
+        return (
+          '<button data-wave="' + esc(w) + '" class="px-3.5 py-1.5 rounded-full text-xs font-semibold transition ' +
+            (active ? 'bg-[#8B1A24] text-white' : 'bg-white border border-[#E2C693] text-[#6E4912] hover:bg-[#F7E5C4]') +
+          '">' + esc(w) + ' <span class="opacity-70">(' + count + ')</span></button>'
+        );
+      }).join('');
+
+      const waveOrders = orders.filter(o => o.wave === packingWave && o.status !== 'cancelled');
+
+      if (!waveOrders.length) {
+        listEl.innerHTML =
+          '<div class="rounded-2xl border border-dashed border-[#E2C693] bg-white p-8 text-center text-xs text-[#7D5A50]">' +
+            'No orders scheduled for the ' + esc(packingWave) + ' wave.' +
+          '</div>';
+        refreshIcons();
+        return;
+      }
+
+      listEl.innerHTML = waveOrders.map(o => {
+        const meta = statusMeta(o.status);
+        const items = (o.items || []).map(i =>
+          '<li class="flex items-center justify-between text-[11px] text-[#5C3A32] py-0.5">' +
+            '<span class="flex items-center gap-1.5">' +
+              '<span class="w-3.5 h-3.5 rounded border border-[#D9C2A8] inline-block"></span>' +
+              esc(i.name) +
+            '</span>' +
+            '<span class="font-semibold">× ' + i.qty + '</span>' +
+          '</li>'
+        ).join('');
+
+        return (
+          '<article class="rounded-2xl border border-[#EEDFCC] bg-white shadow-sm overflow-hidden animate-fade-slide">' +
+            '<div class="px-4 py-3 bg-[#FFF9EC] border-b border-[#F3E5D5] flex flex-wrap items-center justify-between gap-2">' +
+              '<div>' +
+                '<p class="font-serif-brand text-sm font-bold text-[#8B1A24]">' + esc(o.customerName) + '</p>' +
+                '<p class="text-[10px] text-[#7D5A50]">' + esc(o.id) + ' • ' + esc(o.phone) + '</p>' +
+              '</div>' +
+              '<div class="flex items-center gap-2">' +
+                '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full ' + meta.cls + '">' + esc(meta.label) + '</span>' +
+                '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full ' +
+                  (o.method === 'pickup' ? 'bg-[#EAF6E4] text-[#3C6B2A]' : 'bg-[#E4F2F7] text-[#1F5E78]') + '">' +
+                  (o.method === 'pickup' ? 'Self-pickup' : 'Delivery') +
+                '</span>' +
+              '</div>' +
+            '</div>' +
+            '<div class="px-4 py-3 grid sm:grid-cols-2 gap-4">' +
+              '<div>' +
+                '<p class="text-[10px] font-bold uppercase tracking-wide text-[#B39C86] mb-1">Pack list</p>' +
+                '<ul>' + items + '</ul>' +
+              '</div>' +
+              '<div class="space-y-1 text-[11px] text-[#5C3A32]">' +
+                (o.address ? '<p><span class="text-[#B39C86]">Address:</span> ' + esc(o.address) + '</p>' : '<p><span class="text-[#B39C86]">Pickup:</span> Subang Jaya</p>') +
+                (o.notes ? '<p><span class="text-[#B39C86]">Notes:</span> ' + esc(o.notes) + '</p>' : '') +
+                '<p><span class="text-[#B39C86]">Total:</span> <span class="font-semibold">' + rm(o.total) + '</span></p>' +
+              '</div>' +
+            '</div>' +
+            '<div class="px-4 py-3 border-t border-[#F3E5D5] flex flex-wrap items-center gap-2">' +
+              '<button data-pack="' + esc(o.id) + '" class="px-3 py-1.5 rounded-full bg-[#8B1A24] hover:bg-[#75131C] text-white text-[11px] font-semibold transition">Mark packed</button>' +
+              '<button data-out="' + esc(o.id) + '" class="px-3 py-1.5 rounded-full border border-[#E2C693] bg-[#FFF9EC] hover:bg-[#F7E5C4] text-[11px] font-semibold text-[#6E4912] transition">Out for delivery</button>' +
+              '<button data-done="' + esc(o.id) + '" class="px-3 py-1.5 rounded-full border border-[#BFE3CB] bg-[#E7F7EC] hover:bg-[#D6EFDF] text-[11px] font-semibold text-[#1E6B3A] transition">Completed</button>' +
+            '</div>' +
+          '</article>'
+        );
+      }).join('');
+
+      refreshIcons();
+    }
+
+    /* ---------------- Modal helpers ---------------- */
+    function openModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.remove('hidden');
+    }
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.add('hidden');
+    }
+
+    /* ---------------- Checkout ---------------- */
+    function openCheckout() {
+      if (!cart.length) return;
+
+      const { subtotal } = cartTotals();
+
+      // Prefill from user
+      if (user) {
+        $('#co-name').value = user.name || '';
+        $('#co-phone').value = user.phone || '';
+      }
+
+      // Wave options
+      const waveSel = $('#co-wave');
+      waveSel.innerHTML = WAVES.map(w => '<option value="' + w + '">' + w + '</option>').join('');
+
+      // Summary
+      const summary = $('#checkout-summary');
+      summary.innerHTML =
+        '<div class="flex items-center justify-between font-semibold text-[#8B1A24] mb-1.5">' +
+          '<span>Order summary</span><span>' + cart.length + ' product(s)</span>' +
+        '</div>' +
+        cart.map(line => {
+          const p = productById(line.id);
+          if (!p) return '';
+          return '<div class="flex justify-between text-[11px] text-[#5C3A32] py-0.5">' +
+                   '<span>' + esc(p.name) + ' × ' + line.qty + '</span>' +
+                   '<span>' + rm(p.price * line.qty) + '</span>' +
+                 '</div>';
+        }).join('') +
+        '<div class="flex justify-between text-[11px] font-semibold text-[#2D1815] pt-1.5 mt-1.5 border-t border-[#F3E5D5]">' +
+          '<span>Subtotal</span><span>' + rm(subtotal) + '</span>' +
+        '</div>';
+
+      updateCheckoutTotals();
+      updateAddressVisibility();
+      openModal('modal-checkout');
+    }
+
+    function currentCheckoutMethod() {
+      return $('#co-method').value;
+    }
+
+    function updateAddressVisibility() {
+      const wrap = $('#co-address-wrap');
+      const isDelivery = currentCheckoutMethod() === 'delivery';
+      wrap.classList.toggle('hidden', !isDelivery);
+      $('#co-address').required = isDelivery;
+    }
+
+    function updateCheckoutTotals() {
+      const { subtotal } = cartTotals();
+      const method = currentCheckoutMethod();
+      let fee = 0;
+      if (method === 'delivery' && subtotal < FREE_DELIVERY_THRESHOLD) fee = DELIVERY_FEE;
+      $('#co-total').textContent = rm(subtotal + fee);
+    }
+
+    function submitCheckout(ev) {
+      ev.preventDefault();
+
+      if (!cart.length) { closeModal('modal-checkout'); return; }
+
+      const { subtotal } = cartTotals();
+      const method = currentCheckoutMethod();
+      const fee = (method === 'delivery' && subtotal < FREE_DELIVERY_THRESHOLD) ? DELIVERY_FEE : 0;
+
+      const items = cart.map(line => {
+        const p = productById(line.id);
+        return p ? { id: p.id, name: p.name, price: p.price, qty: line.qty } : null;
+      }).filter(Boolean);
+
+      const payRadio = document.querySelector('input[name="co-pay"]:checked');
+      const payMethod = payRadio ? payRadio.value : 'duitnow';
+
+      const order = {
+        id: nextOrderId(),
+        customerName: $('#co-name').value.trim(),
+        phone: $('#co-phone').value.trim(),
+        method: method,
+        wave: $('#co-wave').value,
+        address: method === 'delivery' ? $('#co-address').value.trim() : '',
+        notes: $('#co-notes').value.trim(),
+        items: items,
+        subtotal: subtotal,
+        deliveryFee: fee,
+        total: subtotal + fee,
+        createdAt: new Date().toISOString(),
+        status: 'pending',
+        payment: { method: payMethod, status: 'unpaid', ref: '' }
+      };
+
+      orders.unshift(order);
+      writeJSON(KEY.orders, orders);
+
+      // Remember customer details
+      user = { name: order.customerName, phone: order.phone };
+      writeJSON(KEY.user, user);
+      syncUserUI();
+
+      // Clear cart
+      cart = [];
+      writeJSON(KEY.cart, cart);
+      renderProducts();
+      renderCart();
+
+      closeModal('modal-checkout');
+
+      // Notify the bakery team (localStorage + BroadcastChannel + toast/chime/title)
+      if (typeof window.notifyBakeryTeam === 'function') {
+        window.notifyBakeryTeam(order);
+      }
+      window.dispatchEvent(new CustomEvent('bakesbites:order-submitted', { detail: order }));
+
+      // Success modal
+      $('#success-detail').innerHTML =
+        '<div class="flex justify-between"><span class="text-[#B39C86]">Order ID</span><span class="font-semibold">' + esc(order.id) + '</span></div>' +
+        '<div class="flex justify-between"><span class="text-[#B39C86]">Wave</span><span class="font-semibold">' + esc(order.wave) + '</span></div>' +
+        '<div class="flex justify-between"><span class="text-[#B39C86]">Fulfilment</span><span class="font-semibold">' + (order.method === 'pickup' ? 'Self-pickup' : 'Delivery') + '</span></div>' +
+        '<div class="flex justify-between"><span class="text-[#B39C86]">Total</span><span class="font-semibold text-[#8B1A24]">' + rm(order.total) + '</span></div>' +
+        '<div class="flex justify-between"><span class="text-[#B39C86]">Payment</span><span class="font-semibold">' + (payMethod === 'cash' ? 'Cash on delivery' : 'DuitNow QR') + '</span></div>';
+
+      openModal('modal-success');
+
+      // Keep badges fresh
+      renderOrders();
+    }
+
+    /* ---------------- Payment ---------------- */
+    let paymentOrderId = null;
+
+    function openPayment(orderId) {
+      const order = orders.find(o => o.id === orderId);
+      if (!order) return;
+      paymentOrderId = orderId;
+
+      $('#payment-order-id').textContent = 'Order ' + order.id + ' • ' + order.customerName;
+      $('#payment-amount').textContent = rm(order.total);
+
+      // Build a deterministic pseudo-QR pattern
+      const qr = $('#payment-qr');
+      qr.classList.remove('hidden');
+      const seed = order.id.split('').reduce((a, c) => a + c.charCodeAt(0), 0);
+      let cells = '';
+      for (let i = 0; i < 64; i++) {
+        const on = ((seed * (i + 7) * 2654435761) % 97) % 3 !== 0;
+        cells += '<div class="rounded-[2px] ' + (on ? 'bg-[#2D1815]' : 'bg-white') + '"></div>';
+      }
+      qr.innerHTML =
+        '<div class="w-full h-full bg-white rounded-xl grid grid-cols-8 grid-rows-8 gap-[2px] p-1.5">' +
+          cells +
+        '</div>';
+
+      openModal('modal-payment');
+    }
+
+    function markPaid() {
+      const order = orders.find(o => o.id === paymentOrderId);
+      if (!order) return;
+      order.payment = order.payment || { method: 'duitnow' };
+      order.payment.status = 'paid';
+      order.payment.ref = 'DN-' + Date.now().toString(36).toUpperCase();
+      if (order.status === 'pending') order.status = 'confirmed';
+
+      writeJSON(KEY.orders, orders);
+
+      closeModal('modal-payment');
+      renderOrders();
+      renderBaker();
+      renderPacking();
+    }
+
+    /* ---------------- Team auth ---------------- */
+    function applyTeamState() {
+      const bakerBtn   = $('#nav-baker');
+      const packingBtn = $('#nav-packing');
+      const label      = $('#team-auth-label');
+      const iconHost   = $('#btn-team-auth');
+      const lockBtn    = $('#btn-team-lock');
+
+      if (team) {
+        bakerBtn.classList.remove('hidden');
+        packingBtn.classList.remove('hidden');
+        if (label) label.textContent = 'Team Unlocked';
+        if (iconHost) {
+          const i = iconHost.querySelector('i');
+          if (i) i.setAttribute('data-lucide', 'lock-open');
+        }
+        if (lockBtn) lockBtn.classList.remove('hidden');
       } else {
-        renderPanel();
-        panel.classList.remove('hidden');
+        bakerBtn.classList.add('hidden');
+        packingBtn.classList.add('hidden');
+        if (label) label.textContent = 'Bakery Team';
+        if (iconHost) {
+          const i = iconHost.querySelector('i');
+          if (i) i.setAttribute('data-lucide', 'lock');
+        }
+        if (lockBtn) lockBtn.classList.add('hidden');
+        // If we're on a locked view, go back to menu
+        const bakerView   = $('#view-baker');
+        const packingView = $('#view-packing');
+        if ((bakerView && !bakerView.classList.contains('hidden')) ||
+            (packingView && !packingView.classList.contains('hidden'))) {
+          showView('view-menu');
+        }
       }
-    });
 
-    // close on outside click
+      refreshIcons();
+    }
+
+    function setTeam(on) {
+      team = !!on;
+      localStorage.setItem(KEY.team, team ? '1' : '0');
+      applyTeamState();
+    }
+
+    /* ---------------- User UI ---------------- */
+    function syncUserUI() {
+      const label = $('#header-user-label');
+      if (label) label.textContent = (user && user.name) ? user.name : 'Sign In';
+
+      const logout = $('#btn-logout');
+      if (logout) logout.classList.toggle('hidden', !user);
+
+      const loginName  = $('#login-name');
+      const loginPhone = $('#login-phone');
+      if (loginName)  loginName.value  = (user && user.name)  || '';
+      if (loginPhone) loginPhone.value = (user && user.phone) || '';
+    }
+
+    /* ---------------- Global click delegation ---------------- */
     document.addEventListener('click', (e) => {
-      if (!panel.contains(e.target) && e.target !== bell) panel.classList.add('hidden');
-    });
+      const t = e.target.closest('[data-add],[data-inc],[data-dec],[data-pay],[data-status],[data-pack],[data-out],[data-done],[data-wave],[data-close-modal]');
+      if (!t) return;
 
-    // "Mark all read" via delegation
-    panel.addEventListener('click', (e) => {
-      if (e.target && e.target.id === 'notif-read-all') {
-        const list = readList().map(n => ({ ...n, read: true }));
-        writeList(list);
-        renderBadge();
-        renderPanel();
+      if (t.hasAttribute('data-add')) {
+        setCartQty(t.getAttribute('data-add'), cartQty(t.getAttribute('data-add')) + 1);
+        return;
+      }
+      if (t.hasAttribute('data-inc')) {
+        const id = t.getAttribute('data-inc');
+        setCartQty(id, cartQty(id) + 1);
+        return;
+      }
+      if (t.hasAttribute('data-dec')) {
+        const id = t.getAttribute('data-dec');
+        setCartQty(id, cartQty(id) - 1);
+        return;
+      }
+      if (t.hasAttribute('data-pay')) {
+        openPayment(t.getAttribute('data-pay'));
+        return;
+      }
+      if (t.hasAttribute('data-status')) {
+        const id = t.getAttribute('data-status');
+        const order = orders.find(o => o.id === id);
+        if (order) {
+          order.status = t.value;
+          writeJSON(KEY.orders, orders);
+          renderBaker();
+          renderOrders();
+          renderPacking();
+        }
+        return;
+      }
+      if (t.hasAttribute('data-pack')) {
+        const o = orders.find(x => x.id === t.getAttribute('data-pack'));
+        if (o) { o.status = 'packed'; writeJSON(KEY.orders, orders); renderPacking(); renderBaker(); renderOrders(); }
+        return;
+      }
+      if (t.hasAttribute('data-out')) {
+        const o = orders.find(x => x.id === t.getAttribute('data-out'));
+        if (o) { o.status = 'out'; writeJSON(KEY.orders, orders); renderPacking(); renderBaker(); renderOrders(); }
+        return;
+      }
+      if (t.hasAttribute('data-done')) {
+        const o = orders.find(x => x.id === t.getAttribute('data-done'));
+        if (o) { o.status = 'completed'; writeJSON(KEY.orders, orders); renderPacking(); renderBaker(); renderOrders(); }
+        return;
+      }
+      if (t.hasAttribute('data-wave')) {
+        packingWave = t.getAttribute('data-wave');
+        renderPacking();
+        return;
+      }
+      if (t.hasAttribute('data-close-modal')) {
+        closeModal(t.getAttribute('data-close-modal'));
+        return;
       }
     });
-  }
 
-  /* ---------------- Show/hide bell with team auth ---------------- */
-  function syncBellVisibility() {
-    const bell = document.getElementById('notif-bell');
-    if (!bell) return;
-    if (teamUnlocked()) {
-      bell.classList.remove('hidden');
-      bell.classList.add('flex');
-      renderBadge();
+    /* ---------------- Change delegation (status select) ---------------- */
+    document.addEventListener('change', (e) => {
+      const sel = e.target.closest('[data-status]');
+      if (!sel) return;
+      const order = orders.find(o => o.id === sel.getAttribute('data-status'));
+      if (!order) return;
+      order.status = sel.value;
+      writeJSON(KEY.orders, orders);
+      renderBaker();
+      renderOrders();
+      renderPacking();
+    });
+
+    /* ---------------- Cart card buttons ---------------- */
+    document.addEventListener('click', (e) => {
+      if (e.target.closest('#btn-checkout')) { openCheckout(); }
+      if (e.target.closest('#btn-clear-cart')) {
+        cart = [];
+        writeJSON(KEY.cart, cart);
+        renderProducts();
+        renderCart();
+      }
+    });
+
+    /* ---------------- Nav ---------------- */
+    $('#nav-menu').addEventListener('click', () => showView('view-menu'));
+    $('#nav-orders').addEventListener('click', () => showView('view-orders'));
+    $('#nav-baker').addEventListener('click', () => showView('view-baker'));
+    $('#nav-packing').addEventListener('click', () => showView('view-packing'));
+
+    /* ---------------- Refresh buttons ---------------- */
+    $('#btn-orders-refresh').addEventListener('click', () => { orders = readJSON(KEY.orders, []); renderOrders(); });
+    $('#btn-baker-refresh').addEventListener('click', () => { orders = readJSON(KEY.orders, []); renderBaker(); });
+    $('#btn-packing-refresh').addEventListener('click', () => { orders = readJSON(KEY.orders, []); renderPacking(); });
+
+    /* ---------------- Baker search ---------------- */
+    $('#baker-search').addEventListener('input', renderBaker);
+
+    /* ---------------- Poster ---------------- */
+    $('#btn-zoom-poster').addEventListener('click', () => openModal('modal-poster'));
+    $('#btn-poster-thumb').addEventListener('click', () => openModal('modal-poster'));
+
+    /* ---------------- Login ---------------- */
+    $('#btn-login-open').addEventListener('click', () => openModal('modal-login'));
+
+    $('#login-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      user = {
+        name: $('#login-name').value.trim(),
+        phone: $('#login-phone').value.trim()
+      };
+      writeJSON(KEY.user, user);
+      syncUserUI();
+      closeModal('modal-login');
+      renderOrders();
+    });
+
+    $('#btn-logout').addEventListener('click', () => {
+      user = null;
+      writeJSON(KEY.user, null);
+      syncUserUI();
+      closeModal('modal-login');
+      renderOrders();
+    });
+
+    /* ---------------- Team auth ---------------- */
+    $('#btn-team-auth').addEventListener('click', () => {
+      $('#team-error').classList.add('hidden');
+      $('#team-pin').value = '';
+      openModal('modal-team');
+    });
+
+    $('#team-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const pin = $('#team-pin').value.trim();
+      if (pin === TEAM_PIN) {
+        setTeam(true);
+        closeModal('modal-team');
+        showView('view-baker');
+      } else {
+        $('#team-error').classList.remove('hidden');
+        $('#team-pin').value = '';
+      }
+    });
+
+    $('#btn-team-lock').addEventListener('click', () => {
+      setTeam(false);
+      closeModal('modal-team');
+    });
+
+    /* ---------------- Checkout form ---------------- */
+    $('#checkout-form').addEventListener('submit', submitCheckout);
+    $('#co-method').addEventListener('change', () => { updateAddressVisibility(); updateCheckoutTotals(); });
+
+    $('#btn-success-close').addEventListener('click', () => {
+      closeModal('modal-success');
+      showView('view-orders');
+    });
+
+    /* ---------------- Payment ---------------- */
+    $('#btn-mark-paid').addEventListener('click', markPaid);
+
+    /* ---------------- Cross-tab sync of orders ---------------- */
+    window.addEventListener('storage', (e) => {
+      if (e.key === KEY.orders) {
+        orders = readJSON(KEY.orders, []);
+        if (!$('#view-orders').classList.contains('hidden')) renderOrders();
+        if (!$('#view-baker').classList.contains('hidden')) renderBaker();
+        if (!$('#view-packing').classList.contains('hidden')) renderPacking();
+      }
+      if (e.key === KEY.team) {
+        team = localStorage.getItem(KEY.team) === '1';
+        applyTeamState();
+      }
+    });
+
+    /* ---------------- Init ---------------- */
+    function init() {
+      renderProducts();
+      renderCart();
+      renderOrders();
+      renderBaker();
+      renderPacking();
+      applyTeamState();
+      syncUserUI();
+      refreshIcons();
+      showView('view-menu');
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', init);
     } else {
-      bell.classList.add('hidden');
-      bell.classList.remove('flex');
-      const panel = document.getElementById('notif-panel');
-      if (panel) panel.classList.add('hidden');
+      init();
     }
-  }
 
-  /* ---------------- Cross-tab listeners ---------------- */
-  if (channel) {
-    channel.onmessage = (ev) => {
-      if (ev.data && ev.data.type === 'new-order') handleIncoming(ev.data.notif);
-    };
-  }
-
-  window.addEventListener('storage', (ev) => {
-    if (ev.key !== NOTIF_KEY || !ev.newValue) return;
-    let list;
-    try { list = JSON.parse(ev.newValue); } catch (e) { return; }
-    renderBadge();
-    renderPanel();
-    const newest = Array.isArray(list) && list[0];
-    if (newest && !seenIds.has(newest.id)) {
-      seenIds.add(newest.id);
-      if (teamUnlocked()) { showToast(newest); playChime(); flashTitle(); }
-    }
-  });
-
-  /* ---------------- Public API + event bridge ---------------- */
-  window.notifyBakeryTeam = notifyBakeryTeam;
-
-  window.addEventListener('bakesbites:order-submitted', (e) => {
-    notifyBakeryTeam(e.detail || {});
-  });
-
-  /* ---------------- Boot ---------------- */
-  function boot() {
-    injectBell();
-    syncBellVisibility();
-    renderBadge();
-    renderPanel();
-
-    // Watch the Baker Admin nav button for unlock/lock changes
-    const bakerBtn = document.getElementById('nav-baker');
-    if (bakerBtn && window.MutationObserver) {
-      new MutationObserver(syncBellVisibility)
-        .observe(bakerBtn, { attributes: true, attributeFilter: ['class'] });
-    }
-  }
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', boot);
-  } else {
-    boot();
-  }
-})();
-</script>
+  })();
+  </script>
+</body>
+</html>
