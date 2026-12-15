@@ -387,6 +387,7 @@
         <button id="btn-mark-paid" class="w-full px-4 py-2.5 rounded-xl duitnow-pink text-white text-sm font-semibold transition hover:opacity-90">
           I've paid — mark as paid
         </button>
+        <a id="payment-wa" href="#" target="_blank" rel="noopener noreferrer" class="hidden block w-full px-4 py-2.5 rounded-xl bg-[#25D366] text-white text-sm font-semibold hover:opacity-90 transition">Send receipt on WhatsApp</a>
         <div id="payment-paid-note" class="hidden rounded-xl bg-[#E7F7EC] border border-[#BFE3CB] p-2.5 text-[11px] text-[#1E6B3A] font-semibold">
           Payment received. Thank you!
         </div>
@@ -1116,7 +1117,7 @@
 
       grid.innerHTML = products.map(p => {
         const q = cartQty(p.id);
-        const img = IMG[p.img];
+        const img = p.imgData || p.imgUrl || IMG[p.img];
         const bundle = p.id === 'secret-santa'
           ? '<button type="button" data-bundle="' + p.id + '" class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-[#FDF3E3] hover:bg-[#F7E5C4] text-[#8B6220] transition">+ 3-Box Bundle (RM96)</button>' : '';
         const minus = q > 0 ? '<button type="button" data-dec="' + p.id + '" class="w-9 h-9 rounded-full border border-[#DFCBB5] flex items-center justify-center text-[#5C3A32] hover:bg-[#FAF0E4] transition font-bold">−</button><span class="w-6 text-center font-bold text-sm">' + q + '</span>' : '';
@@ -1285,7 +1286,7 @@
                 '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full ' + meta.cls + '">' + esc(meta.label) + '</span>' +
                 '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full ' +
                   (paid ? 'bg-[#E7F7EC] text-[#1E6B3A]' : 'bg-[#FDE4E7] text-[#8B1A24]') + '">' +
-                  (paid ? 'Paid' : 'Unpaid') + '</span>' +
+                  (paid ? 'Paid' : 'Awaiting payment') + '</span>' +
               '</div>' +
             '</div>' +
             '<div class="px-4 py-3 grid sm:grid-cols-2 gap-4">' +
@@ -1340,6 +1341,15 @@
             '<input data-mp="unit" data-pid="' + p.id + '" value="' + esc(p.unit) + '" class="col-span-6 sm:col-span-3 px-2.5 py-1.5 rounded-lg border border-[#D9C2A8] text-xs outline-none focus:border-[#8B1A24]" placeholder="Unit (e.g. jar 200g)" />' +
             '<input data-mp="tag" data-pid="' + p.id + '" value="' + esc(p.tag) + '" class="col-span-6 sm:col-span-2 px-2.5 py-1.5 rounded-lg border border-[#D9C2A8] text-xs outline-none focus:border-[#8B1A24]" placeholder="Tag" />' +
             '<div class="col-span-12 sm:col-span-2 flex items-center justify-end text-[10px] text-[#B39C86]">ID: ' + esc(p.id) + '</div>' +
+          '</div>' +
+          '<div class="flex flex-wrap items-center gap-2 pt-1 border-t border-[#F3E5D5]">' +
+            '<div class="w-12 h-12 rounded-lg bg-[#FAF4EC] border border-[#EEDFCC] overflow-hidden flex items-center justify-center text-xl shrink-0">' +
+              ((p.imgData || p.imgUrl || IMG[p.img]) ? '<img src="' + esc(p.imgData || p.imgUrl || IMG[p.img]) + '" class="w-full h-full object-cover" />' : esc(p.emoji || '🍪')) +
+            '</div>' +
+            '<label class="px-2.5 py-1.5 rounded-lg border border-[#E2C693] bg-[#FFF9EC] hover:bg-[#F7E5C4] text-[11px] font-semibold text-[#6E4912] cursor-pointer">Upload photo' +
+              '<input type="file" accept="image/*" data-mp-file="' + p.id + '" class="hidden" /></label>' +
+            '<input data-mp="imgUrl" data-pid="' + p.id + '" value="' + esc(p.imgUrl || '') + '" class="flex-1 min-w-[140px] px-2.5 py-1.5 rounded-lg border border-[#D9C2A8] text-xs outline-none focus:border-[#8B1A24]" placeholder="…or paste image link (shows on every device)" />' +
+            ((p.imgData || p.imgUrl) ? '<button data-mp-clearimg="' + p.id + '" class="px-2.5 py-1.5 rounded-lg border border-[#FDE4E7] bg-[#FDE4E7] text-[#8B1A24] text-[11px] font-semibold">Remove photo</button>' : '') +
           '</div>' +
         '</div>'
       )).join('') +
@@ -1428,6 +1438,7 @@
             '</div>' +
             '<div class="px-4 py-3 border-t border-[#F3E5D5] text-xs text-[#5C3A32] flex flex-wrap items-center justify-between gap-2">' +
               '<span>' + rm(o.subtotal) + ' + ' + rm(o.deliveryFee) + ' delivery</span>' +
+              ((o.payment && o.payment.status === 'paid') ? '' : '<button data-markpaid="' + esc(o.id) + '" class="px-3 py-1.5 rounded-full duitnow-pink text-white text-[11px] font-semibold hover:opacity-90">Mark as paid</button>') +
               '<span class="font-serif-brand text-base font-bold text-[#8B1A24]">' + rm(o.total) + '</span>' +
             '</div>' +
           '</article>'
@@ -1695,7 +1706,15 @@
       if (scanNote) scanNote.classList.toggle('hidden', paid);
 
       const payBtn = $('#btn-mark-paid');
-      if (payBtn) payBtn.classList.toggle('hidden', paid);
+      if (payBtn) { payBtn.classList.toggle('hidden', paid || !team); payBtn.textContent = 'Confirm payment received'; }
+      if (scanNote && !paid) scanNote.textContent = team
+        ? 'Check the transfer in your bank app, then confirm below.'
+        : 'Scan with any DuitNow QR enabled banking app. The bakery will verify your payment and confirm your order.';
+      const wa = $('#payment-wa');
+      if (wa) {
+        wa.classList.toggle('hidden', paid || team);
+        wa.href = 'https://wa.me/60380811168?text=' + encodeURIComponent('Hi @bakesbitesmy! I have paid ' + rm(order.total) + ' via DuitNow for order ' + order.id + '. Receipt attached.');
+      }
 
       const paidNote = $('#payment-paid-note');
       if (paidNote) paidNote.classList.toggle('hidden', !paid);
@@ -1704,6 +1723,7 @@
     }
 
     function markPaid() {
+      if (!team) return;
       const order = orders.find(o => o.id === paymentOrderId);
       if (!order) return;
       order.payment = order.payment || { method: 'duitnow' };
@@ -1805,7 +1825,7 @@
 
     function broadcastMenu() {
       if (window.__bakesbitesSync) {
-        window.__bakesbitesSync.post({ type: 'menu', products: products });
+        window.__bakesbitesSync.post({ type: 'menu', products: products.map(p => { const r = Object.assign({}, p, { imgUrl: p.imgUrl || '' }); delete r.imgData; return r; }) });
       }
     }
 
@@ -1844,9 +1864,19 @@
 
     /* ---------------- Global click delegation ---------------- */
     document.addEventListener('click', (e) => {
-      const t = e.target.closest('[data-bundle],[data-add],[data-inc],[data-dec],[data-pay],[data-pack],[data-out],[data-done],[data-wave],[data-close-modal],[data-mp-del],#btn-add-product');
+      const t = e.target.closest('[data-markpaid],[data-mp-clearimg],[data-bundle],[data-add],[data-inc],[data-dec],[data-pay],[data-pack],[data-out],[data-done],[data-wave],[data-close-modal],[data-mp-del],#btn-add-product');
       if (!t) return;
 
+      if (t.hasAttribute('data-markpaid')) {
+        paymentOrderId = t.getAttribute('data-markpaid');
+        markPaid();
+        return;
+      }
+      if (t.hasAttribute('data-mp-clearimg')) {
+        const p = productById(t.getAttribute('data-mp-clearimg'));
+        if (p) { p.imgData = ''; p.imgUrl = ''; p.img = ''; saveProducts(); renderMenuEditor(); renderProducts(); broadcastMenu(); }
+        return;
+      }
       if (t.hasAttribute('data-bundle')) {
         const id = t.getAttribute('data-bundle');
         setCartQty(id, cartQty(id) + 3);
@@ -1915,6 +1945,24 @@
 
     /* ---------------- Change delegation (status select) ---------------- */
     document.addEventListener('change', (e) => {
+      const fi = e.target.closest('[data-mp-file]');
+      if (fi && fi.files && fi.files[0]) {
+        const p = productById(fi.getAttribute('data-mp-file'));
+        const reader = new FileReader();
+        reader.onload = () => {
+          const im = new Image();
+          im.onload = () => {
+            const k = Math.min(1, 480 / Math.max(im.width, im.height));
+            const c = document.createElement('canvas');
+            c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
+            c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+            if (p) { p.imgData = c.toDataURL('image/jpeg', 0.8); saveProducts(); renderMenuEditor(); renderProducts(); }
+          };
+          im.src = reader.result;
+        };
+        reader.readAsDataURL(fi.files[0]);
+        return;
+      }
       const sel = e.target.closest('[data-status]');
       if (!sel) return;
       updateOrderStatus(sel.getAttribute('data-status'), sel.value);
