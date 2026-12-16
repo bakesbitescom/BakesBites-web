@@ -5,9 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>@bakesbitesmy • Christmas Pre-Order &amp; Kitchen Suite</title>
 
-  <!-- Tab Icon (inline SVG matching @bakesbitesmy red/white logo) -->
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23C41E0C'/%3E%3Ctext x='32' y='47' font-family='Georgia,serif' font-size='46' font-style='italic' font-weight='bold' text-anchor='middle' fill='%23ffffff'%3E@%3C/text%3E%3C/svg%3E" />
-  <link rel="apple-touch-icon" href="favicon.png" />
+  <!-- Tab Icon: red square with a white B -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23C41E0C'/%3E%3Ctext x='32' y='47' font-family='Georgia,serif' font-size='46' font-weight='bold' text-anchor='middle' fill='%23ffffff'%3EB%3C/text%3E%3C/svg%3E" />
 
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
@@ -15,18 +14,11 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
   <style>
-    body {
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      background-color: #FDF8F3;
-      color: #2D1815;
-    }
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; background-color: #FDF8F3; color: #2D1815; }
     .font-serif-brand { font-family: 'Playfair Display', Georgia, serif; }
     .duitnow-pink { background-color: #ED2C67; }
     .duitnow-border { border-color: #ED2C67; }
-    @keyframes fadeSlide {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
+    @keyframes fadeSlide { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
     .animate-fade-slide { animation: fadeSlide 0.2s ease-out; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
@@ -43,9 +35,7 @@
   <header class="sticky top-0 z-30 bg-[#FDF8F3]/95 backdrop-blur border-b border-[#EEDFCC]">
     <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-9 h-9 rounded-full bg-[#8B1A24] text-[#FDE8B4] flex items-center justify-center font-serif-brand font-bold text-base shrink-0 shadow-sm">
-          @
-        </div>
+        <div class="w-9 h-9 rounded-full bg-[#8B1A24] text-[#FDE8B4] flex items-center justify-center font-serif-brand font-bold text-base shrink-0 shadow-sm">@</div>
         <div class="min-w-0">
           <h1 class="font-serif-brand font-bold text-lg sm:text-xl text-[#8B1A24] leading-tight truncate">@bakesbitesmy</h1>
           <p class="text-[11px] text-[#7D5A50] truncate">Klang Valley Christmas Bake Box</p>
@@ -54,24 +44,16 @@
 
       <!-- Nav Tabs -->
       <nav class="flex items-center gap-1 sm:gap-1.5 overflow-x-auto no-scrollbar">
-        <button id="nav-menu" class="nav-btn px-3 py-1.5 rounded-full text-xs sm:text-sm font-medium bg-[#8B1A24] text-white transition whitespace-nowrap">
-          Order Menu
-        </button>
+        <button id="nav-menu" class="nav-btn px-3 py-1.5 rounded-full text-xs sm:text-sm font-medium bg-[#8B1A24] text-white transition whitespace-nowrap">Order Menu</button>
         <button id="nav-orders" class="nav-btn px-3 py-1.5 rounded-full text-xs sm:text-sm font-medium text-[#5C3A32] hover:bg-[#F3E5D5] transition flex items-center gap-1 whitespace-nowrap">
           My Orders &amp; Payment <span id="orders-badge" class="hidden bg-[#C89B3C] text-white text-[10px] px-1.5 rounded-full">0</span>
         </button>
-        <button id="nav-kitchen" class="hidden nav-btn px-3 py-1.5 rounded-full text-xs sm:text-sm font-medium text-[#5C3A32] hover:bg-[#F3E5D5] transition whitespace-nowrap">
-          Baker Admin
-        </button>
+        <button id="nav-kitchen" class="hidden nav-btn px-3 py-1.5 rounded-full text-xs sm:text-sm font-medium text-[#5C3A32] hover:bg-[#F3E5D5] transition whitespace-nowrap">Baker Admin</button>
         <button id="nav-baker" class="hidden nav-btn px-3 py-1.5 rounded-full text-xs sm:text-sm font-medium text-[#5C3A32] hover:bg-[#F3E5D5] transition whitespace-nowrap">
           Orders <span id="baker-badge" class="hidden ml-1 bg-[#C89B3C] text-white text-[10px] px-1.5 rounded-full">0</span>
         </button>
-        <button id="nav-packing" class="hidden nav-btn px-3 py-1.5 rounded-full text-xs sm:text-sm font-medium text-[#5C3A32] hover:bg-[#F3E5D5] transition whitespace-nowrap">
-          Packing &amp; Delivery
-        </button>
-        <button id="nav-ledger" class="hidden nav-btn px-3 py-1.5 rounded-full text-xs sm:text-sm font-medium text-[#5C3A32] hover:bg-[#F3E5D5] transition whitespace-nowrap">
-          Account Ledger
-        </button>
+        <button id="nav-packing" class="hidden nav-btn px-3 py-1.5 rounded-full text-xs sm:text-sm font-medium text-[#5C3A32] hover:bg-[#F3E5D5] transition whitespace-nowrap">Packing &amp; Delivery</button>
+        <button id="nav-ledger" class="hidden nav-btn px-3 py-1.5 rounded-full text-xs sm:text-sm font-medium text-[#5C3A32] hover:bg-[#F3E5D5] transition whitespace-nowrap">Account Ledger</button>
         <button id="nav-chat" class="hidden nav-btn px-3 py-1.5 rounded-full text-xs sm:text-sm font-medium text-[#5C3A32] hover:bg-[#F3E5D5] transition whitespace-nowrap">
           Team Chat <span id="chat-badge" class="hidden ml-1 bg-[#C89B3C] text-white text-[10px] px-1.5 rounded-full">0</span>
         </button>
@@ -100,7 +82,7 @@
             <h2 class="font-serif-brand text-2xl font-bold text-[#4A251D] flex items-center gap-2">
               <i data-lucide="pencil" class="w-5 h-5 text-[#8B1A24]"></i> Edit Menu
             </h2>
-            <p class="text-xs text-[#7D5A50] mt-1">Change names, prices, promos, photos, and set items to <strong>Available</strong>, <strong>Not Available</strong>, or <strong>Sold Out</strong>. Customers see your changes on their own devices.</p>
+            <p class="text-xs text-[#7D5A50] mt-1">Change names, prices, promos, photos and <strong>tags</strong>. Set items to <strong>Available</strong>, <strong>Not Available</strong> or <strong>Sold Out</strong>, or <strong>hide</strong> them completely from customers. Customers see your changes on their own devices.</p>
           </div>
           <button id="btn-add-menu-item" type="button" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#8B1A24] hover:bg-[#70121B] text-white text-xs font-semibold shadow-sm transition shrink-0">
             <i data-lucide="plus-circle" class="w-4 h-4"></i> Add Menu Item
@@ -111,9 +93,9 @@
           <div class="border-b border-[#F2E7D8] pb-2.5 flex flex-wrap items-center justify-between gap-2">
             <div>
               <h3 class="font-serif-brand text-lg font-bold text-[#4A251D] flex items-center gap-2">
-                <i data-lucide="image-plus" class="w-4 h-4 text-[#8B1A24]"></i> Menu Items, Availability &amp; Photos
+                <i data-lucide="image-plus" class="w-4 h-4 text-[#8B1A24]"></i> Menu Items, Tags, Availability &amp; Photos
               </h3>
-              <p class="text-[11px] text-[#7D5A50]">Text, prices, and availability sync to all devices. Uploaded photos stay on this device; paste an image link to show a photo to every customer.</p>
+              <p class="text-[11px] text-[#7D5A50]">Customers see items grouped by tag. Separate several tags with commas, e.g. <span class="font-mono">Christmas, Brownies</span>. Uploaded photos stay on this device; paste an image link to show a photo to every customer.</p>
             </div>
             <span id="menu-item-count-pill" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-[#FDF3E3] text-[#8B6220]">0 items</span>
           </div>
@@ -141,17 +123,11 @@
             <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#C89B3C]/25 border border-[#F3D27A]/40 text-[#FDE8B4] text-xs font-medium">
               <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> @bakesbitesmy • Christmas &amp; Festive Menu
             </span>
-            <h2 class="font-serif-brand text-2xl sm:text-3xl font-bold leading-snug">
-              Pure Butter, Dark Couverture &amp; Less Sweet
-            </h2>
-            <p class="text-xs sm:text-sm text-[#F9E8D6]/90 leading-relaxed">
-              Every box is ready-to-gift with a free festive ribbon &amp; tag. Free Klang Valley delivery on orders RM150+.
-            </p>
+            <h2 class="font-serif-brand text-2xl sm:text-3xl font-bold leading-snug">Pure Butter, Dark Couverture &amp; Less Sweet</h2>
+            <p class="text-xs sm:text-sm text-[#F9E8D6]/90 leading-relaxed">Every box is ready-to-gift with a free festive ribbon &amp; tag. Free Klang Valley delivery on orders RM150+.</p>
             <div class="flex flex-wrap items-center gap-3 pt-1">
               <div class="bg-white/10 backdrop-blur border border-white/20 rounded-xl px-3.5 py-2.5 text-xs space-y-0.5">
-                <div class="font-semibold text-[#FDE8B4] flex items-center gap-1.5">
-                  <i data-lucide="calendar-heart" class="w-3.5 h-3.5"></i> Delivery Waves: 19, 22, 23 &amp; 24 Dec
-                </div>
+                <div class="font-semibold text-[#FDE8B4] flex items-center gap-1.5"><i data-lucide="calendar-heart" class="w-3.5 h-3.5"></i> Delivery Waves: 19, 22, 23 &amp; 24 Dec</div>
                 <div class="text-[#FDE8B4]/80">Subang Jaya Self-Pickup: RM0</div>
               </div>
               <button type="button" id="btn-zoom-poster" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-[#C89B3C] hover:bg-[#B5892E] text-white text-xs font-semibold shadow-sm transition">
@@ -177,36 +153,26 @@
         <div class="lg:col-span-7 space-y-4">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <h3 class="font-serif-brand text-xl font-bold text-[#4A251D]">Select Your Holiday Bakes &amp; Gift Boxes</h3>
-            <span class="text-xs text-[#8B1A24] font-semibold bg-[#F9E6E7] px-3 py-1 rounded-full">
-              Tap + to add
-            </span>
+            <span class="text-xs text-[#8B1A24] font-semibold bg-[#F9E6E7] px-3 py-1 rounded-full">Tap + to add</span>
           </div>
 
-          <!-- Search & Category Filter -->
+          <!-- Search & Tag Filter -->
           <div class="flex flex-col sm:flex-row gap-2">
             <input id="menu-search" type="search" placeholder="Search bakes (e.g. brownie, walnut, muffin)…"
                    class="flex-1 rounded-xl border border-[#DFCBB5] bg-white px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[#8B1A24]" />
             <select id="menu-category-filter" class="rounded-xl border border-[#DFCBB5] bg-white px-3 py-2 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-[#8B1A24]">
-              <option value="all">All Categories</option>
-              <option value="box">Gift Boxes &amp; Bundles</option>
-              <option value="brownie">Brownies &amp; Brookies</option>
-              <option value="cookie">Cookies &amp; Biscuits</option>
-              <option value="bread">Cakes, Loaves &amp; Muffins</option>
-              <option value="nuts">Nuts, Dates &amp; Specialty</option>
+              <option value="all">All Tags</option>
             </select>
           </div>
 
-          <div id="package-list" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <!-- Rendered by JS -->
-          </div>
+          <!-- Rendered by JS: one section per tag -->
+          <div id="package-list" class="space-y-7"></div>
         </div>
 
         <!-- Right: Order & Delivery Panel -->
         <div class="lg:col-span-5 bg-white rounded-2xl border border-[#EEDFCC] shadow-sm p-5 space-y-5 lg:sticky lg:top-20">
           <div class="flex items-center justify-between border-b border-[#F2E7D8] pb-3">
-            <h3 class="font-serif-brand text-lg font-bold text-[#4A251D] flex items-center gap-2">
-              <i data-lucide="shopping-bag" class="w-4 h-4 text-[#8B1A24]"></i> Your Order
-            </h3>
+            <h3 class="font-serif-brand text-lg font-bold text-[#4A251D] flex items-center gap-2"><i data-lucide="shopping-bag" class="w-4 h-4 text-[#8B1A24]"></i> Your Order</h3>
             <span id="cart-count-pill" class="text-xs font-semibold bg-[#FDF3E3] text-[#8B6220] px-2.5 py-0.5 rounded-full">0 items</span>
           </div>
 
@@ -214,17 +180,13 @@
 
           <!-- Delivery Date -->
           <div class="space-y-2 pt-2 border-t border-[#F2E7D8]">
-            <label class="block text-xs font-semibold uppercase tracking-wider text-[#7D5A50]">
-              1. Delivery / Pickup Date
-            </label>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-[#7D5A50]">1. Delivery / Pickup Date</label>
             <div id="delivery-dates-grid" class="grid grid-cols-2 gap-2"></div>
           </div>
 
           <!-- Zone & Address -->
           <div class="space-y-2">
-            <label for="zone-select" class="block text-xs font-semibold uppercase tracking-wider text-[#7D5A50]">
-              2. Klang Valley Zone
-            </label>
+            <label for="zone-select" class="block text-xs font-semibold uppercase tracking-wider text-[#7D5A50]">2. Klang Valley Zone</label>
             <select id="zone-select" class="w-full rounded-xl border border-[#DFCBB5] bg-[#FDFBF8] px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#8B1A24]">
               <option value="pickup">Self-Pickup (Subang Jaya / USJ) — RM0</option>
               <option value="subang">Subang Jaya / USJ / Sunway — RM8</option>
@@ -238,39 +200,22 @@
 
           <!-- Gift Note -->
           <div class="space-y-1.5">
-            <label for="gift-note" class="block text-xs font-semibold uppercase tracking-wider text-[#7D5A50]">
-              3. Free Gift Tag Message (Optional)
-            </label>
+            <label for="gift-note" class="block text-xs font-semibold uppercase tracking-wider text-[#7D5A50]">3. Free Gift Tag Message (Optional)</label>
             <input id="gift-note" type="text" maxlength="100" placeholder="e.g. Merry Christmas! Love, Mei" class="w-full rounded-xl border border-[#DFCBB5] bg-[#FDFBF8] px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#8B1A24]" />
           </div>
 
           <!-- Totals -->
           <div class="bg-[#FAF4EC] rounded-xl p-3.5 space-y-1.5 text-sm">
-            <div class="flex justify-between text-[#6A4A42]">
-              <span>Subtotal</span>
-              <span id="summary-subtotal">RM0.00</span>
-            </div>
-            <div id="summary-discount-row" class="hidden flex justify-between text-emerald-700 font-medium">
-              <span>Secret Santa 3-Box Bundle</span>
-              <span id="summary-discount">-RM0.00</span>
-            </div>
-            <div class="flex justify-between text-[#6A4A42]">
-              <span>Delivery Fee</span>
-              <span id="summary-delivery">RM0.00</span>
-            </div>
-            <div class="flex justify-between font-bold text-base text-[#8B1A24] pt-1.5 border-t border-[#E6D5C3]">
-              <span>Total</span>
-              <span id="summary-total">RM0.00</span>
-            </div>
+            <div class="flex justify-between text-[#6A4A42]"><span>Subtotal</span><span id="summary-subtotal">RM0.00</span></div>
+            <div id="summary-discount-row" class="hidden flex justify-between text-emerald-700 font-medium"><span>Secret Santa 3-Box Bundle</span><span id="summary-discount">-RM0.00</span></div>
+            <div class="flex justify-between text-[#6A4A42]"><span>Delivery Fee</span><span id="summary-delivery">RM0.00</span></div>
+            <div class="flex justify-between font-bold text-base text-[#8B1A24] pt-1.5 border-t border-[#E6D5C3]"><span>Total</span><span id="summary-total">RM0.00</span></div>
           </div>
 
           <button id="btn-place-order" class="w-full py-3.5 rounded-xl bg-[#8B1A24] hover:bg-[#70121B] text-white font-semibold text-sm shadow-sm transition flex items-center justify-center gap-2 disabled:opacity-45 disabled:cursor-not-allowed">
-            <i data-lucide="qr-code" class="w-4 h-4"></i>
-            Place Order &amp; Pay via DuitNow
+            <i data-lucide="qr-code" class="w-4 h-4"></i> Place Order &amp; Pay via DuitNow
           </button>
-          <p class="text-[11px] text-center text-[#8A6A60]">
-            Instant DuitNow QR • Confirmed by @bakesbitesmy via WhatsApp
-          </p>
+          <p class="text-[11px] text-center text-[#8A6A60]">Instant DuitNow QR • Confirmed by @bakesbitesmy via WhatsApp</p>
         </div>
       </div>
     </section>
@@ -282,9 +227,7 @@
           <h2 class="font-serif-brand text-2xl font-bold text-[#4A251D]">My Pre-Orders</h2>
           <p id="orders-subtitle" class="text-xs text-[#7D5A50]">Track your DuitNow verification &amp; baking schedule.</p>
         </div>
-        <button id="btn-back-to-menu" class="self-start sm:self-auto px-4 py-2 rounded-xl bg-[#8B1A24] text-white text-xs font-medium hover:bg-[#70121B] transition">
-          + New Order
-        </button>
+        <button id="btn-back-to-menu" class="self-start sm:self-auto px-4 py-2 rounded-xl bg-[#8B1A24] text-white text-xs font-medium hover:bg-[#70121B] transition">+ New Order</button>
       </div>
       <div id="my-orders-list" class="space-y-3.5"></div>
     </section>
@@ -293,9 +236,7 @@
     <section id="view-kitchen" class="hidden space-y-6 animate-fade-slide">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white rounded-2xl border border-[#EEDFCC] p-5 shadow-sm">
         <div>
-          <h2 class="font-serif-brand text-2xl font-bold text-[#4A251D] flex items-center gap-2">
-            <i data-lucide="chef-hat" class="w-5 h-5 text-[#8B1A24]"></i> @bakesbitesmy Baker Admin &amp; Costing
-          </h2>
+          <h2 class="font-serif-brand text-2xl font-bold text-[#4A251D] flex items-center gap-2"><i data-lucide="chef-hat" class="w-5 h-5 text-[#8B1A24]"></i> @bakesbitesmy Baker Admin &amp; Costing</h2>
           <p class="text-xs text-[#7D5A50]">Batch prep schedule, bulk batter calculator, ingredient wastage &amp; recipe costing.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
@@ -310,19 +251,14 @@
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
         <div class="lg:col-span-6 bg-white rounded-2xl border border-[#EEDFCC] p-5 shadow-sm space-y-3.5">
           <div class="flex items-center justify-between border-b border-[#F2E7D8] pb-2.5">
-            <h3 class="font-serif-brand text-lg font-bold text-[#4A251D] flex items-center gap-2">
-              <i data-lucide="layers" class="w-4 h-4 text-[#8B1A24]"></i> Bulk Batches to Bake
-            </h3>
+            <h3 class="font-serif-brand text-lg font-bold text-[#4A251D] flex items-center gap-2"><i data-lucide="layers" class="w-4 h-4 text-[#8B1A24]"></i> Bulk Batches to Bake</h3>
             <span class="text-[11px] text-[#7D5A50]">Auto-calculated from orders</span>
           </div>
           <div id="batch-prep-box" class="space-y-2.5 text-xs"></div>
         </div>
-
         <div class="lg:col-span-6 bg-white rounded-2xl border border-[#EEDFCC] p-5 shadow-sm space-y-3.5">
           <div class="flex items-center justify-between border-b border-[#F2E7D8] pb-2.5">
-            <h3 class="font-serif-brand text-lg font-bold text-[#4A251D] flex items-center gap-2">
-              <i data-lucide="calendar-clock" class="w-4 h-4 text-[#8B1A24]"></i> Order Summary by Wave
-            </h3>
+            <h3 class="font-serif-brand text-lg font-bold text-[#4A251D] flex items-center gap-2"><i data-lucide="calendar-clock" class="w-4 h-4 text-[#8B1A24]"></i> Order Summary by Wave</h3>
             <span class="text-[11px] text-[#7D5A50]">SKU breakdown</span>
           </div>
           <div id="wave-schedule-box" class="space-y-2.5 text-xs"></div>
@@ -332,9 +268,7 @@
       <div class="bg-white rounded-2xl border border-[#EEDFCC] p-5 shadow-sm space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#F2E7D8] pb-3">
           <div>
-            <h3 class="font-serif-brand text-lg font-bold text-[#4A251D] flex items-center gap-2">
-              <i data-lucide="package-check" class="w-4 h-4 text-[#8B1A24]"></i> Kitchen Material Tracking (Usage, Saving &amp; Wastage)
-            </h3>
+            <h3 class="font-serif-brand text-lg font-bold text-[#4A251D] flex items-center gap-2"><i data-lucide="package-check" class="w-4 h-4 text-[#8B1A24]"></i> Kitchen Material Tracking (Usage, Saving &amp; Wastage)</h3>
             <p class="text-xs text-[#7D5A50]">Edit stock on hand or wastage % to track bulk-buy savings and reorder alerts.</p>
           </div>
         </div>
@@ -342,12 +276,8 @@
           <table class="w-full text-left text-xs border-collapse">
             <thead>
               <tr class="border-b border-[#EEDFCC] text-[#7D5A50] uppercase tracking-wider text-[11px]">
-                <th class="py-2 pr-3">Material / Ingredient</th>
-                <th class="py-2 px-2">Needed</th>
-                <th class="py-2 px-2">On Hand</th>
-                <th class="py-2 px-2">Wastage %</th>
-                <th class="py-2 px-2">Bulk Saving</th>
-                <th class="py-2 pl-2">Status</th>
+                <th class="py-2 pr-3">Material / Ingredient</th><th class="py-2 px-2">Needed</th><th class="py-2 px-2">On Hand</th>
+                <th class="py-2 px-2">Wastage %</th><th class="py-2 px-2">Bulk Saving</th><th class="py-2 pl-2">Status</th>
               </tr>
             </thead>
             <tbody id="ingredients-table-body" class="divide-y divide-[#F5EBE0]"></tbody>
@@ -358,33 +288,24 @@
       <div class="bg-white rounded-2xl border border-[#EEDFCC] p-5 shadow-sm space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#F2E7D8] pb-3">
           <div>
-            <h3 class="font-serif-brand text-lg font-bold text-[#4A251D] flex items-center gap-2">
-              <i data-lucide="calculator" class="w-4 h-4 text-[#8B1A24]"></i> Recipe Costing Sheet
-            </h3>
+            <h3 class="font-serif-brand text-lg font-bold text-[#4A251D] flex items-center gap-2"><i data-lucide="calculator" class="w-4 h-4 text-[#8B1A24]"></i> Recipe Costing Sheet</h3>
             <p class="text-xs text-[#7D5A50]">Edit ingredient/packaging costs or upload your PDF/CSV recipe sheet.</p>
           </div>
           <label class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#FDF3E3] hover:bg-[#F7E5C4] border border-[#E2C693] text-[#6E4912] text-xs font-semibold cursor-pointer transition shrink-0">
-            <i data-lucide="file-up" class="w-3.5 h-3.5"></i>
-            <span>Upload Recipe PDF / CSV</span>
+            <i data-lucide="file-up" class="w-3.5 h-3.5"></i><span>Upload Recipe PDF / CSV</span>
             <input id="recipe-file-input" type="file" accept=".pdf,.csv,.txt" class="hidden" />
           </label>
         </div>
-
         <div id="recipe-upload-banner" class="hidden rounded-xl bg-emerald-50 border border-emerald-200 px-3.5 py-2.5 text-xs text-emerald-800 flex items-center justify-between gap-2">
           <span id="recipe-upload-msg"></span>
           <button id="btn-clear-upload-banner" class="text-emerald-700 font-semibold hover:underline">Dismiss</button>
         </div>
-
         <div class="overflow-x-auto">
           <table class="w-full text-left text-xs border-collapse">
             <thead>
               <tr class="border-b border-[#EEDFCC] text-[#7D5A50] uppercase tracking-wider text-[11px]">
-                <th class="py-2 pr-3">Package</th>
-                <th class="py-2 px-2">Selling (RM)</th>
-                <th class="py-2 px-2">Ingredient Cost (RM)</th>
-                <th class="py-2 px-2">Packaging Cost (RM)</th>
-                <th class="py-2 px-2">Net Profit (RM)</th>
-                <th class="py-2 pl-2">Margin %</th>
+                <th class="py-2 pr-3">Package</th><th class="py-2 px-2">Selling (RM)</th><th class="py-2 px-2">Ingredient Cost (RM)</th>
+                <th class="py-2 px-2">Packaging Cost (RM)</th><th class="py-2 px-2">Net Profit (RM)</th><th class="py-2 pl-2">Margin %</th>
               </tr>
             </thead>
             <tbody id="costing-table-body" class="divide-y divide-[#F5EBE0]"></tbody>
@@ -393,13 +314,11 @@
       </div>
     </section>
 
-    <!-- ==================== 3b. BAKER ADMIN (Orders Inbox) ==================== -->
+    <!-- ==================== 3b. ORDERS INBOX ==================== -->
     <section id="view-baker" class="hidden space-y-6 animate-fade-slide">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white rounded-2xl border border-[#EEDFCC] p-5 shadow-sm">
         <div>
-          <h2 class="font-serif-brand text-2xl font-bold text-[#4A251D] flex items-center gap-2">
-            <i data-lucide="bell-ring" class="w-5 h-5 text-[#8B1A24]"></i> Orders
-          </h2>
+          <h2 class="font-serif-brand text-2xl font-bold text-[#4A251D] flex items-center gap-2"><i data-lucide="bell-ring" class="w-5 h-5 text-[#8B1A24]"></i> Orders</h2>
           <p class="text-xs text-[#7D5A50]">New orders reach every unlocked team device instantly.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2 text-xs">
@@ -425,9 +344,7 @@
 
       <div class="bg-white rounded-2xl border border-[#EEDFCC] p-5 shadow-sm space-y-3.5">
         <div class="flex items-center justify-between border-b border-[#F2E7D8] pb-2.5">
-          <h3 class="font-serif-brand text-lg font-bold text-[#4A251D] flex items-center gap-2">
-            <i data-lucide="inbox" class="w-4 h-4 text-[#8B1A24]"></i> Order Inbox
-          </h3>
+          <h3 class="font-serif-brand text-lg font-bold text-[#4A251D] flex items-center gap-2"><i data-lucide="inbox" class="w-4 h-4 text-[#8B1A24]"></i> Order Inbox</h3>
           <div class="flex items-center gap-3">
             <span id="inbox-count" class="text-[11px] text-[#7D5A50]"></span>
             <button id="inbox-read-all" class="text-[11px] font-semibold text-[#8B1A24] hover:underline">Mark all seen</button>
@@ -441,9 +358,7 @@
     <section id="view-packing" class="hidden space-y-6 animate-fade-slide">
       <div class="bg-[#FFF9EC] border border-[#E7CFA0] rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h2 class="font-serif-brand text-2xl font-bold text-[#4A251D] flex items-center gap-2">
-            <i data-lucide="truck" class="w-5 h-5 text-[#B48224]"></i> Packing &amp; Delivery Route Hub
-          </h2>
+          <h2 class="font-serif-brand text-2xl font-bold text-[#4A251D] flex items-center gap-2"><i data-lucide="truck" class="w-5 h-5 text-[#B48224]"></i> Packing &amp; Delivery Route Hub</h2>
           <p class="text-xs text-[#7D5A50]">Verify DuitNow payments, check off packing, optimize Klang Valley routes on Google Maps &amp; track fuel/toll costs.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2 text-xs">
@@ -456,23 +371,17 @@
         <div class="lg:col-span-7 bg-white rounded-2xl border border-[#EEDFCC] p-5 shadow-sm space-y-4">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#F2E7D8] pb-3">
             <div>
-              <h3 class="font-serif-brand text-lg font-bold text-[#4A251D] flex items-center gap-2">
-                <i data-lucide="map-pinned" class="w-4 h-4 text-[#8B1A24]"></i> Klang Valley Route Sequence
-              </h3>
+              <h3 class="font-serif-brand text-lg font-bold text-[#4A251D] flex items-center gap-2"><i data-lucide="map-pinned" class="w-4 h-4 text-[#8B1A24]"></i> Klang Valley Route Sequence</h3>
               <p class="text-[11px] text-[#7D5A50]">Origin: @bakesbitesmy Kitchen (Subang Jaya USJ)</p>
             </div>
             <div class="flex items-center gap-2">
               <select id="route-wave-select" class="rounded-xl border border-[#DFCBB5] bg-[#FDFBF8] px-2.5 py-1.5 text-xs font-medium">
                 <option value="all">All Active Deliveries</option>
               </select>
-              <button id="btn-auto-optimize" class="px-3 py-1.5 rounded-xl bg-[#FDF3E3] hover:bg-[#F7E5C4] text-[#8B6220] text-xs font-semibold transition">
-                Auto-Sort Zones
-              </button>
+              <button id="btn-auto-optimize" class="px-3 py-1.5 rounded-xl bg-[#FDF3E3] hover:bg-[#F7E5C4] text-[#8B6220] text-xs font-semibold transition">Auto-Sort Zones</button>
             </div>
           </div>
-
           <div id="route-stops-list" class="space-y-2 text-xs"></div>
-
           <div class="pt-2 flex flex-wrap items-center justify-between gap-3 border-t border-[#F2E7D8]">
             <label class="inline-flex items-center gap-2 text-xs font-medium text-[#4A251D] cursor-pointer">
               <input id="toggle-avoid-tolls" type="checkbox" class="rounded border-[#DFCBB5] text-[#8B1A24] focus:ring-[#8B1A24]" />
@@ -486,40 +395,22 @@
 
         <div class="lg:col-span-5 bg-white rounded-2xl border border-[#EEDFCC] p-5 shadow-sm space-y-4">
           <div class="border-b border-[#F2E7D8] pb-3">
-            <h3 class="font-serif-brand text-lg font-bold text-[#4A251D] flex items-center gap-2">
-              <i data-lucide="fuel" class="w-4 h-4 text-[#8B1A24]"></i> Route Costing &amp; Toll Saving
-            </h3>
+            <h3 class="font-serif-brand text-lg font-bold text-[#4A251D] flex items-center gap-2"><i data-lucide="fuel" class="w-4 h-4 text-[#8B1A24]"></i> Route Costing &amp; Toll Saving</h3>
             <p class="text-[11px] text-[#7D5A50]">Compare rider/fuel &amp; toll expenses against delivery fees collected.</p>
           </div>
-
           <div class="grid grid-cols-2 gap-3 text-xs">
-            <div>
-              <label class="block text-[#6A4A42] font-medium mb-1">Est. Distance (km)</label>
-              <input id="calc-km" type="number" min="1" step="1" value="38" class="w-full rounded-xl border border-[#DFCBB5] px-3 py-2 text-sm" />
-            </div>
-            <div>
-              <label class="block text-[#6A4A42] font-medium mb-1">Car Mileage (km/L)</label>
-              <input id="calc-kml" type="number" min="1" step="0.5" value="14" class="w-full rounded-xl border border-[#DFCBB5] px-3 py-2 text-sm" />
-            </div>
-            <div>
-              <label class="block text-[#6A4A42] font-medium mb-1">RON95 Fuel (RM/L)</label>
-              <input id="calc-fuel-price" type="number" min="0.5" step="0.05" value="2.05" class="w-full rounded-xl border border-[#DFCBB5] px-3 py-2 text-sm" />
-            </div>
-            <div>
-              <label class="block text-[#6A4A42] font-medium mb-1">Est. Tolls (RM)</label>
-              <input id="calc-tolls" type="number" min="0" step="0.5" value="6.50" class="w-full rounded-xl border border-[#DFCBB5] px-3 py-2 text-sm" />
-            </div>
+            <div><label class="block text-[#6A4A42] font-medium mb-1">Est. Distance (km)</label><input id="calc-km" type="number" min="1" step="1" value="38" class="w-full rounded-xl border border-[#DFCBB5] px-3 py-2 text-sm" /></div>
+            <div><label class="block text-[#6A4A42] font-medium mb-1">Car Mileage (km/L)</label><input id="calc-kml" type="number" min="1" step="0.5" value="14" class="w-full rounded-xl border border-[#DFCBB5] px-3 py-2 text-sm" /></div>
+            <div><label class="block text-[#6A4A42] font-medium mb-1">RON95 Fuel (RM/L)</label><input id="calc-fuel-price" type="number" min="0.5" step="0.05" value="2.05" class="w-full rounded-xl border border-[#DFCBB5] px-3 py-2 text-sm" /></div>
+            <div><label class="block text-[#6A4A42] font-medium mb-1">Est. Tolls (RM)</label><input id="calc-tolls" type="number" min="0" step="0.5" value="6.50" class="w-full rounded-xl border border-[#DFCBB5] px-3 py-2 text-sm" /></div>
           </div>
-
           <div id="route-cost-summary" class="bg-[#FAF4EC] rounded-xl p-3.5 space-y-1.5 text-xs"></div>
         </div>
       </div>
 
       <div class="bg-white rounded-2xl border border-[#EEDFCC] p-5 shadow-sm space-y-3.5">
         <div class="border-b border-[#F2E7D8] pb-2.5 flex items-center justify-between">
-          <h3 class="font-serif-brand text-lg font-bold text-[#4A251D] flex items-center gap-2">
-            <i data-lucide="clipboard-check" class="w-4 h-4 text-[#8B1A24]"></i> Packaging &amp; Payment Verification Queue
-          </h3>
+          <h3 class="font-serif-brand text-lg font-bold text-[#4A251D] flex items-center gap-2"><i data-lucide="clipboard-check" class="w-4 h-4 text-[#8B1A24]"></i> Packaging &amp; Payment Verification Queue</h3>
           <span class="text-[11px] text-[#7D5A50]">Tick packing items &amp; confirm DuitNow</span>
         </div>
         <div id="admin-orders-list" class="space-y-3"></div>
@@ -530,9 +421,7 @@
     <section id="view-ledger" class="hidden space-y-5 animate-fade-slide">
       <div class="bg-white rounded-2xl border border-[#EEDFCC] p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h2 class="font-serif-brand text-2xl font-bold text-[#4A251D] flex items-center gap-2">
-            <i data-lucide="book-open-check" class="w-5 h-5 text-[#8B1A24]"></i> @bakesbitesmy Account Ledger
-          </h2>
+          <h2 class="font-serif-brand text-2xl font-bold text-[#4A251D] flex items-center gap-2"><i data-lucide="book-open-check" class="w-5 h-5 text-[#8B1A24]"></i> @bakesbitesmy Account Ledger</h2>
           <p class="text-xs text-[#7D5A50]">Confirmed orders post automatically with recipe cost and delivery costs. Add your own expenses; every team device sees the same entries.</p>
         </div>
         <button type="button" id="btn-export-ledger" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#FDF3E3] hover:bg-[#F7E5C4] border border-[#E2C693] text-[#6E4912] text-xs font-semibold transition">
@@ -553,24 +442,13 @@
             <option value="4000 - Sales / Other Income">4000 - Sales / Other Income</option>
           </select>
         </div>
-        <div class="sm:col-span-4">
-          <label class="block text-[#6A4A42] font-medium mb-1">Description / Invoice Ref</label>
-          <input id="le-desc" type="text" required placeholder="e.g. Anchor Butter 10kg carton (Inv #441)" class="w-full rounded-xl border border-[#DFCBB5] px-2.5 py-2 text-xs" />
-        </div>
+        <div class="sm:col-span-4"><label class="block text-[#6A4A42] font-medium mb-1">Description / Invoice Ref</label><input id="le-desc" type="text" required placeholder="e.g. Anchor Butter 10kg carton (Inv #441)" class="w-full rounded-xl border border-[#DFCBB5] px-2.5 py-2 text-xs" /></div>
         <div class="sm:col-span-2">
           <label class="block text-[#6A4A42] font-medium mb-1">Type</label>
-          <select id="le-type" class="w-full rounded-xl border border-[#DFCBB5] bg-[#FDFBF8] px-2.5 py-2 text-xs">
-            <option value="debit">Debit (Expense)</option>
-            <option value="credit">Credit (Income)</option>
-          </select>
+          <select id="le-type" class="w-full rounded-xl border border-[#DFCBB5] bg-[#FDFBF8] px-2.5 py-2 text-xs"><option value="debit">Debit (Expense)</option><option value="credit">Credit (Income)</option></select>
         </div>
-        <div class="sm:col-span-2">
-          <label class="block text-[#6A4A42] font-medium mb-1">Amount (RM)</label>
-          <input id="le-amount" type="number" step="0.01" min="0.01" required placeholder="0.00" class="w-full rounded-xl border border-[#DFCBB5] px-2.5 py-2 text-xs" />
-        </div>
-        <div class="sm:col-span-1">
-          <button type="submit" class="w-full py-2 rounded-xl bg-[#8B1A24] hover:bg-[#70121B] text-white font-semibold text-xs transition">+ Post</button>
-        </div>
+        <div class="sm:col-span-2"><label class="block text-[#6A4A42] font-medium mb-1">Amount (RM)</label><input id="le-amount" type="number" step="0.01" min="0.01" required placeholder="0.00" class="w-full rounded-xl border border-[#DFCBB5] px-2.5 py-2 text-xs" /></div>
+        <div class="sm:col-span-1"><button type="submit" class="w-full py-2 rounded-xl bg-[#8B1A24] hover:bg-[#70121B] text-white font-semibold text-xs transition">+ Post</button></div>
       </form>
       <div class="bg-white rounded-2xl border border-[#EEDFCC] p-5 shadow-sm space-y-3">
         <div class="flex items-center justify-between border-b border-[#F2E7D8] pb-2.5">
@@ -581,13 +459,8 @@
           <table class="w-full text-left text-xs border-collapse">
             <thead>
               <tr class="border-b border-[#EEDFCC] text-[#7D5A50] uppercase tracking-wider text-[11px]">
-                <th class="py-2 pr-2">Date / Ref</th>
-                <th class="py-2 px-2">Account</th>
-                <th class="py-2 px-2">Particulars</th>
-                <th class="py-2 px-2 text-right">Debit (RM)</th>
-                <th class="py-2 px-2 text-right">Credit (RM)</th>
-                <th class="py-2 pl-2 text-right">Net Balance (RM)</th>
-                <th class="py-2 pl-2"></th>
+                <th class="py-2 pr-2">Date / Ref</th><th class="py-2 px-2">Account</th><th class="py-2 px-2">Particulars</th>
+                <th class="py-2 px-2 text-right">Debit (RM)</th><th class="py-2 px-2 text-right">Credit (RM)</th><th class="py-2 pl-2 text-right">Net Balance (RM)</th><th class="py-2 pl-2"></th>
               </tr>
             </thead>
             <tbody id="ledger-table-body" class="divide-y divide-[#F5EBE0]"></tbody>
@@ -600,9 +473,7 @@
     <section id="view-chat" class="hidden space-y-5 animate-fade-slide">
       <div class="bg-gradient-to-r from-[#4A251D] to-[#7A141E] text-white rounded-2xl p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h2 class="font-serif-brand text-2xl font-bold flex items-center gap-2">
-            <i data-lucide="messages-square" class="w-5 h-5 text-[#FDE8B4]"></i> @bakesbitesmy Team Chat
-          </h2>
+          <h2 class="font-serif-brand text-2xl font-bold flex items-center gap-2"><i data-lucide="messages-square" class="w-5 h-5 text-[#FDE8B4]"></i> @bakesbitesmy Team Chat</h2>
           <p class="text-xs text-[#F9E8D6]/90">Live chat between everyone unlocked on the team. Only the team sees it.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2 text-xs">
@@ -678,17 +549,18 @@
       <div class="p-5 space-y-4 text-center">
         <div>
           <p class="text-xs text-[#7D5A50] uppercase tracking-wider font-semibold">Payable To</p>
-          <p class="font-bold text-base text-[#2D1815]">@bakesbitesmy</p>
+          <p class="font-bold text-base text-[#2D1815]">ONCHAINZ RESOURCES <span class="font-medium text-[#7D5A50]">(@bakesbitesmy)</span></p>
           <p class="text-xs text-[#7D5A50]">Order Ref: <span id="qr-order-ref" class="font-mono font-semibold text-[#8B1A24]"></span></p>
         </div>
-        <div class="inline-block p-3.5 rounded-2xl border-2 duitnow-border bg-white shadow-sm">
-          <div id="duitnow-qr-svg" class="w-44 h-44 mx-auto flex items-center justify-center"></div>
-          <p class="text-[11px] font-semibold text-[#ED2C67] mt-2">Scan with MAE / GrabPay / Touch 'n Go / Bank App</p>
+        <div class="inline-block rounded-2xl border-2 duitnow-border bg-white shadow-sm overflow-hidden max-w-[240px]">
+          <img id="duitnow-qr-img" alt="DuitNow QR for ONCHAINZ RESOURCES" class="w-full max-h-[46vh] object-contain block" />
         </div>
+        <a id="duitnow-qr-save" download="bakesbitesmy-duitnow-qr.png" href="#" class="block text-[11px] font-semibold text-[#ED2C67] underline">Save QR image to your phone</a>
         <div class="bg-[#FAF4EC] rounded-xl py-2.5 px-4 flex items-center justify-between">
           <span class="text-xs text-[#6A4A42] font-medium">Amount to Transfer</span>
           <span id="qr-amount" class="text-xl font-bold text-[#8B1A24]">RM0.00</span>
         </div>
+        <p class="text-[11px] text-[#6A4A42] leading-relaxed">Scan with any banking or e-wallet app. Type the exact amount above and put <strong>your order ref</strong> in the DuitNow note. Your bank app will show <strong>ONCHAINZ RESOURCES</strong> as the payee.</p>
         <form id="payment-confirm-form" class="space-y-3 text-left pt-1">
           <div>
             <label class="block text-xs font-medium text-[#5C3A32] mb-1">DuitNow Reference / Note (Optional)</label>
@@ -705,9 +577,7 @@
   <!-- FULL POSTER MODAL -->
   <div id="modal-poster" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="relative max-w-lg w-full bg-[#7A141E] rounded-2xl p-5 shadow-2xl animate-fade-slide text-white">
-      <button id="btn-poster-close" class="absolute -top-3 -right-3 w-8 h-8 rounded-full bg-white text-[#8B1A24] shadow-md flex items-center justify-center hover:bg-[#FAF0E4]">
-        <i data-lucide="x" class="w-4 h-4"></i>
-      </button>
+      <button id="btn-poster-close" class="absolute -top-3 -right-3 w-8 h-8 rounded-full bg-white text-[#8B1A24] shadow-md flex items-center justify-center hover:bg-[#FAF0E4]"><i data-lucide="x" class="w-4 h-4"></i></button>
       <div class="text-[10px] tracking-[0.25em] text-[#FDE8B4]/70 uppercase">@bakesbitesmy</div>
       <h3 class="font-serif-brand text-2xl font-bold text-[#FDE8B4] leading-tight mt-1">Christmas &amp; Festive Pre-Order Menu</h3>
       <div id="poster-full-items" class="mt-4 space-y-1.5 max-h-[60vh] overflow-y-auto pr-1 text-xs"></div>
@@ -722,9 +592,7 @@
   <div id="modal-team" class="hidden fixed inset-0 z-50 bg-black/55 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-sm w-full p-6 space-y-4 shadow-xl animate-fade-slide">
       <div class="flex items-center justify-between">
-        <h3 class="font-serif-brand text-xl font-bold text-[#4A251D] flex items-center gap-2">
-          <i data-lucide="lock" class="w-4 h-4 text-[#8B1A24]"></i> Bakery Team Access
-        </h3>
+        <h3 class="font-serif-brand text-xl font-bold text-[#4A251D] flex items-center gap-2"><i data-lucide="lock" class="w-4 h-4 text-[#8B1A24]"></i> Bakery Team Access</h3>
         <button id="btn-team-close" class="p-1 rounded-lg hover:bg-[#F5EBE0] text-[#7D5A50]"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
       <p class="text-xs text-[#6A4A42]">Enter the @bakesbitesmy kitchen password (demo: 1234) to access Edit Menu, Orders, Baker Admin, Packing &amp; Delivery, Ledger &amp; Team Chat.</p>
@@ -760,9 +628,7 @@
   <!-- ORDER PLACED MODAL -->
   <div id="modal-placed" class="hidden fixed inset-0 z-50 bg-black/55 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-sm w-full p-6 space-y-4 shadow-2xl text-center animate-fade-slide">
-      <div class="w-14 h-14 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto">
-        <i data-lucide="check" class="w-7 h-7"></i>
-      </div>
+      <div class="w-14 h-14 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto"><i data-lucide="check" class="w-7 h-7"></i></div>
       <div>
         <h3 class="font-serif-brand text-2xl font-bold text-[#4A251D]">Order placed!</h3>
         <p class="text-xs text-[#7D5A50] mt-1">Order <span id="placed-id" class="font-mono font-semibold text-[#8B1A24]"></span> • <span id="placed-total" class="font-semibold"></span></p>
@@ -783,618 +649,63 @@
 
   <script>
     // ================================================================
-    // 1. MASTER DATA (Original signature boxes + all items from screenshots)
+    // 1. MASTER DATA
+    // Each row: id, name, price, badge, promo, desc, unit, category, icon, emoji, theme,
+    //           brownieTrays, brookiePouches, gingerbreadCount, ingCost, packCost, [extra tags]
     // ================================================================
+    const THEMES = {
+      red:    { accent: 'bg-[#F9E6E7] text-[#8B1A24]', headerBg: 'from-[#9E1F2A] to-[#74141D]' },
+      gold:   { accent: 'bg-[#FDF3E3] text-[#8B6220]', headerBg: 'from-[#B48224] to-[#875D13]' },
+      green:  { accent: 'bg-[#E9F3EC] text-[#1E6B3A]', headerBg: 'from-[#225E3B] to-[#174229]' },
+      purple: { accent: 'bg-[#EFEAF8] text-[#5B3B8C]', headerBg: 'from-[#5B3B8C] to-[#3E2763]' },
+      brown:  { accent: 'bg-[#FDF3E3] text-[#8B6220]', headerBg: 'from-[#8C6239] to-[#613F1E]' }
+    };
+    // Default tag for each category. Team can change tags any time in Edit Menu.
+    const CAT_TAG = { box: 'Gift Boxes', brownie: 'Brownies & Brookies', cookie: 'Cookies & Biscuits', bread: 'Cakes, Loaves & Muffins', nuts: 'Nuts, Dates & Specialty' };
+    function defaultTags(p) { return [CAT_TAG[p.category] || 'Other']; }
+
+    function mk(id, name, price, badge, promo, desc, unit, category, icon, emoji, theme, brownieTrays, brookiePouches, gingerbreadCount, ingCost, packCost, extraTags) {
+      const t = THEMES[theme] || THEMES.red;
+      const p = { id, name, price, badge, promo, desc, unit, category, icon, emoji, accent: t.accent, headerBg: t.headerBg,
+        brownieTrays, brookiePouches, gingerbreadCount, ingCost, packCost, availability: 'available', hidden: false, imageUrl: '', photo: '' };
+      p.tags = (extraTags || []).concat(defaultTags(p));
+      return p;
+    }
+
     const PACKAGES = [
-      // Original Signature Boxes
-      {
-        id: 'secret-santa',
-        name: 'Secret Santa Duo',
-        price: 35,
-        badge: 'Best Seller',
-        promo: '3 boxes for RM96 (Save RM9)',
-        desc: '100g Sea Salt Brookies pouch + 8pc Sea Salt Brownies in a ribboned window box.',
-        unit: 'Box',
-        category: 'box',
-        icon: 'gift',
-        emoji: '🎁',
-        accent: 'bg-[#F9E6E7] text-[#8B1A24]',
-        headerBg: 'from-[#9E1F2A] to-[#74141D]',
-        brownieTrays: 0.125,
-        brookiePouches: 1,
-        gingerbreadCount: 0,
-        ingCost: 11.50,
-        packCost: 3.20,
-        availability: 'available'
-      },
-      {
-        id: 'hostess-luxe',
-        name: 'Hostess Luxe Box',
-        price: 58,
-        badge: 'Girlfriends Favourite',
-        promo: 'Includes Gingerbread & Card',
-        desc: '100g Brookies + 16pc 2-Flavor Brownies + Gingerbread Cookie + Greeting Card.',
-        unit: 'Box',
-        category: 'box',
-        icon: 'sparkles',
-        emoji: '✨',
-        accent: 'bg-[#FDF3E3] text-[#8B6220]',
-        headerBg: 'from-[#B48224] to-[#875D13]',
-        brownieTrays: 0.25,
-        brookiePouches: 1,
-        gingerbreadCount: 1,
-        ingCost: 19.80,
-        packCost: 4.50,
-        availability: 'available'
-      },
-      {
-        id: 'party-brownies',
-        name: '4-Flavor Party Brownies',
-        price: 95,
-        badge: 'Value King',
-        promo: '8" Square • 64 bite-size pcs',
-        desc: 'Sea Salt, Dark Choc Almond, Biscoff Crunch & Peppermint with satin ribbon.',
-        unit: '8" Tray',
-        category: 'brownie',
-        icon: 'cake-slice',
-        emoji: '🍫',
-        accent: 'bg-[#E9F3EC] text-[#1E6B3A]',
-        headerBg: 'from-[#225E3B] to-[#174229]',
-        brownieTrays: 1.0,
-        brookiePouches: 0,
-        gingerbreadCount: 0,
-        ingCost: 33.00,
-        packCost: 5.50,
-        availability: 'available'
-      },
-      {
-        id: 'office-bulk',
-        name: 'Office Bulk Brookie Pack',
-        price: 135,
-        badge: 'Corporate & Teachers',
-        promo: 'RM13.50/pouch • 2-wk shelf life',
-        desc: '10x 100g Sea Salt Brookie pouches finished with Merry Christmas stickers.',
-        unit: '10-Pack',
-        category: 'box',
-        icon: 'package',
-        emoji: '📦',
-        accent: 'bg-[#EFEAF8] text-[#5B3B8C]',
-        headerBg: 'from-[#5B3B8C] to-[#3E2763]',
-        brownieTrays: 0,
-        brookiePouches: 10,
-        gingerbreadCount: 0,
-        ingCost: 46.00,
-        packCost: 8.50,
-        availability: 'available'
-      },
+      // Signature boxes
+      mk('secret-santa', 'Secret Santa Duo', 35, 'Best Seller', '3 boxes for RM96 (Save RM9)', '100g Sea Salt Brookies pouch + 8pc Sea Salt Brownies in a ribboned window box.', 'Box', 'box', 'gift', '🎁', 'red', 0.125, 1, 0, 11.50, 3.20, ['Christmas']),
+      mk('hostess-luxe', 'Hostess Luxe Box', 58, 'Girlfriends Favourite', 'Includes Gingerbread & Card', '100g Brookies + 16pc 2-Flavor Brownies + Gingerbread Cookie + Greeting Card.', 'Box', 'box', 'sparkles', '✨', 'gold', 0.25, 1, 1, 19.80, 4.50, ['Christmas']),
+      mk('party-brownies', '4-Flavor Party Brownies', 95, 'Value King', '8" Square • 64 bite-size pcs', 'Sea Salt, Dark Choc Almond, Biscoff Crunch & Peppermint with satin ribbon.', '8" Tray', 'brownie', 'cake-slice', '🍫', 'green', 1.0, 0, 0, 33.00, 5.50, ['Christmas']),
+      mk('office-bulk', 'Office Bulk Brookie Pack', 135, 'Corporate & Teachers', 'RM13.50/pouch • 2-wk shelf life', '10x 100g Sea Salt Brookie pouches finished with Merry Christmas stickers.', '10-Pack', 'box', 'package', '📦', 'purple', 0, 10, 0, 46.00, 8.50, ['Corporate']),
 
-      // Screenshot 1 Items
-      {
-        id: 'brownie-cookies-sea-salt',
-        name: 'Brownie Cookies with Sea Salt Flakes',
-        price: 30.00,
-        badge: 'Signature',
-        promo: 'Fudgy brownie cookie • Sea salt',
-        desc: 'Brownie Cookies with Sea Salt Flakes. Crisp edges, chewy fudgy centers.',
-        unit: 'Jar / Box',
-        category: 'brownie',
-        icon: 'cookie',
-        emoji: '🍪',
-        accent: 'bg-[#F9E6E7] text-[#8B1A24]',
-        headerBg: 'from-[#9E1F2A] to-[#74141D]',
-        brownieTrays: 0.1,
-        brookiePouches: 1,
-        gingerbreadCount: 0,
-        ingCost: 9.50,
-        packCost: 2.80,
-        availability: 'available'
-      },
-      {
-        id: 'giant-hup-toh-soh',
-        name: 'Giant 6" Hup Toh Soh <特大六>',
-        price: 38.00,
-        badge: 'Traditional',
-        promo: '6-inch giant walnut cookie',
-        desc: 'Giant Hup Toh Soh (Traditional walnut cookies) baked to golden crunch.',
-        unit: '6" Giant',
-        category: 'cookie',
-        icon: 'cookie',
-        emoji: '🥮',
-        accent: 'bg-[#FDF3E3] text-[#8B6220]',
-        headerBg: 'from-[#B48224] to-[#875D13]',
-        brownieTrays: 0,
-        brookiePouches: 0,
-        gingerbreadCount: 0,
-        ingCost: 12.00,
-        packCost: 3.50,
-        availability: 'available'
-      },
-      {
-        id: 'traditional-walnut-cookies',
-        name: 'Traditional Walnut Cookies - 核桃酥',
-        price: 33.00,
-        badge: 'Heirloom Recipe',
-        promo: 'Crumbly melt-in-mouth walnut',
-        desc: '1. Traditional Walnut Cookies - 核桃酥, fragrant roasted walnuts.',
-        unit: 'Jar / Box',
-        category: 'cookie',
-        icon: 'cookie',
-        emoji: '🌰',
-        accent: 'bg-[#FDF3E3] text-[#8B6220]',
-        headerBg: 'from-[#8C6239] to-[#613F1E]',
-        brownieTrays: 0,
-        brookiePouches: 0,
-        gingerbreadCount: 0,
-        ingCost: 10.50,
-        packCost: 3.00,
-        availability: 'available'
-      },
-      {
-        id: 'gingerbreadman-cookie-6',
-        name: 'Gingerbreadman Cookie',
-        price: 6.00,
-        badge: 'Kids Favourite',
-        promo: 'Spiced molasses & royal icing',
-        desc: 'Our Gingerbreadman was baked with aromatic festive spices.',
-        unit: '1 pc',
-        category: 'cookie',
-        icon: 'cookie',
-        emoji: '🧑‍🍳',
-        accent: 'bg-[#F9E6E7] text-[#8B1A24]',
-        headerBg: 'from-[#9E1F2A] to-[#74141D]',
-        brownieTrays: 0,
-        brookiePouches: 0,
-        gingerbreadCount: 1,
-        ingCost: 1.80,
-        packCost: 0.70,
-        availability: 'available'
-      },
-      {
-        id: 'gingersnaps-organic-molasses',
-        name: 'Gingersnaps with Organic Molasses',
-        price: 30.00,
-        badge: 'European Classic',
-        promo: 'Chewy spiced gingersnaps',
-        desc: 'Traditional European chewy cookies with organic molasses.',
-        unit: 'Jar / Box',
-        category: 'cookie',
-        icon: 'cookie',
-        emoji: '🍪',
-        accent: 'bg-[#FDF3E3] text-[#8B6220]',
-        headerBg: 'from-[#8C6239] to-[#613F1E]',
-        brownieTrays: 0,
-        brookiePouches: 0,
-        gingerbreadCount: 0,
-        ingCost: 9.00,
-        packCost: 2.80,
-        availability: 'available'
-      },
-
-      // Screenshot 2 Items
-      {
-        id: 'maamoul-ajwa-dates-box',
-        name: "Ma'amoul & Ajwa Dates Gift Box",
-        price: 34.00,
-        badge: 'Gift Ready',
-        promo: 'Localised Arab-Medjool style',
-        desc: 'The "1st & Only" Localised Arab Product gift box with Ajwa dates & maamoul.',
-        unit: 'Gift Box',
-        category: 'nuts',
-        icon: 'gift',
-        emoji: '🌙',
-        accent: 'bg-[#E9F3EC] text-[#1E6B3A]',
-        headerBg: 'from-[#225E3B] to-[#174229]',
-        brownieTrays: 0,
-        brookiePouches: 0,
-        gingerbreadCount: 0,
-        ingCost: 14.00,
-        packCost: 4.00,
-        availability: 'available'
-      },
-      {
-        id: 'brownie-cookie-sea-salt-peppermint',
-        name: 'Brownie Cookie (Sea-salt or Peppermint)',
-        price: 28.00,
-        badge: '2 Flavours',
-        promo: 'Choose Sea-Salt or Peppermint',
-        desc: 'Brownie Cookie (Sea-salt or Peppermint) — specify choice in notes.',
-        unit: 'Box',
-        category: 'brownie',
-        icon: 'cookie',
-        emoji: '🍪',
-        accent: 'bg-[#F9E6E7] text-[#8B1A24]',
-        headerBg: 'from-[#9E1F2A] to-[#74141D]',
-        brownieTrays: 0.125,
-        brookiePouches: 1,
-        gingerbreadCount: 0,
-        ingCost: 9.00,
-        packCost: 2.50,
-        availability: 'available'
-      },
-      {
-        id: 'butter-shortbread-cheese',
-        name: 'Butter Shortbread - with shredded cheese',
-        price: 33.00,
-        badge: '2 Types Combo',
-        promo: 'Savory cheese + sweet butter',
-        desc: 'A box with a combination of 2 types of butter shortbread with shredded cheese.',
-        unit: 'Box',
-        category: 'cookie',
-        icon: 'cookie',
-        emoji: '🧀',
-        accent: 'bg-[#FDF3E3] text-[#8B6220]',
-        headerBg: 'from-[#B48224] to-[#875D13]',
-        brownieTrays: 0,
-        brookiePouches: 0,
-        gingerbreadCount: 0,
-        ingCost: 10.50,
-        packCost: 3.00,
-        availability: 'available'
-      },
-      {
-        id: 'sea-salt-peppermint-brownie',
-        name: 'Sea-Salt or Peppermint Brownie',
-        price: 28.00,
-        badge: 'Signature',
-        promo: 'Specify Sea-Salt or Peppermint',
-        desc: 'Specify your choice of either Sea-Salt or Peppermint Brownie.',
-        unit: 'Box of 9',
-        category: 'brownie',
-        icon: 'cake-slice',
-        emoji: '🍫',
-        accent: 'bg-[#E9F3EC] text-[#1E6B3A]',
-        headerBg: 'from-[#225E3B] to-[#174229]',
-        brownieTrays: 0.15,
-        brookiePouches: 0,
-        gingerbreadCount: 0,
-        ingCost: 8.50,
-        packCost: 2.50,
-        availability: 'available'
-      },
-      {
-        id: 'roasted-almond-nuts',
-        name: 'Roasted Almond Nuts',
-        price: 28.00,
-        badge: 'Freshly Baked',
-        promo: 'Crunchy home-roasted almonds',
-        desc: 'Freshly homebaked Almond nuts with a light savoury-sweet roast.',
-        unit: 'Jar / Pouch',
-        category: 'nuts',
-        icon: 'nut',
-        emoji: '🥜',
-        accent: 'bg-[#FDF3E3] text-[#8B6220]',
-        headerBg: 'from-[#8C6239] to-[#613F1E]',
-        brownieTrays: 0,
-        brookiePouches: 0,
-        gingerbreadCount: 0,
-        ingCost: 13.00,
-        packCost: 2.50,
-        availability: 'available'
-      },
-      {
-        id: 'kurma-ajwa-safawi',
-        name: 'Kurma Ajwa & Safawi (Dates/Tamar)',
-        price: 20.00,
-        badge: 'Premium Dates',
-        promo: '*Available* Ajwa AA Madinah',
-        desc: '*Available* Ajwa AA (from Madinah) & Safawi dates.',
-        unit: 'Box',
-        category: 'nuts',
-        icon: 'heart',
-        emoji: '🌴',
-        accent: 'bg-[#E9F3EC] text-[#1E6B3A]',
-        headerBg: 'from-[#225E3B] to-[#174229]',
-        brownieTrays: 0,
-        brookiePouches: 0,
-        gingerbreadCount: 0,
-        ingCost: 11.00,
-        packCost: 2.00,
-        availability: 'available'
-      },
-      {
-        id: 'the-grand-giant-cookie',
-        name: '*The GRAND* Giant Cookie!',
-        price: 36.00,
-        badge: 'Showstopper',
-        promo: 'Giant gift cookie centrepiece',
-        desc: 'Perfect Giant gift with a rich, loaded cookie taste.',
-        unit: 'Giant Cookie',
-        category: 'cookie',
-        icon: 'cookie',
-        emoji: '🍪',
-        accent: 'bg-[#F9E6E7] text-[#8B1A24]',
-        headerBg: 'from-[#9E1F2A] to-[#74141D]',
-        brownieTrays: 0,
-        brookiePouches: 0,
-        gingerbreadCount: 0,
-        ingCost: 11.00,
-        packCost: 3.50,
-        availability: 'available'
-      },
-
-      // Screenshot 3 Items
-      {
-        id: 'kumquat-lime-sour',
-        name: '*金桔宝* - 自家腌制金桔 Lime&Sour',
-        price: 30.00,
-        badge: 'Homemade',
-        promo: '金桔 + 酸梅浓缩饮品',
-        desc: '金桔 + 酸梅浓缩饮品, 自家腌制 Traditional preserved kumquat lime & sour plum drink.',
-        unit: 'Jar',
-        category: 'nuts',
-        icon: 'cup-soda',
-        emoji: '🍋',
-        accent: 'bg-[#FDF3E3] text-[#8B6220]',
-        headerBg: 'from-[#B48224] to-[#875D13]',
-        brownieTrays: 0,
-        brookiePouches: 0,
-        gingerbreadCount: 0,
-        ingCost: 12.00,
-        packCost: 3.00,
-        availability: 'available'
-      },
-      {
-        id: 'pretty-in-pink-brownies',
-        name: 'Pretty in Pink Brownies',
-        price: 55.00,
-        badge: 'Gift Box',
-        promo: 'Dark choc brownies + pink topping',
-        desc: 'Dark Chocolate Brownies topped with pink strawberry/white chocolate drizzle.',
-        unit: 'Box / Tray',
-        category: 'brownie',
-        icon: 'cake-slice',
-        emoji: '💗',
-        accent: 'bg-[#F9E6E7] text-[#8B1A24]',
-        headerBg: 'from-[#9E1F2A] to-[#74141D]',
-        brownieTrays: 0.5,
-        brookiePouches: 0,
-        gingerbreadCount: 0,
-        ingCost: 18.00,
-        packCost: 4.00,
-        availability: 'available'
-      },
-      {
-        id: 'door-gift-brownies',
-        name: 'Door Gift size Brownies',
-        price: 6.00,
-        badge: 'Door Gift',
-        promo: 'Ready-to-gift individual pack',
-        desc: 'Sea salt Brownies, pack in ready to gift door-gift size.',
-        unit: '1 pc',
-        category: 'brownie',
-        icon: 'gift',
-        emoji: '🎁',
-        accent: 'bg-[#E9F3EC] text-[#1E6B3A]',
-        headerBg: 'from-[#225E3B] to-[#174229]',
-        brownieTrays: 0.03,
-        brookiePouches: 0,
-        gingerbreadCount: 0,
-        ingCost: 1.80,
-        packCost: 0.80,
-        availability: 'available'
-      },
-      {
-        id: 'seasalt-brookies-100g',
-        name: 'SeaSalt Brookies (100g pouch)',
-        price: 15.00,
-        badge: 'Signature',
-        promo: 'Chewy cookie + fudgy brownie',
-        desc: "I'm not your average cookie. Chewy brookie with sea salt in a 100g pouch.",
-        unit: '100g pouch',
-        category: 'brownie',
-        icon: 'cookie',
-        emoji: '🍪',
-        accent: 'bg-[#FDF3E3] text-[#8B6220]',
-        headerBg: 'from-[#B48224] to-[#875D13]',
-        brownieTrays: 0,
-        brookiePouches: 1,
-        gingerbreadCount: 0,
-        ingCost: 4.80,
-        packCost: 1.50,
-        availability: 'available'
-      },
-      {
-        id: 'gift-box-set',
-        name: 'Gift Box Set',
-        price: 29.90,
-        badge: 'Bundle',
-        promo: 'Includes 1x Signature selection',
-        desc: 'Gift Box Set Consist of 1x Signature cookies/brownies assortment.',
-        unit: 'Gift Box',
-        category: 'box',
-        icon: 'gift',
-        emoji: '🎁',
-        accent: 'bg-[#EFEAF8] text-[#5B3B8C]',
-        headerBg: 'from-[#5B3B8C] to-[#3E2763]',
-        brownieTrays: 0.1,
-        brookiePouches: 1,
-        gingerbreadCount: 0,
-        ingCost: 9.50,
-        packCost: 3.00,
-        availability: 'available'
-      },
-      {
-        id: 'year-of-dragon-cny-box',
-        name: '"Year Of Dragon" - CNY Gift Box!',
-        price: 33.00,
-        badge: 'Festive Box',
-        promo: 'CNY gifting assortment',
-        desc: 'For individual items description & price, ask our team or check notes.',
-        unit: 'Gift Box',
-        category: 'box',
-        icon: 'gift',
-        emoji: '🐉',
-        accent: 'bg-[#F9E6E7] text-[#8B1A24]',
-        headerBg: 'from-[#9E1F2A] to-[#74141D]',
-        brownieTrays: 0.1,
-        brookiePouches: 1,
-        gingerbreadCount: 0,
-        ingCost: 11.00,
-        packCost: 3.20,
-        availability: 'available'
-      },
-      {
-        id: 'roasted-almond-chocolate',
-        name: "'Roasted Almond in Chocolate' (Dark/Milk)",
-        price: 34.00,
-        badge: 'Couverture',
-        promo: 'The finest roasted almonds in choc',
-        desc: "The finest 'Roasted Almond in Chocolate' coated in dark/milk couverture.",
-        unit: 'Jar / Box',
-        category: 'nuts',
-        icon: 'nut',
-        emoji: '🍫',
-        accent: 'bg-[#FDF3E3] text-[#8B6220]',
-        headerBg: 'from-[#8C6239] to-[#613F1E]',
-        brownieTrays: 0,
-        brookiePouches: 0,
-        gingerbreadCount: 0,
-        ingCost: 14.50,
-        packCost: 2.80,
-        availability: 'available'
-      },
-
-      // Screenshot 4 Items
-      {
-        id: 'gingerbreadman-cookie-10',
-        name: 'Gingerbreadman Cookie (Large)',
-        price: 10.00,
-        badge: 'Festive',
-        promo: 'Large hand-iced gingerbread',
-        desc: 'Our Gingerbreadman was baked with aromatic spices and royal icing.',
-        unit: '1 pc Large',
-        category: 'cookie',
-        icon: 'cookie',
-        emoji: '🧑‍🍳',
-        accent: 'bg-[#F9E6E7] text-[#8B1A24]',
-        headerBg: 'from-[#9E1F2A] to-[#74141D]',
-        brownieTrays: 0,
-        brookiePouches: 0,
-        gingerbreadCount: 1,
-        ingCost: 2.80,
-        packCost: 1.00,
-        availability: 'available'
-      },
-      {
-        id: 'dark-choc-chip-loaded-muffins',
-        name: 'Dark Choc-chip Loaded Muffins',
-        price: 26.00,
-        badge: 'Freshly Baked',
-        promo: 'Loaded with dark choc chips',
-        desc: 'Freshly baked with LOADS of dark choc chips in every bite.',
-        unit: 'Box of 4 / 6',
-        category: 'bread',
-        icon: 'cake',
-        emoji: '🧁',
-        accent: 'bg-[#FDF3E3] text-[#8B6220]',
-        headerBg: 'from-[#8C6239] to-[#613F1E]',
-        brownieTrays: 0,
-        brookiePouches: 0,
-        gingerbreadCount: 0,
-        ingCost: 8.50,
-        packCost: 2.50,
-        availability: 'available'
-      },
-      {
-        id: 'almond-double-choc-muffin',
-        name: 'Almond Double Choc Muffin.',
-        price: 26.00,
-        badge: 'Freshly Baked',
-        promo: 'Roasted almond + double choc',
-        desc: 'Freshly baked with Roasted Almond and double chocolate.',
-        unit: 'Box of 4 / 6',
-        category: 'bread',
-        icon: 'cake',
-        emoji: '🧁',
-        accent: 'bg-[#FDF3E3] text-[#8B6220]',
-        headerBg: 'from-[#8C6239] to-[#613F1E]',
-        brownieTrays: 0,
-        brookiePouches: 0,
-        gingerbreadCount: 0,
-        ingCost: 8.80,
-        packCost: 2.50,
-        availability: 'available'
-      },
-      {
-        id: 'baked-bites-mixed-nuts',
-        name: 'Baked Bites!',
-        price: 10.00,
-        badge: 'Healthy Snack',
-        promo: 'Oven-baked mixed nuts',
-        desc: 'Oven baked mixed nuts Consisting Almond, walnut & seeds.',
-        unit: 'Snack Pack',
-        category: 'nuts',
-        icon: 'nut',
-        emoji: '🥜',
-        accent: 'bg-[#E9F3EC] text-[#1E6B3A]',
-        headerBg: 'from-[#225E3B] to-[#174229]',
-        brownieTrays: 0,
-        brookiePouches: 0,
-        gingerbreadCount: 0,
-        ingCost: 4.00,
-        packCost: 1.20,
-        availability: 'available'
-      },
-      {
-        id: 'party-box-sea-salt-brownies',
-        name: 'Party Box - Signature Sea salt Chewy Brownies',
-        price: 85.00,
-        badge: 'Party Size',
-        promo: 'Signature sea-salt chewy brownies',
-        desc: 'Signature Sea-Salt Chewy brownies party box for sharing.',
-        unit: 'Party Box',
-        category: 'brownie',
-        icon: 'cake-slice',
-        emoji: '🎉',
-        accent: 'bg-[#F9E6E7] text-[#8B1A24]',
-        headerBg: 'from-[#9E1F2A] to-[#74141D]',
-        brownieTrays: 0.75,
-        brookiePouches: 0,
-        gingerbreadCount: 0,
-        ingCost: 26.00,
-        packCost: 5.00,
-        availability: 'available'
-      },
-      {
-        id: 'roasted-walnut-banana-loaf',
-        name: 'Roasted Walnut Banana Loaf',
-        price: 32.00,
-        badge: 'Omega-3 & 6',
-        promo: 'Moist banana loaf + walnuts',
-        desc: 'You gotta love this Omega-3 & 6 powerhouse banana loaf.',
-        unit: 'Loaf',
-        category: 'bread',
-        icon: 'cake',
-        emoji: '🍌',
-        accent: 'bg-[#FDF3E3] text-[#8B6220]',
-        headerBg: 'from-[#B48224] to-[#875D13]',
-        brownieTrays: 0,
-        brookiePouches: 0,
-        gingerbreadCount: 0,
-        ingCost: 10.50,
-        packCost: 2.80,
-        availability: 'available'
-      },
-      {
-        id: 'roasted-almond-banana-loaf',
-        name: 'Roasted Almond nuts Banana Loaf',
-        price: 32.00,
-        badge: 'High Protein',
-        promo: 'Moist banana loaf + almonds',
-        desc: 'You gotta love this High Protein & Moist roasted almond banana loaf.',
-        unit: 'Loaf',
-        category: 'bread',
-        icon: 'cake',
-        emoji: '🍌',
-        accent: 'bg-[#FDF3E3] text-[#8B6220]',
-        headerBg: 'from-[#B48224] to-[#875D13]',
-        brownieTrays: 0,
-        brookiePouches: 0,
-        gingerbreadCount: 0,
-        ingCost: 10.50,
-        packCost: 2.80,
-        availability: 'available'
-      }
+      // Cookies, brownies & more
+      mk('brownie-cookies-sea-salt', 'Brownie Cookies with Sea Salt Flakes', 30, 'Signature', 'Fudgy brownie cookie • Sea salt', 'Brownie Cookies with Sea Salt Flakes. Crisp edges, chewy fudgy centers.', 'Jar / Box', 'brownie', 'cookie', '🍪', 'red', 0.1, 1, 0, 9.50, 2.80),
+      mk('giant-hup-toh-soh', 'Giant 6" Hup Toh Soh <特大六>', 38, 'Traditional', '6-inch giant walnut cookie', 'Giant Hup Toh Soh (Traditional walnut cookies) baked to golden crunch.', '6" Giant', 'cookie', 'cookie', '🥮', 'gold', 0, 0, 0, 12.00, 3.50),
+      mk('traditional-walnut-cookies', 'Traditional Walnut Cookies - 核桃酥', 33, 'Heirloom Recipe', 'Crumbly melt-in-mouth walnut', '1. Traditional Walnut Cookies - 核桃酥, fragrant roasted walnuts.', 'Jar / Box', 'cookie', 'cookie', '🌰', 'brown', 0, 0, 0, 10.50, 3.00),
+      mk('gingerbreadman-cookie-6', 'Gingerbreadman Cookie', 6, 'Kids Favourite', 'Spiced molasses & royal icing', 'Our Gingerbreadman was baked with aromatic festive spices.', '1 pc', 'cookie', 'cookie', '🧑‍🍳', 'red', 0, 0, 1, 1.80, 0.70),
+      mk('gingersnaps-organic-molasses', 'Gingersnaps with Organic Molasses', 30, 'European Classic', 'Chewy spiced gingersnaps', 'Traditional European chewy cookies with organic molasses.', 'Jar / Box', 'cookie', 'cookie', '🍪', 'brown', 0, 0, 0, 9.00, 2.80),
+      mk('maamoul-ajwa-dates-box', "Ma'amoul & Ajwa Dates Gift Box", 34, 'Gift Ready', 'Localised Arab-Medjool style', 'The "1st & Only" Localised Arab Product gift box with Ajwa dates & maamoul.', 'Gift Box', 'nuts', 'gift', '🌙', 'green', 0, 0, 0, 14.00, 4.00),
+      mk('brownie-cookie-sea-salt-peppermint', 'Brownie Cookie (Sea-salt or Peppermint)', 28, '2 Flavours', 'Choose Sea-Salt or Peppermint', 'Brownie Cookie (Sea-salt or Peppermint) — specify choice in notes.', 'Box', 'brownie', 'cookie', '🍪', 'red', 0.125, 1, 0, 9.00, 2.50),
+      mk('butter-shortbread-cheese', 'Butter Shortbread - with shredded cheese', 33, '2 Types Combo', 'Savory cheese + sweet butter', 'A box with a combination of 2 types of butter shortbread with shredded cheese.', 'Box', 'cookie', 'cookie', '🧀', 'gold', 0, 0, 0, 10.50, 3.00),
+      mk('sea-salt-peppermint-brownie', 'Sea-Salt or Peppermint Brownie', 28, 'Signature', 'Specify Sea-Salt or Peppermint', 'Specify your choice of either Sea-Salt or Peppermint Brownie.', 'Box of 9', 'brownie', 'cake-slice', '🍫', 'green', 0.15, 0, 0, 8.50, 2.50),
+      mk('roasted-almond-nuts', 'Roasted Almond Nuts', 28, 'Freshly Baked', 'Crunchy home-roasted almonds', 'Freshly homebaked Almond nuts with a light savoury-sweet roast.', 'Jar / Pouch', 'nuts', 'nut', '🥜', 'brown', 0, 0, 0, 13.00, 2.50),
+      mk('kurma-ajwa-safawi', 'Kurma Ajwa & Safawi (Dates/Tamar)', 20, 'Premium Dates', '*Available* Ajwa AA Madinah', '*Available* Ajwa AA (from Madinah) & Safawi dates.', 'Box', 'nuts', 'heart', '🌴', 'green', 0, 0, 0, 11.00, 2.00),
+      mk('the-grand-giant-cookie', '*The GRAND* Giant Cookie!', 36, 'Showstopper', 'Giant gift cookie centrepiece', 'Perfect Giant gift with a rich, loaded cookie taste.', 'Giant Cookie', 'cookie', 'cookie', '🍪', 'red', 0, 0, 0, 11.00, 3.50),
+      mk('kumquat-lime-sour', '*金桔宝* - 自家腌制金桔 Lime&Sour', 30, 'Homemade', '金桔 + 酸梅浓缩饮品', '金桔 + 酸梅浓缩饮品, 自家腌制 Traditional preserved kumquat lime & sour plum drink.', 'Jar', 'nuts', 'cup-soda', '🍋', 'gold', 0, 0, 0, 12.00, 3.00),
+      mk('pretty-in-pink-brownies', 'Pretty in Pink Brownies', 55, 'Gift Box', 'Dark choc brownies + pink topping', 'Dark Chocolate Brownies topped with pink strawberry/white chocolate drizzle.', 'Box / Tray', 'brownie', 'cake-slice', '💗', 'red', 0.5, 0, 0, 18.00, 4.00),
+      mk('door-gift-brownies', 'Door Gift size Brownies', 6, 'Door Gift', 'Ready-to-gift individual pack', 'Sea salt Brownies, pack in ready to gift door-gift size.', '1 pc', 'brownie', 'gift', '🎁', 'green', 0.03, 0, 0, 1.80, 0.80),
+      mk('seasalt-brookies-100g', 'SeaSalt Brookies (100g pouch)', 15, 'Signature', 'Chewy cookie + fudgy brownie', "I'm not your average cookie. Chewy brookie with sea salt in a 100g pouch.", '100g pouch', 'brownie', 'cookie', '🍪', 'gold', 0, 1, 0, 4.80, 1.50),
+      mk('gift-box-set', 'Gift Box Set', 29.90, 'Bundle', 'Includes 1x Signature selection', 'Gift Box Set Consist of 1x Signature cookies/brownies assortment.', 'Gift Box', 'box', 'gift', '🎁', 'purple', 0.1, 1, 0, 9.50, 3.00),
+      mk('year-of-dragon-cny-box', '"Year Of Dragon" - CNY Gift Box!', 33, 'Festive Box', 'CNY gifting assortment', 'For individual items description & price, ask our team or check notes.', 'Gift Box', 'box', 'gift', '🐉', 'red', 0.1, 1, 0, 11.00, 3.20, ['CNY']),
+      mk('roasted-almond-chocolate', "'Roasted Almond in Chocolate' (Dark/Milk)", 34, 'Couverture', 'The finest roasted almonds in choc', "The finest 'Roasted Almond in Chocolate' coated in dark/milk couverture.", 'Jar / Box', 'nuts', 'nut', '🍫', 'brown', 0, 0, 0, 14.50, 2.80),
+      mk('gingerbreadman-cookie-10', 'Gingerbreadman Cookie (Large)', 10, 'Festive', 'Large hand-iced gingerbread', 'Our Gingerbreadman was baked with aromatic spices and royal icing.', '1 pc Large', 'cookie', 'cookie', '🧑‍🍳', 'red', 0, 0, 1, 2.80, 1.00),
+      mk('dark-choc-chip-loaded-muffins', 'Dark Choc-chip Loaded Muffins', 26, 'Freshly Baked', 'Loaded with dark choc chips', 'Freshly baked with LOADS of dark choc chips in every bite.', 'Box of 4 / 6', 'bread', 'cake', '🧁', 'brown', 0, 0, 0, 8.50, 2.50),
+      mk('almond-double-choc-muffin', 'Almond Double Choc Muffin.', 26, 'Freshly Baked', 'Roasted almond + double choc', 'Freshly baked with Roasted Almond and double chocolate.', 'Box of 4 / 6', 'bread', 'cake', '🧁', 'brown', 0, 0, 0, 8.80, 2.50),
+      mk('baked-bites-mixed-nuts', 'Baked Bites!', 10, 'Healthy Snack', 'Oven-baked mixed nuts', 'Oven baked mixed nuts Consisting Almond, walnut & seeds.', 'Snack Pack', 'nuts', 'nut', '🥜', 'green', 0, 0, 0, 4.00, 1.20),
+      mk('party-box-sea-salt-brownies', 'Party Box - Signature Sea salt Chewy Brownies', 85, 'Party Size', 'Signature sea-salt chewy brownies', 'Signature Sea-Salt Chewy brownies party box for sharing.', 'Party Box', 'brownie', 'cake-slice', '🎉', 'red', 0.75, 0, 0, 26.00, 5.00),
+      mk('roasted-walnut-banana-loaf', 'Roasted Walnut Banana Loaf', 32, 'Omega-3 & 6', 'Moist banana loaf + walnuts', 'You gotta love this Omega-3 & 6 powerhouse banana loaf.', 'Loaf', 'bread', 'cake', '🍌', 'gold', 0, 0, 0, 10.50, 2.80),
+      mk('roasted-almond-banana-loaf', 'Roasted Almond nuts Banana Loaf', 32, 'High Protein', 'Moist banana loaf + almonds', 'You gotta love this High Protein & Moist roasted almond banana loaf.', 'Loaf', 'bread', 'cake', '🍌', 'gold', 0, 0, 0, 10.50, 2.80)
     ];
 
     const DELIVERY_WAVES = [
@@ -1431,7 +742,7 @@
       routeWaveFilter: 'all',
       avoidTolls: false,
       menuSearch: '',
-      menuCategory: 'all',
+      menuCategory: 'all',   // holds the selected tag ('all' = every tag)
       fuelCalc: { km: 38, kml: 14, fuelPrice: 2.05, tolls: 6.50 },
       pendingOrder: null,
       ingredients: [
@@ -1441,21 +752,11 @@
         { id: 'pouches', name: 'Gold Resealable 100g Pouches', unit: 'pcs', perTray: 0, perPouch: 1, onHand: 80, wastagePct: 2, bulkSaving: 'RM0.25/pc (100-pack)' },
         { id: 'boxes', name: 'White Window Boxes + Ribbon + Tag', unit: 'sets', perTray: 1, perPouch: 0, onHand: 45, wastagePct: 2, bulkSaving: 'RM0.60/box (50-pack)' }
       ],
-      costing: PACKAGES.map(p => ({
-        id: p.id,
-        name: p.name,
-        price: p.price,
-        ingCost: p.ingCost,
-        packCost: p.packCost
-      })),
+      costing: PACKAGES.map(p => ({ id: p.id, name: p.name, price: p.price, ingCost: p.ingCost, packCost: p.packCost })),
       orders: [],
       ledger: [],
       chatChannel: 'general',
-      chatMessages: {
-        general: [],
-        baking: [],
-        delivery: []
-      },
+      chatMessages: { general: [], baking: [], delivery: [] },
       chatUnread: 0
     };
 
@@ -1504,14 +805,24 @@
     }
 
     function escH(v) {
-      return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({
-        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-      }[c]));
+      return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     }
 
+    // A hidden item is invisible to customers; unavailable / sold-out items stay visible but can't be ordered.
     function isItemAvailable(pkg) {
-      return !pkg.availability || pkg.availability === 'available';
+      return !pkg.hidden && (!pkg.availability || pkg.availability === 'available');
     }
+
+    // Tags: comma separated, max 6 per item, 24 characters each, no duplicates
+    function parseTags(s) {
+      const out = [];
+      String(s || '').split(',').forEach(t => {
+        t = t.replace(/[<>"&]/g, '').replace(/\s+/g, ' ').trim().slice(0, 24);
+        if (t && !out.some(x => x.toLowerCase() === t.toLowerCase())) out.push(t);
+      });
+      return out.slice(0, 6);
+    }
+    function tagsOf(p) { return Array.isArray(p.tags) && p.tags.length ? p.tags : ['Other']; }
 
     function calcTotals() {
       let subtotal = 0;
@@ -1525,39 +836,12 @@
           totalQty += q;
         }
       }
-      const discount = Math.floor(secretSantaQty / 3) * 9;
+      const secretSantaOk = PACKAGES.some(p => p.id === 'secret-santa' && isItemAvailable(p));
+      const discount = secretSantaOk ? Math.floor(secretSantaQty / 3) * 9 : 0;
       const netSubtotal = subtotal - discount;
       const baseFee = ZONES[state.selectedZone].fee;
       const deliveryFee = (netSubtotal >= 150 || netSubtotal === 0) ? 0 : baseFee;
       return { subtotal, discount, netSubtotal, deliveryFee, total: netSubtotal + deliveryFee, totalQty };
-    }
-
-    function generateQRsvg(seedText) {
-      const size = 21;
-      let hash = 0;
-      for (let i = 0; i < seedText.length; i++) {
-        hash = ((hash << 5) - hash) + seedText.charCodeAt(i);
-        hash |= 0;
-      }
-      const isFinder = (r, c) => (r < 7 && c < 7) || (r < 7 && c >= size - 7) || (r >= size - 7 && c < 7);
-      const finderPixel = (r, c) => {
-        const lr = r >= size - 7 ? r - (size - 7) : r;
-        const lc = c >= size - 7 ? c - (size - 7) : c;
-        if (lr === 0 || lr === 6 || lc === 0 || lc === 6) return true;
-        return lr >= 2 && lr <= 4 && lc >= 2 && lc <= 4;
-      };
-      let rects = '';
-      for (let r = 0; r < size; r++) {
-        for (let c = 0; c < size; c++) {
-          if (r >= 8 && r <= 12 && c >= 8 && c <= 12) continue;
-          const fill = isFinder(r, c)
-            ? finderPixel(r, c)
-            : (Math.abs((hash * (r + 3) * (c + 7) + r * 13 + c * 17)) % 11) < 5;
-          if (fill) rects += `<rect x="${c * 8}" y="${r * 8}" width="8" height="8" rx="1.5" fill="#1F1210" />`;
-        }
-      }
-      const view = size * 8;
-      return `<svg viewBox="0 0 ${view} ${view}" class="w-full h-full"><rect width="${view}" height="${view}" fill="#FFFFFF" />${rects}<rect x="66" y="66" width="36" height="36" rx="7" fill="#ED2C67" /><text x="84" y="88" text-anchor="middle" fill="#FFFFFF" font-size="11" font-weight="700" font-family="Inter, sans-serif">DN</text></svg>`;
     }
 
     // ================================================================
@@ -1587,93 +871,125 @@
       return p.photo || p.imageUrl || '';
     }
 
+    // One menu card (used inside each tag group)
+    function menuCardHtml(pkg) {
+      const qty = state.cart[pkg.id] || 0;
+      const avail = pkg.availability || 'available';
+      const isSoldOut = avail === 'sold-out';
+      const isNotAvail = avail === 'not-available';
+      const disabled = isSoldOut || isNotAvail;
+
+      const statusBadge = isSoldOut
+        ? `<span class="px-2 py-0.5 rounded-full bg-red-600 text-white text-[10px] font-bold uppercase tracking-wide">Sold Out</span>`
+        : isNotAvail
+          ? `<span class="px-2 py-0.5 rounded-full bg-gray-600 text-white text-[10px] font-bold uppercase tracking-wide">Not Available</span>`
+          : '';
+
+      const quickBundleBtn = pkg.id === 'secret-santa' && !disabled
+        ? `<button type="button" data-action="bundle3" data-id="${escH(pkg.id)}" class="qty-btn text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-[#FDF3E3] hover:bg-[#F7E5C4] text-[#8B6220] transition">+ 3-Box Bundle (RM96)</button>`
+        : '';
+
+      const mediaHtml = pkgImg(pkg)
+        ? `<img src="${escH(pkgImg(pkg))}" alt="${escH(pkg.name)}" class="w-full h-36 object-contain rounded-lg" />`
+        : `<div class="flex flex-col items-center justify-center py-3">
+             <div class="text-4xl">${escH(pkg.emoji || '🍪')}</div>
+             <div class="text-[10px] text-[#8A6A60] mt-1">${escH(pkg.unit || 'Freshly baked')}</div>
+           </div>`;
+
+      return `
+        <div class="bg-white rounded-2xl border ${qty > 0 ? 'border-[#8B1A24] ring-1 ring-[#8B1A24]/30' : 'border-[#EEDFCC]'} overflow-hidden shadow-sm hover:shadow-md transition flex flex-col justify-between ${disabled ? 'opacity-80' : ''}">
+          <div>
+            <div class="bg-gradient-to-r ${escH(pkg.headerBg || 'from-[#9E1F2A] to-[#74141D]')} text-white px-4 py-3 flex items-center justify-between gap-2">
+              <span class="inline-flex items-center gap-1.5 text-xs font-semibold truncate">
+                <i data-lucide="${escH(pkg.icon || 'gift')}" class="w-4 h-4 text-[#FDE8B4] shrink-0"></i>
+                <span class="truncate">${escH(pkg.badge || 'Bakesbites')}</span>
+              </span>
+              <span class="text-lg font-bold text-[#FDE8B4] shrink-0">RM${Number(pkg.price).toFixed(2)}</span>
+            </div>
+            <div class="bg-[#FAF4EC] p-3 flex items-center justify-center border-b border-[#F2E7D8] relative">
+              ${mediaHtml}
+              ${statusBadge ? `<div class="absolute top-2 right-2">${statusBadge}</div>` : ''}
+            </div>
+            <div class="p-4 space-y-1.5">
+              <h4 class="font-serif-brand font-bold text-base text-[#2D1815] leading-snug">${escH(pkg.name)}</h4>
+              <p class="text-[11px] font-semibold text-[#8B6220]">${escH(pkg.promo || '')}</p>
+              <p class="text-xs text-[#6A4A42] leading-relaxed">${escH(pkg.desc || '')}</p>
+            </div>
+          </div>
+          <div class="px-4 pb-4 pt-2 flex items-center justify-between gap-2 border-t border-[#F7EFE6]">
+            <div>${quickBundleBtn}</div>
+            <div class="flex items-center gap-2 ml-auto">
+              ${disabled
+                ? `<span class="text-[11px] font-semibold text-[#8B1A24] bg-[#FDE4E7] px-2.5 py-1 rounded-lg">${isSoldOut ? 'Sold Out' : 'Not Available'}</span>`
+                : `<button type="button" data-action="dec" data-id="${escH(pkg.id)}" class="qty-btn w-8 h-8 rounded-full border border-[#DFCBB5] flex items-center justify-center text-[#5C3A32] hover:bg-[#FAF0E4] transition"><i data-lucide="minus" class="w-3.5 h-3.5"></i></button>
+                   <span class="w-6 text-center font-bold text-sm">${qty}</span>
+                   <button type="button" data-action="inc" data-id="${escH(pkg.id)}" class="qty-btn w-8 h-8 rounded-full bg-[#8B1A24] text-white flex items-center justify-center hover:bg-[#70121B] transition"><i data-lucide="plus" class="w-3.5 h-3.5"></i></button>`}
+            </div>
+          </div>
+        </div>`;
+    }
+
     function renderPackages() {
       const container = document.getElementById('package-list');
       if (!container) return;
 
-      const q = (state.menuSearch || '').trim().toLowerCase();
-      const cat = state.menuCategory || 'all';
+      // Customers never see hidden items
+      const visible = PACKAGES.filter(p => !p.hidden);
 
-      const filtered = PACKAGES.filter(p => {
-        if (cat !== 'all' && (p.category || 'box') !== cat) return false;
+      // Keep the tag dropdown in step with the tags that exist
+      const allTags = [];
+      visible.forEach(p => tagsOf(p).forEach(t => { if (!allTags.includes(t)) allTags.push(t); }));
+      const sel = document.getElementById('menu-category-filter');
+      if (sel) {
+        const sig = allTags.join('|');
+        if (sel.dataset.sig !== sig) {
+          sel.innerHTML = '<option value="all">All Tags</option>' + allTags.map(t => `<option value="${escH(t)}">${escH(t)}</option>`).join('');
+          sel.dataset.sig = sig;
+        }
+        if (state.menuCategory !== 'all' && !allTags.includes(state.menuCategory)) state.menuCategory = 'all';
+        sel.value = state.menuCategory;
+      }
+
+      const q = (state.menuSearch || '').trim().toLowerCase();
+      const tag = state.menuCategory || 'all';
+      const filtered = visible.filter(p => {
+        if (tag !== 'all' && !tagsOf(p).includes(tag)) return false;
         if (!q) return true;
         return (p.name || '').toLowerCase().includes(q) ||
                (p.desc || '').toLowerCase().includes(q) ||
-               (p.promo || '').toLowerCase().includes(q);
+               (p.promo || '').toLowerCase().includes(q) ||
+               tagsOf(p).join(' ').toLowerCase().includes(q);
       });
 
       if (!filtered.length) {
-        container.innerHTML = `<div class="sm:col-span-2 bg-white rounded-2xl border border-dashed border-[#E2C693] p-8 text-center text-xs text-[#7D5A50]">No menu items match your search.</div>`;
+        container.innerHTML = `<div class="bg-white rounded-2xl border border-dashed border-[#E2C693] p-8 text-center text-xs text-[#7D5A50]">No menu items match your search.</div>`;
         return;
       }
 
-      container.innerHTML = filtered.map(pkg => {
-        const qty = state.cart[pkg.id] || 0;
-        const avail = pkg.availability || 'available';
-        const isSoldOut = avail === 'sold-out';
-        const isNotAvail = avail === 'not-available';
-        const disabled = isSoldOut || isNotAvail;
+      // Group by tag. An item with several tags appears under each of them.
+      const groups = new Map();
+      filtered.forEach(p => tagsOf(p).forEach(t => {
+        if (tag !== 'all' && t !== tag) return;
+        if (!groups.has(t)) groups.set(t, []);
+        groups.get(t).push(p);
+      }));
 
-        const statusBadge = isSoldOut
-          ? `<span class="px-2 py-0.5 rounded-full bg-red-600 text-white text-[10px] font-bold uppercase tracking-wide">Sold Out</span>`
-          : isNotAvail
-            ? `<span class="px-2 py-0.5 rounded-full bg-gray-600 text-white text-[10px] font-bold uppercase tracking-wide">Not Available</span>`
-            : '';
-
-        const quickBundleBtn = pkg.id === 'secret-santa' && !disabled
-          ? `<button type="button" data-action="bundle3" data-id="${pkg.id}" class="qty-btn text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-[#FDF3E3] hover:bg-[#F7E5C4] text-[#8B6220] transition">+ 3-Box Bundle (RM96)</button>`
-          : '';
-
-        const mediaHtml = pkgImg(pkg)
-          ? `<img src="${escH(pkgImg(pkg))}" alt="${escH(pkg.name)}" class="w-full h-36 object-contain rounded-lg" />`
-          : `<div class="flex flex-col items-center justify-center py-3">
-               <div class="text-4xl">${pkg.emoji || '🍪'}</div>
-               <div class="text-[10px] text-[#8A6A60] mt-1">${escH(pkg.unit || 'Freshly baked')}</div>
-             </div>`;
-
-        return `
-          <div class="bg-white rounded-2xl border ${qty > 0 ? 'border-[#8B1A24] ring-1 ring-[#8B1A24]/30' : 'border-[#EEDFCC]'} overflow-hidden shadow-sm hover:shadow-md transition flex flex-col justify-between ${disabled ? 'opacity-80' : ''}">
-            <div>
-              <div class="bg-gradient-to-r ${pkg.headerBg || 'from-[#9E1F2A] to-[#74141D]'} text-white px-4 py-3 flex items-center justify-between gap-2">
-                <span class="inline-flex items-center gap-1.5 text-xs font-semibold truncate">
-                  <i data-lucide="${pkg.icon || 'gift'}" class="w-4 h-4 text-[#FDE8B4] shrink-0"></i>
-                  <span class="truncate">${escH(pkg.badge || 'Bakesbites')}</span>
-                </span>
-                <span class="text-lg font-bold text-[#FDE8B4] shrink-0">RM${Number(pkg.price).toFixed(2)}</span>
-              </div>
-              <div class="bg-[#FAF4EC] p-3 flex items-center justify-center border-b border-[#F2E7D8] relative">
-                ${mediaHtml}
-                ${statusBadge ? `<div class="absolute top-2 right-2">${statusBadge}</div>` : ''}
-              </div>
-              <div class="p-4 space-y-1.5">
-                <h4 class="font-serif-brand font-bold text-base text-[#2D1815] leading-snug">${escH(pkg.name)}</h4>
-                <p class="text-[11px] font-semibold text-[#8B6220]">${escH(pkg.promo || '')}</p>
-                <p class="text-xs text-[#6A4A42] leading-relaxed">${escH(pkg.desc || '')}</p>
-              </div>
-            </div>
-            <div class="px-4 pb-4 pt-2 flex items-center justify-between gap-2 border-t border-[#F7EFE6]">
-              <div>${quickBundleBtn}</div>
-              <div class="flex items-center gap-2 ml-auto">
-                ${disabled
-                  ? `<span class="text-[11px] font-semibold text-[#8B1A24] bg-[#FDE4E7] px-2.5 py-1 rounded-lg">${isSoldOut ? 'Sold Out' : 'Not Available'}</span>`
-                  : `<button type="button" data-action="dec" data-id="${pkg.id}" class="qty-btn w-8 h-8 rounded-full border border-[#DFCBB5] flex items-center justify-center text-[#5C3A32] hover:bg-[#FAF0E4] transition">
-                       <i data-lucide="minus" class="w-3.5 h-3.5"></i>
-                     </button>
-                     <span class="w-6 text-center font-bold text-sm">${qty}</span>
-                     <button type="button" data-action="inc" data-id="${pkg.id}" class="qty-btn w-8 h-8 rounded-full bg-[#8B1A24] text-white flex items-center justify-center hover:bg-[#70121B] transition">
-                       <i data-lucide="plus" class="w-3.5 h-3.5"></i>
-                     </button>`}
-              </div>
-            </div>
+      container.innerHTML = Array.from(groups.entries()).map(([t, items]) => `
+        <section>
+          <div class="flex items-center gap-2 mb-3">
+            <h4 class="font-serif-brand text-lg font-bold text-[#8B1A24]">${escH(t)}</h4>
+            <span class="text-[11px] font-semibold text-[#8B6220] bg-[#FDF3E3] px-2 py-0.5 rounded-full">${items.length} item${items.length === 1 ? '' : 's'}</span>
+            <div class="flex-1 h-px bg-[#EEDFCC]"></div>
           </div>
-        `;
-      }).join('');
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">${items.map(menuCardHtml).join('')}</div>
+        </section>`).join('');
     }
 
     function renderPoster() {
       const thumb = document.getElementById('poster-thumb-items');
       const full = document.getElementById('poster-full-items');
-      const active = PACKAGES.filter(p => isItemAvailable(p)).slice(0, 30);
+      const shown = PACKAGES.filter(p => !p.hidden);
+      const active = shown.filter(p => isItemAvailable(p)).slice(0, 30);
       if (thumb) {
         thumb.innerHTML = active.slice(0, 4).map(p =>
           `<div class="flex justify-between gap-1 text-[10px] text-white/85">
@@ -1683,11 +999,11 @@
         ).join('');
       }
       if (full) {
-        full.innerHTML = PACKAGES.map(p => {
+        full.innerHTML = shown.map(p => {
           const avail = p.availability || 'available';
-          const tag = avail === 'sold-out' ? ' [SOLD OUT]' : avail === 'not-available' ? ' [UNAVAILABLE]' : '';
+          const tagTxt = avail === 'sold-out' ? ' [SOLD OUT]' : avail === 'not-available' ? ' [UNAVAILABLE]' : '';
           return `<div class="flex justify-between gap-2 border-b border-white/15 pb-1.5">
-            <span>${escH(p.name)}${tag}</span>
+            <span>${escH(p.name)}${tagTxt}</span>
             <span class="font-semibold text-[#FDE8B4] shrink-0">RM${Number(p.price).toFixed(2)}</span>
           </div>`;
         }).join('');
@@ -1715,7 +1031,6 @@
         state.selectedDate = avail.length ? avail[0].id : '';
       }
       const isPickup = state.selectedZone === 'pickup';
-      const winText = w => `${w.dStart}–${w.dEnd}`;
 
       document.getElementById('delivery-dates-grid').innerHTML = openWaves.length === 0
         ? '<p class="col-span-2 text-xs italic text-[#7D5A50] py-2 text-center">No dates are open right now. Please WhatsApp us.</p>'
@@ -1724,7 +1039,7 @@
           const full = w.slots <= 0;
           const timeStr = isPickup ? `${w.pStart}–${w.pEnd}` : `${w.dStart}–${w.dEnd}`;
           return `
-            <button type="button" ${full ? 'disabled' : ''} data-date="${w.id}" class="date-btn text-left p-2.5 rounded-xl border transition ${
+            <button type="button" ${full ? 'disabled' : ''} data-date="${escH(w.id)}" class="date-btn text-left p-2.5 rounded-xl border transition ${
               full ? 'border-[#E6D5C3] bg-[#F5EFE8] opacity-60 cursor-not-allowed' : active ? 'border-[#8B1A24] bg-[#FDF2F2] ring-1 ring-[#8B1A24]' : 'border-[#E6D5C3] bg-[#FDFBF8] hover:bg-[#FAF0E4]'
             }">
               <div class="text-xs font-bold text-[#2D1815]">${escH(w.label)}</div>
@@ -1752,7 +1067,7 @@
     }
 
     // ================================================================
-    // 5. RENDER: TEAM MENU EDITOR + ADD ITEM + AVAILABILITY
+    // 5. RENDER: TEAM MENU EDITOR (tags, hide, availability, photos) + SCHEDULE
     // ================================================================
     function applyMenuMode() {
       const team = state.isTeamUnlocked;
@@ -1766,7 +1081,10 @@
     function renderMenuEditor() {
       const box = document.getElementById('menu-editor');
       const countPill = document.getElementById('menu-item-count-pill');
-      if (countPill) countPill.textContent = `${PACKAGES.length} items`;
+      if (countPill) {
+        const nHidden = PACKAGES.filter(p => p.hidden).length;
+        countPill.textContent = `${PACKAGES.length} items` + (nHidden ? ` • ${nHidden} hidden` : '');
+      }
       if (!box || state.activeTab !== 'menu' || !state.isTeamUnlocked || box.contains(document.activeElement)) return;
 
       const inp = 'rounded-xl border border-[#DFCBB5] px-2.5 py-1.5 text-xs w-full focus:outline-none focus:ring-2 focus:ring-[#8B1A24]';
@@ -1777,45 +1095,52 @@
         const isNA = avail === 'not-available';
         const isSO = avail === 'sold-out';
         const imgSrc = pkgImg(p);
+        const frame = p.hidden ? 'border-dashed border-[#B39C86] bg-[#F3EDE6]'
+          : isSO ? 'border-red-300 bg-red-50/40' : isNA ? 'border-gray-300 bg-gray-50/50' : 'border-[#EEDFCC] bg-[#FDFBF8]';
 
         return `
-          <div class="rounded-2xl border ${isSO ? 'border-red-300 bg-red-50/40' : isNA ? 'border-gray-300 bg-gray-50/50' : 'border-[#EEDFCC] bg-[#FDFBF8]'} p-3.5 space-y-2.5">
+          <div class="rounded-2xl border ${frame} p-3.5 space-y-2.5">
             <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-2.5 min-w-0">
-                <div class="w-14 h-14 rounded-xl bg-white border border-[#EEDFCC] overflow-hidden shrink-0 flex items-center justify-center">
-                  ${imgSrc ? `<img src="${escH(imgSrc)}" alt="" class="w-full h-full object-contain" />` : `<span class="text-2xl">${p.emoji || '🍪'}</span>`}
+                <div class="w-14 h-14 rounded-xl bg-white border border-[#EEDFCC] overflow-hidden shrink-0 flex items-center justify-center ${p.hidden ? 'opacity-60' : ''}">
+                  ${imgSrc ? `<img src="${escH(imgSrc)}" alt="" class="w-full h-full object-contain" />` : `<span class="text-2xl">${escH(p.emoji || '🍪')}</span>`}
                 </div>
                 <div class="min-w-0">
                   <div class="font-bold text-xs text-[#2D1815] truncate">${escH(p.name)}</div>
                   <div class="text-[11px] text-[#8B1A24] font-semibold">RM${Number(p.price).toFixed(2)}</div>
+                  ${p.hidden ? '<span class="inline-block mt-0.5 px-1.5 py-0.5 rounded bg-[#6A4A42] text-white text-[9px] font-bold uppercase tracking-wide">Hidden from customers</span>' : ''}
                 </div>
               </div>
-              <button type="button" data-me-del="${p.id}" class="px-2.5 py-1 rounded-lg bg-[#FDE4E7] text-[#8B1A24] text-[11px] font-semibold hover:bg-[#FBD5DB] shrink-0">Delete</button>
+              <div class="flex flex-col gap-1 shrink-0">
+                <button type="button" data-me-hide="${escH(p.id)}" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition ${p.hidden ? 'bg-[#2D1815] text-white border-[#2D1815]' : 'bg-white text-[#5C3A32] border-[#DFCBB5] hover:bg-[#FAF0E4]'}">${p.hidden ? 'Show to customers' : 'Hide from customers'}</button>
+                <button type="button" data-me-del="${escH(p.id)}" class="px-2.5 py-1 rounded-lg bg-[#FDE4E7] text-[#8B1A24] text-[11px] font-semibold hover:bg-[#FBD5DB]">Delete</button>
+              </div>
             </div>
 
             <!-- Availability Controls -->
             <div class="flex flex-wrap items-center gap-1.5">
               <span class="text-[10px] font-bold uppercase tracking-wider text-[#7D5A50] mr-1">Status:</span>
-              <button type="button" data-me-avail="${p.id}" data-val="available" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition ${isAvail ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-emerald-800 border-emerald-200 hover:bg-emerald-50'}">Available</button>
-              <button type="button" data-me-avail="${p.id}" data-val="not-available" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition ${isNA ? 'bg-gray-600 text-white border-gray-600' : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-100'}">Not Available</button>
-              <button type="button" data-me-avail="${p.id}" data-val="sold-out" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition ${isSO ? 'bg-red-600 text-white border-red-600' : 'bg-white text-red-700 border-red-200 hover:bg-red-50'}">Sold Out</button>
+              <button type="button" data-me-avail="${escH(p.id)}" data-val="available" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition ${isAvail ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-emerald-800 border-emerald-200 hover:bg-emerald-50'}">Available</button>
+              <button type="button" data-me-avail="${escH(p.id)}" data-val="not-available" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition ${isNA ? 'bg-gray-600 text-white border-gray-600' : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-100'}">Not Available</button>
+              <button type="button" data-me-avail="${escH(p.id)}" data-val="sold-out" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition ${isSO ? 'bg-red-600 text-white border-red-600' : 'bg-white text-red-700 border-red-200 hover:bg-red-50'}">Sold Out</button>
             </div>
 
             <div class="flex flex-wrap items-center gap-2 text-[11px]">
               <label class="px-2.5 py-1 rounded-lg border border-[#E2C693] bg-[#FFF9EC] hover:bg-[#F7E5C4] font-semibold text-[#6E4912] cursor-pointer">
-                Upload photo<input type="file" accept="image/*" data-me-file="${p.id}" class="hidden" />
+                Upload photo<input type="file" accept="image/*" data-me-file="${escH(p.id)}" class="hidden" />
               </label>
-              <button type="button" data-me-reset="${p.id}" class="px-2.5 py-1 rounded-lg bg-[#FDE4E7] text-[#8B1A24] font-semibold">Clear photo</button>
+              <button type="button" data-me-reset="${escH(p.id)}" class="px-2.5 py-1 rounded-lg bg-[#FDE4E7] text-[#8B1A24] font-semibold">Clear photo</button>
               <span class="ml-auto text-[10px] text-[#B39C86]">ID: ${escH(p.id)}</span>
             </div>
 
             <div class="grid grid-cols-6 gap-2">
-              <input data-me="name" data-id="${p.id}" value="${escH(p.name)}" class="${inp} col-span-4" placeholder="Name" />
-              <input data-me="price" data-id="${p.id}" type="number" min="0.5" step="0.5" value="${p.price}" class="${inp} col-span-2" placeholder="RM" />
-              <input data-me="badge" data-id="${p.id}" value="${escH(p.badge || '')}" class="${inp} col-span-3" placeholder="Badge" />
-              <input data-me="promo" data-id="${p.id}" value="${escH(p.promo || '')}" class="${inp} col-span-3" placeholder="Promo line" />
-              <textarea data-me="desc" data-id="${p.id}" rows="2" class="${inp} col-span-6" placeholder="Description">${escH(p.desc || '')}</textarea>
-              <input data-me="imageUrl" data-id="${p.id}" value="${escH(p.imageUrl || '')}" class="${inp} col-span-6" placeholder="…or paste an image link (shows on every device)" />
+              <input data-me="name" data-id="${escH(p.id)}" value="${escH(p.name)}" class="${inp} col-span-4" placeholder="Name" />
+              <input data-me="price" data-id="${escH(p.id)}" type="number" min="0.5" step="0.5" value="${p.price}" class="${inp} col-span-2" placeholder="RM" />
+              <input data-me="tagsText" data-id="${escH(p.id)}" value="${escH(tagsOf(p).filter(t => t !== 'Other' || (p.tags || []).length).join(', '))}" class="${inp} col-span-6" placeholder="Tags, separated by commas (e.g. Christmas, Brownies)" />
+              <input data-me="badge" data-id="${escH(p.id)}" value="${escH(p.badge || '')}" class="${inp} col-span-3" placeholder="Badge" />
+              <input data-me="promo" data-id="${escH(p.id)}" value="${escH(p.promo || '')}" class="${inp} col-span-3" placeholder="Promo line" />
+              <textarea data-me="desc" data-id="${escH(p.id)}" rows="2" class="${inp} col-span-6" placeholder="Description">${escH(p.desc || '')}</textarea>
+              <input data-me="imageUrl" data-id="${escH(p.id)}" value="${escH(p.imageUrl || '')}" class="${inp} col-span-6" placeholder="…or paste an image link (shows on every device)" />
             </div>
           </div>
         `;
@@ -1855,8 +1180,7 @@
           </div>
           <div class="md:col-span-2 flex items-center gap-2 pt-3 md:pt-0">
             <label class="inline-flex items-center gap-1 font-semibold text-[#5C3A32]">
-              <input type="checkbox" data-sw="${idx}" data-field="open" ${w.open ? 'checked' : ''} class="rounded text-[#8B1A24]" />
-              Open
+              <input type="checkbox" data-sw="${idx}" data-field="open" ${w.open ? 'checked' : ''} class="rounded text-[#8B1A24]" /> Open
             </label>
           </div>
           <div class="md:col-span-1 text-right">
@@ -1895,7 +1219,7 @@
         if (done && minimised.includes(o.id)) {
           return `<div class="bg-white rounded-2xl border border-[#EEDFCC] px-4 py-2.5 shadow-sm flex items-center justify-between gap-2 text-xs">
             <span><span class="font-mono font-bold text-[#8B1A24]">${escH(o.id)}</span> <span class="text-[#7D5A50]">• RM${o.total.toFixed(2)} • Delivered ✓</span></span>
-            <button data-exp-order="${o.id}" class="font-semibold text-[#8B1A24] hover:underline">Show</button>
+            <button data-exp-order="${escH(o.id)}" class="font-semibold text-[#8B1A24] hover:underline">Show</button>
           </div>`;
         }
         const waText = encodeURIComponent(`Hi @bakesbitesmy! I've just paid RM${o.total.toFixed(2)} via DuitNow for Order ${o.id} (${o.deliveryDate}). Ref: ${o.paymentRef || 'Attached'}`);
@@ -1904,7 +1228,7 @@
             <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#F2E7D8] pb-2.5">
               <div><span class="font-mono font-bold text-sm text-[#8B1A24]">${escH(o.id)}</span> <span class="text-xs text-[#8A6A60] ml-2">${escH(o.createdAt)}</span></div>
               <span class="flex items-center gap-2">
-                ${done ? `<button data-min-order="${o.id}" class="text-[11px] font-semibold text-[#8B1A24] border border-[#E7CFA0] rounded-full px-2.5 py-1 hover:bg-[#FDF3E3]">Minimise</button>` : ''}
+                ${done ? `<button data-min-order="${escH(o.id)}" class="text-[11px] font-semibold text-[#8B1A24] border border-[#E7CFA0] rounded-full px-2.5 py-1 hover:bg-[#FDF3E3]">Minimise</button>` : ''}
                 <span class="px-2.5 py-1 rounded-full text-xs font-semibold ${confirmed ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${escH(o.status)}</span>
               </span>
             </div>
@@ -1926,14 +1250,8 @@
       const routeSel = document.getElementById('route-wave-select');
       const opts = `<option value="all">All Delivery Waves</option>` +
         DELIVERY_WAVES.map(w => `<option value="${escH(w.label)}">${escH(w.label)}${w.note ? ' (' + escH(w.note) + ')' : ''}</option>`).join('');
-      if (adminSel) {
-        adminSel.innerHTML = opts;
-        adminSel.value = state.adminWaveFilter;
-      }
-      if (routeSel) {
-        routeSel.innerHTML = opts;
-        routeSel.value = state.routeWaveFilter;
-      }
+      if (adminSel) { adminSel.innerHTML = opts; adminSel.value = state.adminWaveFilter; }
+      if (routeSel) { routeSel.innerHTML = opts; routeSel.value = state.routeWaveFilter; }
     }
 
     function getFilteredAdminOrders() {
@@ -1955,11 +1273,7 @@
       });
 
       const orders = getFilteredAdminOrders();
-      let totalRevenue = 0;
-      let totalBoxes = 0;
-      let rawTrays = 0;
-      let totalPouches = 0;
-      let totalGinger = 0;
+      let totalRevenue = 0, totalBoxes = 0, rawTrays = 0, totalPouches = 0, totalGinger = 0;
 
       orders.forEach(o => {
         totalRevenue += o.total || 0;
@@ -2030,12 +1344,10 @@
         return `
           <div class="p-3 rounded-xl border border-[#F2E7D8] flex items-center justify-between">
             <div>
-              <div class="font-semibold text-[#2D1815]">${escH(w.label)} <span class="text-[#7D5A50] font-normal">(Delivery ${w.dStart}–${w.dEnd} • Pickup ${w.pStart}–${w.pEnd})</span></div>
+              <div class="font-semibold text-[#2D1815]">${escH(w.label)} <span class="text-[#7D5A50] font-normal">(Delivery ${escH(w.dStart)}–${escH(w.dEnd)} • Pickup ${escH(w.pStart)}–${escH(w.pEnd)})</span></div>
               <div class="text-[11px] text-[#7D5A50]">${wOrders.length} orders • ${wBoxes} boxes</div>
             </div>
-            <span class="text-xs font-semibold ${wOrders.length > 0 ? 'text-[#8B1A24]' : 'text-[#9A8279]'}">
-              ${wOrders.length > 0 ? 'Bake Day -1' : 'No orders yet'}
-            </span>
+            <span class="text-xs font-semibold ${wOrders.length > 0 ? 'text-[#8B1A24]' : 'text-[#9A8279]'}">${wOrders.length > 0 ? 'Bake Day -1' : 'No orders yet'}</span>
           </div>`;
       }).join('');
 
@@ -2047,18 +1359,10 @@
           <tr>
             <td class="py-2.5 pr-3 font-medium text-[#2D1815]">${escH(ing.name)}</td>
             <td class="py-2.5 px-2 font-mono">${withWastage.toFixed(1)} ${escH(ing.unit)}</td>
-            <td class="py-2.5 px-2">
-              <input type="number" step="0.5" min="0" data-ing-id="${ing.id}" data-field="onHand" value="${ing.onHand}" class="ing-input w-20 rounded-lg border border-[#DFCBB5] px-2 py-1 text-xs" />
-            </td>
-            <td class="py-2.5 px-2">
-              <input type="number" step="1" min="0" max="50" data-ing-id="${ing.id}" data-field="wastagePct" value="${ing.wastagePct}" class="ing-input w-14 rounded-lg border border-[#DFCBB5] px-2 py-1 text-xs" />%
-            </td>
+            <td class="py-2.5 px-2"><input type="number" step="0.5" min="0" data-ing-id="${ing.id}" data-field="onHand" value="${ing.onHand}" class="ing-input w-20 rounded-lg border border-[#DFCBB5] px-2 py-1 text-xs" /></td>
+            <td class="py-2.5 px-2"><input type="number" step="1" min="0" max="50" data-ing-id="${ing.id}" data-field="wastagePct" value="${ing.wastagePct}" class="ing-input w-14 rounded-lg border border-[#DFCBB5] px-2 py-1 text-xs" />%</td>
             <td class="py-2.5 px-2 text-emerald-700 font-medium">${escH(ing.bulkSaving)}</td>
-            <td class="py-2.5 pl-2">
-              <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${ok ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-700'}">
-                ${ok ? 'Stock OK' : 'Restock'}
-              </span>
-            </td>
+            <td class="py-2.5 pl-2"><span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${ok ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-700'}">${ok ? 'Stock OK' : 'Restock'}</span></td>
           </tr>`;
       }).join('');
 
@@ -2069,12 +1373,8 @@
           <tr>
             <td class="py-2.5 pr-3 font-medium text-[#2D1815]">${escH(c.name)}</td>
             <td class="py-2.5 px-2 font-semibold">RM${c.price.toFixed(2)}</td>
-            <td class="py-2.5 px-2">
-              <input type="number" step="0.5" min="0" data-cost-id="${c.id}" data-field="ingCost" value="${c.ingCost.toFixed(2)}" class="cost-input w-20 rounded-lg border border-[#DFCBB5] px-2 py-1 text-xs" />
-            </td>
-            <td class="py-2.5 px-2">
-              <input type="number" step="0.5" min="0" data-cost-id="${c.id}" data-field="packCost" value="${c.packCost.toFixed(2)}" class="cost-input w-20 rounded-lg border border-[#DFCBB5] px-2 py-1 text-xs" />
-            </td>
+            <td class="py-2.5 px-2"><input type="number" step="0.5" min="0" data-cost-id="${escH(c.id)}" data-field="ingCost" value="${c.ingCost.toFixed(2)}" class="cost-input w-20 rounded-lg border border-[#DFCBB5] px-2 py-1 text-xs" /></td>
+            <td class="py-2.5 px-2"><input type="number" step="0.5" min="0" data-cost-id="${escH(c.id)}" data-field="packCost" value="${c.packCost.toFixed(2)}" class="cost-input w-20 rounded-lg border border-[#DFCBB5] px-2 py-1 text-xs" /></td>
             <td class="py-2.5 px-2 font-bold ${profit >= 0 ? 'text-emerald-700' : 'text-red-600'}">RM${profit.toFixed(2)}</td>
             <td class="py-2.5 pl-2 font-semibold text-[#8B1A24]">${margin.toFixed(1)}%</td>
           </tr>`;
@@ -2109,7 +1409,7 @@
                 <div class="text-[11px] text-[#7D5A50] truncate">${escH(s.address)}</div>
               </div>
             </div>
-            <span class="text-[11px] font-semibold text-[#8B6220] shrink-0">Fee: RM${s.deliveryFee}</span>
+            <span class="text-[11px] font-semibold text-[#8B6220] shrink-0">Fee: RM${escH(s.deliveryFee)}</span>
           </div>`).join('');
       }
 
@@ -2136,26 +1436,11 @@
       const netDeliveryBalance = feesCollected - totalRouteCost;
 
       document.getElementById('route-cost-summary').innerHTML = `
-        <div class="flex justify-between text-[#6A4A42]">
-          <span>Fuel Cost (${km}km @ ${kml}km/L)</span>
-          <span class="font-semibold">RM${fuelCost.toFixed(2)}</span>
-        </div>
-        <div class="flex justify-between text-[#6A4A42]">
-          <span>Toll Cost ${state.avoidTolls ? '(Toll-Saving ON)' : ''}</span>
-          <span class="font-semibold">RM${effectiveTolls.toFixed(2)}</span>
-        </div>
-        <div class="flex justify-between font-bold text-[#2D1815] pt-1 border-t border-[#E6D5C3]">
-          <span>Total Route Cost (${stops.length} stops)</span>
-          <span>RM${totalRouteCost.toFixed(2)} (RM${costPerStop.toFixed(2)}/stop)</span>
-        </div>
-        <div class="flex justify-between text-[#6A4A42]">
-          <span>Delivery Fees Collected</span>
-          <span class="font-semibold">RM${feesCollected.toFixed(2)}</span>
-        </div>
-        <div class="flex justify-between font-bold ${netDeliveryBalance >= 0 ? 'text-emerald-700' : 'text-[#8B1A24]'}">
-          <span>Net Delivery Balance</span>
-          <span>${netDeliveryBalance >= 0 ? '+' : ''}RM${netDeliveryBalance.toFixed(2)}</span>
-        </div>
+        <div class="flex justify-between text-[#6A4A42]"><span>Fuel Cost (${km}km @ ${kml}km/L)</span><span class="font-semibold">RM${fuelCost.toFixed(2)}</span></div>
+        <div class="flex justify-between text-[#6A4A42]"><span>Toll Cost ${state.avoidTolls ? '(Toll-Saving ON)' : ''}</span><span class="font-semibold">RM${effectiveTolls.toFixed(2)}</span></div>
+        <div class="flex justify-between font-bold text-[#2D1815] pt-1 border-t border-[#E6D5C3]"><span>Total Route Cost (${stops.length} stops)</span><span>RM${totalRouteCost.toFixed(2)} (RM${costPerStop.toFixed(2)}/stop)</span></div>
+        <div class="flex justify-between text-[#6A4A42]"><span>Delivery Fees Collected</span><span class="font-semibold">RM${feesCollected.toFixed(2)}</span></div>
+        <div class="flex justify-between font-bold ${netDeliveryBalance >= 0 ? 'text-emerald-700' : 'text-[#8B1A24]'}"><span>Net Delivery Balance</span><span>${netDeliveryBalance >= 0 ? '+' : ''}RM${netDeliveryBalance.toFixed(2)}</span></div>
       `;
 
       document.getElementById('admin-orders-list').innerHTML = state.orders.map(o => {
@@ -2172,15 +1457,15 @@
               <div class="text-[#6A4A42]">${(o.items || []).map(i => `${i.qty}x ${escH(i.name)}`).join(', ')} • <strong>RM${o.total.toFixed(2)}</strong> • Ref: <span class="font-mono">${escH(o.paymentRef || 'None')}</span></div>
               <div class="text-[#7D5A50]">${escH(o.deliveryDate)} • ${escH(o.address)}</div>
               <div class="flex flex-wrap items-center gap-3 pt-1">
-                <label class="inline-flex items-center gap-1 cursor-pointer"><input type="checkbox" data-pack-id="${o.id}" data-pack-key="box" ${checks.box ? 'checked' : ''} class="pack-check rounded text-[#8B1A24]" /> Boxed</label>
-                <label class="inline-flex items-center gap-1 cursor-pointer"><input type="checkbox" data-pack-id="${o.id}" data-pack-key="ribbon" ${checks.ribbon ? 'checked' : ''} class="pack-check rounded text-[#8B1A24]" /> Ribbon</label>
-                <label class="inline-flex items-center gap-1 cursor-pointer"><input type="checkbox" data-pack-id="${o.id}" data-pack-key="tag" ${checks.tag ? 'checked' : ''} class="pack-check rounded text-[#8B1A24]" /> Gift Tag</label>
+                <label class="inline-flex items-center gap-1 cursor-pointer"><input type="checkbox" data-pack-id="${escH(o.id)}" data-pack-key="box" ${checks.box ? 'checked' : ''} class="pack-check rounded text-[#8B1A24]" /> Boxed</label>
+                <label class="inline-flex items-center gap-1 cursor-pointer"><input type="checkbox" data-pack-id="${escH(o.id)}" data-pack-key="ribbon" ${checks.ribbon ? 'checked' : ''} class="pack-check rounded text-[#8B1A24]" /> Ribbon</label>
+                <label class="inline-flex items-center gap-1 cursor-pointer"><input type="checkbox" data-pack-id="${escH(o.id)}" data-pack-key="tag" ${checks.tag ? 'checked' : ''} class="pack-check rounded text-[#8B1A24]" /> Gift Tag</label>
               </div>
             </div>
             <div class="flex flex-wrap items-center gap-2 shrink-0">
               ${!confirmed
-                ? `<button type="button" data-verify-id="${o.id}" class="verify-btn px-3.5 py-2 rounded-xl bg-[#8B1A24] hover:bg-[#70121B] text-white text-xs font-semibold transition">Confirm DuitNow</button>`
-                : `<select data-status-id="${o.id}" class="status-select rounded-xl border border-[#DFCBB5] bg-white px-3 py-1.5 text-xs font-medium">
+                ? `<button type="button" data-verify-id="${escH(o.id)}" class="verify-btn px-3.5 py-2 rounded-xl bg-[#8B1A24] hover:bg-[#70121B] text-white text-xs font-semibold transition">Confirm DuitNow</button>`
+                : `<select data-status-id="${escH(o.id)}" class="status-select rounded-xl border border-[#DFCBB5] bg-white px-3 py-1.5 text-xs font-medium">
                     <option value="Confirmed & Baking" ${o.status === 'Confirmed & Baking' ? 'selected' : ''}>Confirmed &amp; Baking</option>
                     <option value="Packed & Ready" ${o.status === 'Packed & Ready' ? 'selected' : ''}>Packed &amp; Ready</option>
                     <option value="Out for Delivery" ${o.status === 'Out for Delivery' ? 'selected' : ''}>Out for Delivery</option>
@@ -2245,15 +1530,13 @@
       const chList = document.getElementById('chat-channels-list');
       if (chList) {
         chList.innerHTML = channels.map(c => `
-          <button type="button" data-chat-ch="${c.id}" class="w-full text-left px-3 py-2 rounded-xl text-xs font-semibold transition ${state.chatChannel === c.id ? 'bg-[#8B1A24] text-white' : 'bg-[#FDFBF8] text-[#5C3A32] hover:bg-[#F5EBE0]'}">
-            # ${c.name}
-          </button>`).join('');
+          <button type="button" data-chat-ch="${c.id}" class="w-full text-left px-3 py-2 rounded-xl text-xs font-semibold transition ${state.chatChannel === c.id ? 'bg-[#8B1A24] text-white' : 'bg-[#FDFBF8] text-[#5C3A32] hover:bg-[#F5EBE0]'}"># ${escH(c.name)}</button>`).join('');
       }
 
       const header = document.getElementById('chat-room-header');
       if (header) {
         const cur = channels.find(c => c.id === state.chatChannel) || channels[0];
-        header.innerHTML = `<h3 class="font-serif-brand text-base font-bold text-[#4A251D]"># ${cur.name}</h3>`;
+        header.innerHTML = `<h3 class="font-serif-brand text-base font-bold text-[#4A251D]"># ${escH(cur.name)}</h3>`;
       }
 
       const msgsBox = document.getElementById('chat-messages-box');
@@ -2328,11 +1611,15 @@
       document.getElementById('login-error').classList.add('hidden');
     }
 
+    // The real DuitNow QR image is stored in the block at the very bottom of this file (QR_IMAGE)
     function openDuitNowModal(order) {
       state.pendingOrder = order;
       document.getElementById('qr-order-ref').textContent = order.id;
       document.getElementById('qr-amount').textContent = `RM${order.total.toFixed(2)}`;
-      document.getElementById('duitnow-qr-svg').innerHTML = generateQRsvg(`${order.id}-${order.total}`);
+      if (typeof QR_IMAGE !== 'undefined') {
+        document.getElementById('duitnow-qr-img').src = QR_IMAGE;
+        document.getElementById('duitnow-qr-save').href = QR_IMAGE;
+      }
       document.getElementById('payment-ref-input').value = '';
       document.getElementById('modal-duitnow').classList.remove('hidden');
       if (window.lucide) lucide.createIcons();
@@ -2346,75 +1633,93 @@
     }
 
     // ================================================================
-    // 9. MENU PERSISTENCE + SYNC + ADD/DELETE/AVAILABILITY
+    // 9. MENU PERSISTENCE + ITEM SYNC
     // ================================================================
     const MENU_KEY = 'bb_menu_v2';
     function readMenu() {
       try { return JSON.parse(localStorage.getItem(MENU_KEY) || '{}') || {}; } catch (e) { return {}; }
     }
+    function withDefaults(it) {
+      const price = Number(it.price) || 20;
+      const base = {
+        unit: 'Box', category: 'cookie', icon: 'cookie', emoji: '🍪',
+        accent: THEMES.red.accent, headerBg: THEMES.red.headerBg,
+        brownieTrays: 0, brookiePouches: 0, gingerbreadCount: 0,
+        ingCost: Math.round(price * 0.32 * 100) / 100, packCost: Math.round(price * 0.1 * 100) / 100,
+        availability: 'available', hidden: false, imageUrl: '', photo: ''
+      };
+      const p = Object.assign(base, it);
+      if (!Array.isArray(p.tags)) p.tags = defaultTags(p);
+      return p;
+    }
     function applyMenu(m) {
       if (!m || !Array.isArray(m.items)) return;
       PACKAGES.length = 0;
-      m.items.forEach(it => {
-        PACKAGES.push(Object.assign({
-          unit: 'Box',
-          category: 'box',
-          icon: 'gift',
-          emoji: '🍪',
-          accent: 'bg-[#F9E6E7] text-[#8B1A24]',
-          headerBg: 'from-[#9E1F2A] to-[#74141D]',
-          brownieTrays: 0.125,
-          brookiePouches: 1,
-          gingerbreadCount: 0,
-          ingCost: Math.round((Number(it.price) || 20) * 0.32 * 100) / 100,
-          packCost: Math.round((Number(it.price) || 20) * 0.1 * 100) / 100,
-          availability: it.availability || 'available'
-        }, it));
-      });
+      m.items.forEach(it => PACKAGES.push(withDefaults(it)));
     }
     function saveMenu() {
       const items = PACKAGES.map(p => ({
-        id: p.id,
-        name: p.name,
-        price: p.price,
-        badge: p.badge || '',
-        promo: p.promo || '',
-        desc: p.desc || '',
-        unit: p.unit || 'Box',
-        category: p.category || 'box',
-        icon: p.icon || 'gift',
-        emoji: p.emoji || '🍪',
-        accent: p.accent || 'bg-[#F9E6E7] text-[#8B1A24]',
-        headerBg: p.headerBg || 'from-[#9E1F2A] to-[#74141D]',
-        brownieTrays: p.brownieTrays || 0,
-        brookiePouches: p.brookiePouches || 0,
-        gingerbreadCount: p.gingerbreadCount || 0,
-        ingCost: p.ingCost || 0,
-        packCost: p.packCost || 0,
-        availability: p.availability || 'available',
-        imageUrl: p.imageUrl || '',
-        photo: p.photo || ''
+        id: p.id, name: p.name, price: p.price, badge: p.badge || '', promo: p.promo || '', desc: p.desc || '',
+        unit: p.unit || 'Box', category: p.category || 'box', icon: p.icon || 'gift', emoji: p.emoji || '🍪',
+        accent: p.accent || THEMES.red.accent, headerBg: p.headerBg || THEMES.red.headerBg,
+        brownieTrays: p.brownieTrays || 0, brookiePouches: p.brookiePouches || 0, gingerbreadCount: p.gingerbreadCount || 0,
+        ingCost: p.ingCost || 0, packCost: p.packCost || 0,
+        availability: p.availability || 'available', hidden: !!p.hidden, tags: Array.isArray(p.tags) ? p.tags : [],
+        imageUrl: p.imageUrl || '', photo: p.photo || ''
       }));
       try { localStorage.setItem(MENU_KEY, JSON.stringify({ items })); } catch (e) {
         showToast('Storage full. Use an image link instead of an uploaded photo.');
       }
     }
-    let menuTimer;
-    function broadcastMenu() {
-      clearTimeout(menuTimer);
-      menuTimer = setTimeout(() => {
-        syncPost({
-          type: 'menu',
-          items: PACKAGES.map(p => ({
-            id: p.id, name: p.name, price: p.price, badge: p.badge || '',
-            promo: p.promo || '', desc: p.desc || '', unit: p.unit || 'Box',
-            category: p.category || 'box', emoji: p.emoji || '🍪',
-            availability: p.availability || 'available', imageUrl: p.imageUrl || '',
-            brownieTrays: p.brownieTrays || 0, brookiePouches: p.brookiePouches || 0,
-            gingerbreadCount: p.gingerbreadCount || 0
-          }))
-        });
+
+    // Menu items sync one at a time (each message stays far below the 4 KB limit of the live channel)
+    function itemPayload(p) {
+      return {
+        id: p.id, name: p.name, price: p.price, badge: p.badge || '', promo: p.promo || '', desc: p.desc || '',
+        unit: p.unit || 'Box', category: p.category || 'box', icon: p.icon || 'gift', emoji: p.emoji || '🍪',
+        accent: p.accent || '', headerBg: p.headerBg || '',
+        brownieTrays: p.brownieTrays || 0, brookiePouches: p.brookiePouches || 0, gingerbreadCount: p.gingerbreadCount || 0,
+        ingCost: p.ingCost || 0, packCost: p.packCost || 0,
+        availability: p.availability || 'available', hidden: !!p.hidden, tags: p.tags || [], imageUrl: p.imageUrl || ''
+      };
+    }
+    const itemTimers = {};
+    function broadcastItem(id) {
+      clearTimeout(itemTimers[id]);
+      itemTimers[id] = setTimeout(() => {
+        const p = PACKAGES.find(x => x.id === id);
+        if (p) syncPost({ type: 'menu-item', item: itemPayload(p) });
       }, 600);
+    }
+    let orderTimer;
+    function broadcastMenuOrder() {
+      clearTimeout(orderTimer);
+      orderTimer = setTimeout(() => syncPost({ type: 'menu-order', ids: PACKAGES.map(p => p.id) }), 700);
+    }
+    let wavesTimer;
+    function broadcastWaves() {
+      clearTimeout(wavesTimer);
+      wavesTimer = setTimeout(() => syncPost({ type: 'waves', waves: DELIVERY_WAVES }), 800);
+    }
+
+    // Anything arriving from another device is checked before it is used
+    function cleanItem(it) {
+      if (!it || typeof it.id !== 'string' || !/^[\w-]{1,40}$/.test(it.id)) return null;
+      const s = (v, n) => String(v == null ? '' : v).slice(0, n);
+      const n = v => Math.max(0, Number(v) || 0);
+      const cls = /^[\w\s\-\[\]#:\/.%]{1,90}$/;
+      return {
+        id: it.id, name: s(it.name, 80), price: n(it.price), badge: s(it.badge, 40), promo: s(it.promo, 80), desc: s(it.desc, 240),
+        unit: s(it.unit, 24), category: s(it.category, 20).replace(/[^\w-]/g, ''),
+        icon: /^[a-z0-9-]{1,30}$/.test(it.icon || '') ? it.icon : 'gift', emoji: s(it.emoji, 8),
+        accent: cls.test(it.accent || '') ? it.accent : THEMES.red.accent,
+        headerBg: cls.test(it.headerBg || '') ? it.headerBg : THEMES.red.headerBg,
+        brownieTrays: n(it.brownieTrays), brookiePouches: n(it.brookiePouches), gingerbreadCount: n(it.gingerbreadCount),
+        ingCost: n(it.ingCost), packCost: n(it.packCost),
+        availability: ['available', 'not-available', 'sold-out'].includes(it.availability) ? it.availability : 'available',
+        hidden: !!it.hidden, tags: parseTags(Array.isArray(it.tags) ? it.tags.join(',') : ''),
+        imageUrl: /^https?:\/\/[^\s"'<>]{1,300}$/.test(it.imageUrl || '') ? it.imageUrl : ''
+      };
     }
 
     // ================================================================
@@ -2458,9 +1763,11 @@
               body: JSON.stringify(payload)
             });
         req.then(r => {
-          if (!r.ok) throw 0;
-          writeOutbox(readOutbox().slice(1));
-          next();
+          // Success, or a message the server will never accept (e.g. too large): drop it so it can't block orders behind it.
+          if (r.ok || (r.status >= 400 && r.status < 500 && r.status !== 429)) {
+            writeOutbox(readOutbox().slice(1));
+            next();
+          } else throw 0;
         }).catch(() => { flushing = false; });
       };
       next();
@@ -2510,12 +1817,41 @@
         return;
       }
 
-      if (msg.type === 'menu' && Array.isArray(msg.items)) {
-        PACKAGES.length = 0;
-        msg.items.forEach(it => PACKAGES.push(Object.assign({ availability: 'available', emoji: '🍪', unit: 'Box', category: 'box' }, it)));
+      if (msg.type === 'menu-item' && msg.item) {
+        const it = cleanItem(msg.item);
+        if (!it) return;
+        const i = PACKAGES.findIndex(p => p.id === it.id);
+        if (i >= 0) PACKAGES[i] = Object.assign({}, PACKAGES[i], it);
+        else PACKAGES.push(withDefaults(it));
         saveMenu();
-        state.costing = PACKAGES.map(p => ({ id: p.id, name: p.name, price: p.price, ingCost: p.ingCost || 0, packCost: p.packCost || 0 }));
         renderAll();
+        return;
+      }
+
+      if (msg.type === 'menu-order' && Array.isArray(msg.ids)) {
+        const ids = msg.ids.filter(x => typeof x === 'string').slice(0, 300);
+        const map = new Map(PACKAGES.map(p => [p.id, p]));
+        const next = ids.map(id => map.get(id)).filter(Boolean);
+        PACKAGES.splice(0, PACKAGES.length, ...next);
+        state.costing = state.costing.filter(c => PACKAGES.some(p => p.id === c.id));
+        saveMenu();
+        renderAll();
+        return;
+      }
+
+      if (msg.type === 'waves' && Array.isArray(msg.waves)) {
+        const T = /^\d\d:\d\d$/;
+        const ok = msg.waves.slice(0, 20).filter(w => w && /^[\w-]{1,20}$/.test(w.id || '')).map(w => ({
+          id: w.id, label: String(w.label || '').slice(0, 30), note: String(w.note || '').slice(0, 20),
+          dStart: T.test(w.dStart) ? w.dStart : '11:00', dEnd: T.test(w.dEnd) ? w.dEnd : '15:00',
+          pStart: T.test(w.pStart) ? w.pStart : '11:00', pEnd: T.test(w.pEnd) ? w.pEnd : '15:00',
+          slots: Math.max(0, parseInt(w.slots) || 0), open: !!w.open
+        }));
+        if (ok.length) {
+          DELIVERY_WAVES.splice(0, DELIVERY_WAVES.length, ...ok);
+          savePersisted();
+          renderAll();
+        }
         return;
       }
 
@@ -2625,6 +1961,7 @@
     }
 
     document.getElementById('btn-team-auth').addEventListener('click', () => {
+      closeLoginModal();
       if (state.isTeamUnlocked) {
         state.isTeamUnlocked = false;
         try { localStorage.setItem('bb_team_v1', '0'); } catch (e) {}
@@ -2651,7 +1988,7 @@
       }
     });
 
-    // Search & Category filter
+    // Search & Tag filter
     document.getElementById('menu-search').addEventListener('input', (e) => {
       state.menuSearch = e.target.value;
       renderPackages();
@@ -2786,38 +2123,13 @@
 
     // Menu Editor: Add Menu Item
     document.getElementById('btn-add-menu-item').addEventListener('click', () => {
-      const newItem = {
-        id: 'custom-' + Date.now().toString(36),
-        name: 'New Menu Item',
-        price: 25.00,
-        badge: 'New',
-        promo: 'Freshly baked by @bakesbitesmy',
-        desc: 'Describe this bake here...',
-        unit: 'Box',
-        category: 'cookie',
-        icon: 'cookie',
-        emoji: '🍪',
-        accent: 'bg-[#F9E6E7] text-[#8B1A24]',
-        headerBg: 'from-[#9E1F2A] to-[#74141D]',
-        brownieTrays: 0,
-        brookiePouches: 0,
-        gingerbreadCount: 0,
-        ingCost: 8.00,
-        packCost: 2.50,
-        availability: 'available',
-        imageUrl: '',
-        photo: ''
-      };
+      const newItem = mk('custom-' + Date.now().toString(36), 'New Menu Item', 25, 'New', 'Freshly baked by @bakesbitesmy', 'Describe this bake here...',
+        'Box', 'cookie', 'cookie', '🍪', 'red', 0, 0, 0, 8.00, 2.50);
       PACKAGES.unshift(newItem);
-      state.costing.unshift({
-        id: newItem.id,
-        name: newItem.name,
-        price: newItem.price,
-        ingCost: newItem.ingCost,
-        packCost: newItem.packCost
-      });
+      state.costing.unshift({ id: newItem.id, name: newItem.name, price: newItem.price, ingCost: newItem.ingCost, packCost: newItem.packCost });
       saveMenu();
-      broadcastMenu();
+      broadcastItem(newItem.id);
+      broadcastMenuOrder();
       renderAll();
       showToast('New menu item added! Edit its details below.');
     });
@@ -2833,6 +2145,8 @@
         const v = parseFloat(el.value);
         if (!(v >= 0)) return;
         p.price = v;
+      } else if (f === 'tagsText') {
+        p.tags = parseTags(el.value);
       } else {
         p[f] = el.value;
       }
@@ -2843,7 +2157,7 @@
       renderPoster();
       renderCartAndDates();
       renderBakerAdmin();
-      broadcastMenu();
+      broadcastItem(p.id);
     });
 
     // Menu Editor: file upload
@@ -2871,18 +2185,29 @@
       reader.readAsDataURL(fi.files[0]);
     });
 
-    // Menu Editor: clicks (availability, delete, clear photo)
+    // Menu Editor: clicks (hide, availability, delete, clear photo)
     document.getElementById('menu-editor').addEventListener('click', (e) => {
+      const hideBtn = e.target.closest('[data-me-hide]');
+      if (hideBtn) {
+        const p = PACKAGES.find(x => x.id === hideBtn.dataset.meHide);
+        if (!p) return;
+        p.hidden = !p.hidden;
+        if (p.hidden) delete state.cart[p.id];
+        saveMenu();
+        broadcastItem(p.id);
+        renderAll();
+        showToast(p.hidden ? `${p.name} is now hidden from customers.` : `${p.name} is visible to customers again.`);
+        return;
+      }
+
       const availBtn = e.target.closest('[data-me-avail]');
       if (availBtn) {
         const p = PACKAGES.find(x => x.id === availBtn.dataset.meAvail);
         if (!p) return;
         p.availability = availBtn.dataset.val;
-        if (p.availability !== 'available') {
-          delete state.cart[p.id];
-        }
+        if (p.availability !== 'available') delete state.cart[p.id];
         saveMenu();
-        broadcastMenu();
+        broadcastItem(p.id);
         renderAll();
         showToast(`${p.name} marked as ${p.availability}.`);
         return;
@@ -2897,7 +2222,7 @@
           state.costing = state.costing.filter(c => c.id !== id);
           delete state.cart[id];
           saveMenu();
-          broadcastMenu();
+          broadcastMenuOrder();
           renderAll();
           showToast('Menu item deleted.');
         }
@@ -2911,7 +2236,7 @@
         p.photo = '';
         p.imageUrl = '';
         saveMenu();
-        broadcastMenu();
+        broadcastItem(p.id);
         renderAll();
       }
     });
@@ -2922,18 +2247,9 @@
       d.setDate(d.getDate() + DELIVERY_WAVES.length + 1);
       const iso = d.toISOString().slice(0, 10);
       const label = d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
-      DELIVERY_WAVES.push({
-        id: iso,
-        label,
-        note: '',
-        dStart: '11:00',
-        dEnd: '15:00',
-        pStart: '11:00',
-        pEnd: '15:00',
-        slots: 4,
-        open: true
-      });
+      DELIVERY_WAVES.push({ id: iso, label, note: '', dStart: '11:00', dEnd: '15:00', pStart: '11:00', pEnd: '15:00', slots: 4, open: true });
       savePersisted();
+      broadcastWaves();
       renderAll();
       showToast('New delivery/pickup date added.');
     });
@@ -2950,7 +2266,7 @@
       savePersisted();
       renderCartAndDates();
       renderWaveFilters();
-      syncPost({ type: 'waves', waves: DELIVERY_WAVES });
+      broadcastWaves();
     });
 
     document.getElementById('schedule-editor').addEventListener('change', (e) => {
@@ -2959,6 +2275,7 @@
         const w = DELIVERY_WAVES[Number(el.dataset.sw)];
         if (w) w.open = el.checked;
         savePersisted();
+        broadcastWaves();
         renderAll();
       }
     });
@@ -2970,6 +2287,7 @@
       if (DELIVERY_WAVES.length <= 1) { showToast('Keep at least one date.'); return; }
       DELIVERY_WAVES.splice(idx, 1);
       savePersisted();
+      broadcastWaves();
       renderAll();
     });
 
@@ -3073,7 +2391,7 @@
       }
     });
 
-    // Order Inbox (Baker Admin)
+    // Order Inbox
     function patchOrder(id, patch) {
       const o = state.orders.find(x => x.id === id);
       if (!o) return;
@@ -3108,10 +2426,10 @@
             <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
               <span class="font-bold text-sm text-[#8B1A24]">RM${o.total.toFixed(2)} <span class="font-normal text-xs text-[#7D5A50]">Ref: ${escH(o.paymentRef || '—')}</span></span>
               <div class="flex items-center gap-2">
-                ${o.isNew ? `<button data-inbox-seen="${o.id}" class="px-2.5 py-1.5 rounded-lg border border-[#DFCBB5] text-[#5C3A32] font-semibold">Mark seen</button>` : ''}
+                ${o.isNew ? `<button data-inbox-seen="${escH(o.id)}" class="px-2.5 py-1.5 rounded-lg border border-[#DFCBB5] text-[#5C3A32] font-semibold">Mark seen</button>` : ''}
                 ${!confirmed
-                  ? `<button data-inbox-verify="${o.id}" class="px-3.5 py-2 rounded-xl bg-[#8B1A24] hover:bg-[#70121B] text-white font-semibold">Confirm payment received</button>`
-                  : `<select data-inbox-status="${o.id}" class="rounded-xl border border-[#DFCBB5] bg-white px-2.5 py-1.5 font-medium">
+                  ? `<button data-inbox-verify="${escH(o.id)}" class="px-3.5 py-2 rounded-xl bg-[#8B1A24] hover:bg-[#70121B] text-white font-semibold">Confirm payment received</button>`
+                  : `<select data-inbox-status="${escH(o.id)}" class="rounded-xl border border-[#DFCBB5] bg-white px-2.5 py-1.5 font-medium">
                       ${['Confirmed & Baking', 'Packed & Ready', 'Out for Delivery', 'Delivered'].map(st => `<option value="${st}" ${o.status === st ? 'selected' : ''}>${st}</option>`).join('')}
                      </select>`}
               </div>
@@ -3286,6 +2604,14 @@
     renderAll();
     startSync();
     if (window.lucide) lucide.createIcons();
+  </script>
+
+  <!-- =====================================================================
+       IMAGES: the DuitNow QR code is stored down here so the code above stays readable.
+       To change it, replace the QR_IMAGE data string below with a new image.
+       ===================================================================== -->
+  <script>
+    const QR_IMAGE = 'data:image/png;base64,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NrH9gvfa6yI6UtUjp6Wzjy0pfzPeJnrXxpIjSky2eV3Mkj123KVbjPLzcwZrXmt5fURsx5jPPXgzY7WvX8GwXJ8yNGrTr82tt4UsM2uaWJ3WvWvhSnN/M9vfZxpYojkb76mrlau3lBbIAADFoX6GPqBXYAAAAAAAAAEAkAAAAAAAAAAAADU1crV28oLZAAAVoryLUV5E0V4UV4UV4UV4UV4UV4UV4UV4UV4UV4UV4UV4UV4UV4UV4UV4UV4UV4UV4UV4UV4UV4UV4UV5KCcUCQAAAAAAAAAAAiJUQlRCVEJUQlRCVEJUQlRCVEJUUoAAAAAAAAAB84AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD//EAAL/2gAMAwEAAgADAAAAIf8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD+Geyu+222+O+uO2uOG2++22+z2CO+++888888888888888888888888v888888888888888888840w888888888888888888888888888lDAACx8888888888888888888888884XJlY/s088888888888888888888888o8+C0RN+88888888888888888888888t8+Sgf008888888888888888888888899sNpAac88888888888888888888888s+6y66c88888888888888888888888Io0o8Kg/3y088888888888888888888Q0MssfDi2Cc88888888888888888888888oc0UMus8888888888888888888888880cc888888888888888888888888888888888888888888888888888888888888888888888888888888888849988x8ww19w099999948888888888808/+Qxg+/wCP/os882vf6vPPPPPPPPPPB7jqkJGUvt/v6zuzIn7/ANTzzzzzzzzzxfjKIXOMqC8rL/MIk/rfdzzzzzzzzzzw579956HCINmAccpGZ/8Aq08888888888MPXHbWdiCWeBhVQuuLOC88888888888X5mbPnfMnWqYMKCLaLqh88888888888ENKLaeUfLs5neo8hpbhhc8888888888ZnWubqWCeCuJwpsmsArTc8888888888MK5eDaPiebOugtPY4K5Zc8888888888swnSj6wwSq5K0aD0hqFtU8888888888l42CxrmRVYFAnC85hBd5U8888888888JqUGimd4ekRpXQiG+OgJU88888888882Er2qU9OdG7sADKid4W508888888888gbOPBkSwP/fHEcFK1I/Q08888888888BpU67pb39DyA/gyWOxyO08888888888AmpLz7xB1zvTaBpiEneN88888888888T3/7lafEwva0wcwOqne788888888888S/wDKwZsAjxwP2awMNzwZNPPPPPPPPPPBvPg0GiPluLOoSzw2juc1PPPPPPPPPPEPv/mWPeUbXLSDMIJYbENPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPOPCFBGLEOONFONCCKGLOPPPPPPPPPPPPKLJEJOMAPFCNNJLEBOKPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPefffffffedfffffffdffeffffffffdTTTTTTTTTTTTTTTTTTTfbTTTXfTTTTTffffffffffedffffffdPffffdPfffffabkRrivn7xji7Alr9tjpkr5801Lao/vSjZMRqdY5tZSk1qTfe13483+5Wiy+yvfPLfbPTfXXDHPffbPbffPPXTPTfDbTPfffffffffffffffPfffffPPffffffffAggggggggggggggggggggggggggggggvPPPPPPPOPPPPNONONOPPOOMOPPPPPPPPPKNKLLFEAICGNLFHANCDEDOJPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPMMMMMMMMMMMMMMMMMMMMMMMMMMNPPPPPP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8AfzzzzbzhTLHfzLHzzzzrDHzzzzy/TzxXzzzxbxPfVd/xzr/g9j0M5aM9QZ7G/wAV8888G4/6UmKv+hHGNy/dsuF1VO82W8V8888UtKiEP+20+pXPO2wYbl5fmi728V8888U88888+8888988888888888888V8888d//AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wBf888888888888sMMMMMMMMM88888888888AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/8QAAv/aAAwDAQACAAMAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA7Pf8A7/8AvvPMPOMv+sM/v/vvvf388v8A/wA/PPPPPPPPPPPPPPPPPPPPPPPHfPPPPPPPPPPPPPPPPPPMOWMfPPPPPPPPPPPPPPPPPPPPPPPPPOvfvXDdPPPPPPPPPPPPPPPPPPPPPPPPCdzCIQ/PPPPPPPPPPPPPPPPPPPPPPPNQtDWwc/8AzzzzzzzzzzzzzzzzzzzzzzxIPyrEc/zzzzzzzzzzzzzzzzzzzzzzzwIKf4d2fTzzzzzzzzzzzzzzzzzzzzzzz0vTw1fzzzzzzzzzzzzzzzzzzzzzzzxziSSjoFPfvTzzzzzzzzzzzzzzzzzzzyDARyRdar6b3zzzzzzzzzzzzzzzzzzzzzzygjyyw5zzzzzzzzzzzzzzzzzzzzzzzzxCxTzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzHHDD3TzznHzjHHHHHHTTzzzzzzzzzyXjPI0QXbH7TF//b9fHP73zzzzzzzzzxO/nbAPsr/NZeI1L0oMAJXzzzzzzzzzyvyBeg5Zc/jO+b/vadqUp3zzzzzzzzzxKc+qvdFxq7WSKu7la8/rXzzzzzzzzzxnruYtYzKu7hJAhkl/9MLzzzzzzzzzyw7DlPOcvE60HN4yWD46cfzzzzzzzzzzyafstsJAFKBbbipQ0toI/TzzzzzzzzzwTbJM8cOLloTJSTmwyCmPzzzzzzzzzzyB7Js+cNhmaNqAT64zMF3zzzzzzzzzzwGjWiC0Wyp+o/QLKBgHSpTzzzzzzzzzxJfMLjWiT3kkn5PG7E0RtTzzzzzzzzzxROC4ay8qslAT7FqOMxttTzzzzzzzzzxMaOYulTqh7fRQLWbTYh7TzzzzzzzzzwV8f5SkonbbOuwlhEim0Tzzzzzzzzzzw6EuMRHaoi9xdHB94NEIdzzzzzzzzzzxzvqfMe44i7z1A1NEUhMvTzzzzzzzzyyf/ruhrLFDkPMo3yv8mIdzzzzzzzzzzwb/APWZSfOzxMimXQC1w9U98888888888ScM7RdRL/IKcUfQySS8VV8888888888ZyzzQMHWkBQ10/pWbg3h188888888888888c88888M888888Mc8888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888YQcII4U808EcAoIQUsI88888888888ows8EAsg0MgMU080c4M8088888888888888888888888c888888888888888888888888888888888888888888888888888888888888888888888888889599999995199999991995999999991/8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wA1/wD99sN9/wD/AP8A9xxxxxxxxw15xxxxxx4xxxxx415xx19m100R8zZZ3mhyon5G26cU2BCleqYk8V0SVliYcSSNN6GrFEftpKPaj6Jp6lXe9uPuN+/dccv/APbHTPXDDHvnH3rz3zo//ffffffffffffffXPfffffHPffffffffDzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz/ADzzzTzjDTzzjjTzzTjTzzDTDzzzzzzzzzzyAzSihBxxQyxSAThRhiDBjBDzzzzzzzzzzzzzxzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzyx7DDDzjjzDzzDzzzDDzDzzzjjDB3zzzzd2zrF28EZIEEEEE4wMEEEcXIEH/AM888WuXoTX7+LKuaixeoa80ykyqwqE/8888Gf0SG9p/dhH9glBiVQZxwwvUJU/8888Rl6zA3HnO8AexNQBSeAsEPz286/8APPPFfvvvvvPvjvv/AL777777567776L7zzzzX777777777777777777777776z/zzzzzzzzzzzxjDDDDDDDDBzzzzzzzzzzwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD/xAA2EQACAQMCBQMCBAUDBQAAAAAAARECAwQFIRATMUFSEjBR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JuK1sICw0McaguOx1zI7qdJUkkCrNPjMRdm44ArUaSJcqRJfaZC0q6vGrG4dk/Fd5pNWiO2LjK4fIeFXMW9xTjiHSh9NPOPORYJdznaVJXIlXBIYbC9knkata3Y9xcaeRp2nECr9xYZ/7gq5x1xFEp/pupHvU1xx5qDGaGVYBIpCpMW4MOvN6AvCeFXfjOgHvVV8HXhf9wUlxMO7KW7wQtIwqpjqJ0+Khg6gg5KqERMmTPR2j5TVteWJyi7nLbZB/wDymm5kgSXW2gpLueJoPKVZ3WlfM2vFW2dGWyy0lwFYTyq+Aofiv4OlKuNXW5RX4gbbXqUsipjBK7a1qwSnGRVuR8Lc3GXTqUR1VH+DiEOIKVjINKjsKQlCmwUp5ClMMqKCWxlPKm2WmtRQgAqOTSo7KllamwVHtoW+GDkMp9qbZaZGG0AD/SkMMoWpxKAFK50hlpC1LSgBSudLhRVr1qZSVUuOysJCmwQnlSGGkKUpKAFK5mlMMqcS4UDUO2nGm3QAtIIBzTjDTqQlxAIFCOwlYWEDUBgGnWWndO0QFYpbDKykqQCU8qWy05p1pB08RTsdl4YcbBpmKwz/AE2wKSw0halpSAo86EWPqUrZDKudNtNtp0oSAK+EjnX+Unrc6ahxml60NJCqWhDgwtIIpy1QlpUNkBntFR7e0wlKT1yk8FGlMNKcDhQNY7f/AGHeGf3preGf3preGf3preGf3preGf3preGf3preGf3preGf3preGf3preGf3preGf3preGf3preGf3preGf3preGf3preGf3preGf3preGf3preGf3preGf3preGf3preGf3preGf3preGf3preGf3preGf3preGf3preGf3preGf3preGf3preGf3p/wCj1otsN2AytbKSoiuiYHp010TA9OmuiYHp010TA9OmuiYHp010Tb/TpromB6dNdEwPTpromB6dNdE2/wBOmuiYHp010TA9OmuiYHp010TA9Omuibf6dNdEwPTpromB6dNdEQPTpromB6dNdEwPTproiB5Cfauibf5Ca6Jt/p010TA9OmuiYHp01d2kNT3kIThI/lsf7cx9P4SLhGj8FrGaZu8N1WkLxT8+MwAVrFN3mE4rAcxQUFAFJBB/hLuLMQpC85NRJ7MzVszxH8syY3FQFOciaF+h/wCtRrpFfVpSrB/mnXYRHg3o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';
   </script>
 </body>
 </html>
