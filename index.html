@@ -67,11 +67,6 @@
       </nav>
 
       <div class="flex items-center gap-2 shrink-0">
-        <!-- Bakery Team Lock/Unlock Pill -->
-        <button id="btn-team-auth" class="flex items-center gap-1 px-2.5 py-1.5 rounded-full border border-[#E2C693] bg-[#FFF9EC] hover:bg-[#F7E5C4] text-[11px] font-semibold text-[#6E4912] transition">
-          <i data-lucide="lock" class="w-3 h-3"></i>
-          <span id="team-auth-label">Bakery Team</span>
-        </button>
         <!-- Customer Login Pill -->
         <button id="btn-login-open" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-[#D9C2A8] bg-white hover:bg-[#FAF0E4] text-xs font-medium text-[#4A251D] transition shadow-sm">
           <i data-lucide="user" class="w-3.5 h-3.5 text-[#8B1A24]"></i>
@@ -360,8 +355,23 @@
         </div>
         <div class="flex flex-wrap items-center gap-2 text-xs">
           <span id="sync-pill" class="px-2.5 py-1 rounded-full bg-[#F5EBE0] text-[#7D5A50] font-semibold">Connecting…</span>
-          <button id="btn-enable-alerts" class="px-3 py-1.5 rounded-xl bg-[#FDF3E3] hover:bg-[#F7E5C4] border border-[#E2C693] text-[#6E4912] font-semibold">Enable phone alerts</button>
+          <button id="btn-enable-alerts" class="px-3 py-1.5 rounded-xl bg-[#FDF3E3] hover:bg-[#F7E5C4] border border-[#E2C693] text-[#6E4912] font-semibold">Browser alerts</button>
+          <button id="btn-phone-alerts" class="px-3 py-1.5 rounded-xl bg-[#8B1A24] text-white font-semibold">Phone alerts setup</button>
         </div>
+      </div>
+      <div id="phone-alerts-box" class="hidden bg-[#FFF9EC] border border-[#E7CFA0] rounded-2xl p-5 text-xs space-y-3">
+        <h3 class="font-serif-brand text-lg font-bold text-[#4A251D]">Get new-order alerts on your phone</h3>
+        <ol class="list-decimal pl-5 space-y-1.5 text-[#5C3A32]">
+          <li>Install the free <strong>ntfy</strong> app (App Store or Google Play).</li>
+          <li>Open it, tap <strong>+</strong>, leave the server as <span class="font-mono">ntfy.sh</span>, and subscribe to the topic below.</li>
+          <li>Tap <strong>Send test alert</strong>. Your phone should buzz even with this page closed.</li>
+        </ol>
+        <div class="flex flex-wrap items-center gap-2">
+          <code id="alert-topic" class="px-3 py-1.5 rounded-lg bg-white border border-[#E2C693] font-mono text-[11px] select-all">bbm-xmas26-alerts-0ab2a380bf</code>
+          <button id="btn-copy-topic" class="px-3 py-1.5 rounded-lg border border-[#E2C693] bg-white font-semibold text-[#6E4912]">Copy topic</button>
+          <button id="btn-test-alert" class="px-3 py-1.5 rounded-lg bg-[#8B1A24] text-white font-semibold">Send test alert</button>
+        </div>
+        <p class="text-[11px] text-[#7D5A50]">Alerts show the order number, total, customer's first message and items only (no phone number or address). Anyone who knows the topic name can read these alerts, so share it with your team only.</p>
       </div>
       <div class="bg-white rounded-2xl border border-[#EEDFCC] p-5 shadow-sm space-y-3.5">
         <div class="flex items-center justify-between border-b border-[#F2E7D8] pb-2.5">
@@ -545,7 +555,7 @@
 
   <!-- Footer -->
   <footer class="border-t border-[#EEDFCC] bg-[#FAF3EA] py-4 px-4 text-center text-xs text-[#7D5A50]">
-    @bakesbitesmy • Subang Jaya, Klang Valley • WhatsApp / IG / TikTok:
+    @bakesbitesmy • Subang Jaya, Klang Valley • WhatsApp / IG:
     <a href="https://wa.me/60380811168" target="_blank" rel="noopener noreferrer" class="text-[#8B1A24] font-semibold underline">@bakesbitesmy (+60 3-8081 1168)</a>
   </footer>
 
@@ -575,6 +585,12 @@
           Continue
         </button>
       </form>
+      <div class="pt-3 border-t border-[#F2E7D8] space-y-2">
+        <p class="text-[11px] text-[#7D5A50] text-center">Bakery staff?</p>
+        <button type="button" id="btn-team-auth" class="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl border border-[#E2C693] bg-[#FFF9EC] hover:bg-[#F7E5C4] text-sm font-semibold text-[#6E4912] transition">
+          <i data-lucide="lock" class="w-4 h-4"></i><span id="team-auth-label">Sign in as Bakery Team</span>
+        </button>
+      </div>
     </div>
   </div>
 
@@ -650,6 +666,21 @@
           Unlock Team Tabs
         </button>
       </form>
+    </div>
+  </div>
+
+  <!-- NEW ORDER ALERT (team) -->
+  <div id="modal-order-alert" class="hidden fixed inset-0 z-[60] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full overflow-hidden shadow-2xl animate-fade-slide">
+      <div class="bg-gradient-to-r from-[#9E1F2A] to-[#74141D] text-white px-5 py-4 flex items-center gap-3">
+        <span class="animate-pulse text-2xl">🔔</span>
+        <div><div class="font-serif-brand text-xl font-bold" id="oa-title">New order!</div><div class="text-[11px] text-[#FDE8B4]">Check the payment, then confirm</div></div>
+      </div>
+      <div id="oa-list" class="p-4 space-y-3 max-h-[50vh] overflow-y-auto text-xs"></div>
+      <div class="p-4 pt-0 flex gap-2">
+        <button id="oa-view" class="flex-1 py-2.5 rounded-xl bg-[#8B1A24] hover:bg-[#70121B] text-white font-semibold text-sm transition">View orders</button>
+        <button id="oa-dismiss" class="px-4 py-2.5 rounded-xl border border-[#DFCBB5] text-[#5C3A32] text-sm font-medium hover:bg-[#FAF0E4] transition">Dismiss</button>
+      </div>
     </div>
   </div>
 
@@ -869,9 +900,8 @@
 
     // ---------- RENDER: HEADER & MENU ----------
     function renderHeader() {
-      document.getElementById('header-user-label').textContent = state.user
-        ? `${state.user.name} (${state.user.phone})`
-        : 'Sign In';
+      document.getElementById('header-user-label').textContent = state.isTeamUnlocked ? 'Bakery Team'
+        : (state.user ? `${state.user.name} (${state.user.phone})` : 'Sign In');
       const myCount = state.user ? state.orders.filter(o => o.customerPhone === state.user.phone).length : 0;
       const badge = document.getElementById('orders-badge');
       badge.textContent = myCount;
@@ -885,7 +915,7 @@
       document.getElementById('nav-ledger').classList.toggle('hidden', !state.isTeamUnlocked);
       document.getElementById('nav-chat').classList.toggle('hidden', !state.isTeamUnlocked);
       document.getElementById('nav-packing').classList.toggle('hidden', !state.isTeamUnlocked);
-      document.getElementById('team-auth-label').textContent = state.isTeamUnlocked ? 'Lock Team' : 'Bakery Team';
+      document.getElementById('team-auth-label').textContent = state.isTeamUnlocked ? 'Sign out of Bakery Team' : 'Sign in as Bakery Team';
     }
 
     function renderPackages() {
@@ -997,12 +1027,14 @@
       }
       list.innerHTML = mine.map(o => {
         const confirmed = !o.status.includes('Pending');
+        const done = o.status === 'Delivered';
+        if (done && minimised.includes(o.id)) return `<div class="bg-white rounded-2xl border border-[#EEDFCC] px-4 py-2.5 shadow-sm flex items-center justify-between gap-2 text-xs"><span><span class="font-mono font-bold text-[#8B1A24]">${o.id}</span> <span class="text-[#7D5A50]">• RM${o.total.toFixed(2)} • Delivered ✓</span></span><button data-exp-order="${o.id}" class="font-semibold text-[#8B1A24] hover:underline">Show</button></div>`;
         const waText = encodeURIComponent(`Hi @bakesbitesmy! I've just paid RM${o.total.toFixed(2)} via DuitNow for Order ${o.id} (${o.deliveryDate}). Ref: ${o.paymentRef || 'Attached'}`);
         return `
           <div class="bg-white rounded-2xl border border-[#EEDFCC] p-4 sm:p-5 shadow-sm space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#F2E7D8] pb-2.5">
               <div><span class="font-mono font-bold text-sm text-[#8B1A24]">${o.id}</span> <span class="text-xs text-[#8A6A60] ml-2">${o.createdAt}</span></div>
-              <span class="px-2.5 py-1 rounded-full text-xs font-semibold ${confirmed ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${o.status}</span>
+              <span class="flex items-center gap-2">${done ? `<button data-min-order="${o.id}" class="text-[11px] font-semibold text-[#8B1A24] border border-[#E7CFA0] rounded-full px-2.5 py-1 hover:bg-[#FDF3E3]">Minimise</button>` : ''}<span class="px-2.5 py-1 rounded-full text-xs font-semibold ${confirmed ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${o.status}</span></span>
             </div>
             <div class="text-xs text-[#4A251D] space-y-1">${o.items.map(i => `<div>• ${i.qty}x ${i.name} (RM${(i.qty * i.price).toFixed(2)})</div>`).join('')}</div>
             <div class="text-xs text-[#6A4A42] flex flex-wrap gap-x-4 gap-y-1">
@@ -1473,6 +1505,8 @@
       state.pendingOrder.paymentRef = document.getElementById('payment-ref-input').value.trim() || 'DuitNow QR Transfer';
       state.orders.unshift(state.pendingOrder);
       syncPost({ type: 'order', order: state.pendingOrder });
+      phoneAlert('New order ' + state.pendingOrder.id + ' • RM' + state.pendingOrder.total.toFixed(2),
+        state.pendingOrder.items.map(i => i.qty + '× ' + i.name).join(', ') + ' • ' + state.pendingOrder.deliveryDate, 4, ['bell', 'shopping_cart']);
       state.pendingOrder = null;
       state.cart = {};
       state.giftNote = '';
@@ -1754,12 +1788,16 @@
     function readOutbox() { try { const r = JSON.parse(localStorage.getItem(OUTBOX_KEY) || '[]'); return Array.isArray(r) ? r : []; } catch (e) { return []; } }
     function writeOutbox(l) { try { localStorage.setItem(OUTBOX_KEY, JSON.stringify(l.slice(-50))); } catch (e) {} }
     /* Messages are queued and retried until the server accepts them, so an order is never lost on a weak connection. */
+    const ALERT_TOPIC = 'bbm-xmas26-alerts-0ab2a380bf';
+    function phoneAlert(title, message, priority, tags) { const q = readOutbox(); q.push({ __alert: true, alert: { title, message, priority, tags } }); writeOutbox(q); flushOutbox(); }
     function flushOutbox() {
       if (flushing || !readOutbox().length) return;
       flushing = true;
       const next = () => {
         const cur = readOutbox(); if (!cur.length) { flushing = false; return; }
-        fetch(SYNC_BASE + '/' + SYNC_TOPIC, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(cur[0]) })
+        (cur[0].__alert
+          ? fetch(SYNC_BASE, { method: 'POST', body: JSON.stringify(Object.assign({ topic: ALERT_TOPIC }, cur[0].alert)) })
+          : fetch(SYNC_BASE + '/' + SYNC_TOPIC, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(cur[0]) }))
           .then(r => { if (!r.ok) throw 0; writeOutbox(readOutbox().slice(1)); next(); })
           .catch(() => { flushing = false; });
       };
@@ -1813,9 +1851,9 @@
     function alertNewOrder(o) {
       const U = t => String(t).replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&');
       const summary = o.items.slice(0, 3).map(i => i.qty + '× ' + U(i.name)).join(', ');
+      const orig = o;
       o = Object.assign({}, o, { customerName: U(o.customerName) });
-      showToast('🔔 New order ' + o.id + ' — ' + o.customerName + ' • ' + summary + ' • RM' + o.total.toFixed(2), 8000);
-      chime();
+      showOrderAlert(orig);
       try {
         if (window.Notification && Notification.permission === 'granted' && document.hidden)
           new Notification('New order ' + o.id, { body: o.customerName + ' • ' + summary + ' • RM' + o.total.toFixed(2) });
@@ -1986,6 +2024,7 @@
       const m = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), ch: ch || activeChannel, sender: name, text: String(text).slice(0, 500), ts: Date.now() };
       addChat({ id: m.id, ch: m.ch, sender: escH(m.sender), text: escH(m.text), ts: m.ts });
       syncPost({ type: 'chat', msg: m });
+      phoneAlert(name + ' in #' + m.ch, m.text, 3, ['speech_balloon']);
       renderTeamChat();
     }
     document.getElementById('nav-chat').addEventListener('click', () => switchTab('chat'));
@@ -2040,6 +2079,45 @@
     }
     document.getElementById('btn-placed-view').addEventListener('click', () => { document.getElementById('modal-placed').classList.add('hidden'); switchTab('orders'); });
     document.getElementById('btn-placed-close').addEventListener('click', () => { document.getElementById('modal-placed').classList.add('hidden'); switchTab('menu'); });
+
+    // ---------- NEW ORDER ALERT OVERLAY ----------
+    let alertQueue = [], alertTimer = null, titleTimer = null; const baseTitle = document.title;
+    function showOrderAlert(o) {
+      alertQueue.unshift(o);
+      document.getElementById('oa-title').textContent = alertQueue.length > 1 ? alertQueue.length + ' new orders!' : 'New order!';
+      document.getElementById('oa-list').innerHTML = alertQueue.map(x => `
+        <div class="rounded-xl border border-[#EEDFCC] bg-[#FDFBF8] p-3 space-y-1">
+          <div class="flex items-center justify-between"><span class="font-mono font-bold text-[#8B1A24]">${x.id}</span><span class="font-bold text-[#2D1815]">RM${x.total.toFixed(2)}</span></div>
+          <div class="font-semibold text-[#2D1815]">${x.customerName}</div>
+          <div class="text-[#4A251D]">${x.items.map(i => i.qty + 'x ' + i.name).join(', ')}</div>
+          <div class="text-[#7D5A50]">${x.deliveryDate} • ${x.zone}</div>
+        </div>`).join('');
+      document.getElementById('modal-order-alert').classList.remove('hidden');
+      clearInterval(alertTimer); clearInterval(titleTimer);
+      let n = 0; chime();
+      alertTimer = setInterval(() => { if (++n > 5) clearInterval(alertTimer); else chime(); }, 5000);   // repeats until dismissed (about 30s)
+      try { navigator.vibrate && navigator.vibrate([250, 120, 250, 120, 400]); } catch (e) {}
+      let on = false; titleTimer = setInterval(() => { document.title = (on = !on) ? '🔔 New order!' : baseTitle; }, 900);
+    }
+    function dismissOrderAlert() {
+      alertQueue = []; clearInterval(alertTimer); clearInterval(titleTimer); document.title = baseTitle;
+      document.getElementById('modal-order-alert').classList.add('hidden');
+    }
+    document.getElementById('oa-dismiss').addEventListener('click', dismissOrderAlert);
+    document.getElementById('oa-view').addEventListener('click', () => { dismissOrderAlert(); switchTab('baker'); });
+    document.getElementById('btn-phone-alerts').addEventListener('click', () => document.getElementById('phone-alerts-box').classList.toggle('hidden'));
+    document.getElementById('btn-copy-topic').addEventListener('click', () => { try { navigator.clipboard.writeText(ALERT_TOPIC); showToast('Topic copied'); } catch (e) { showToast('Press and hold the topic to copy'); } });
+    document.getElementById('btn-test-alert').addEventListener('click', () => { phoneAlert('Test alert', 'If you can see this on your phone, order alerts are working.', 3, ['white_check_mark']); showToast('Test alert sent'); });
+    document.getElementById('btn-team-auth').addEventListener('click', closeLoginModal);
+
+    // ---------- CUSTOMER: minimise completed orders ----------
+    let minimised = loadJSON('bb_min_orders_v1', []);
+    document.getElementById('my-orders-list').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-min-order],[data-exp-order]'); if (!b) return;
+      const id = b.dataset.minOrder || b.dataset.expOrder;
+      minimised = b.dataset.minOrder ? minimised.concat(id) : minimised.filter(x => x !== id);
+      saveJSON('bb_min_orders_v1', minimised); renderMyOrders(); if (window.lucide) lucide.createIcons();
+    });
 
     // Init
     state.isTeamUnlocked = (function () { try { return localStorage.getItem('bb_team_v1') === '1'; } catch (e) { return false; } })();
