@@ -2332,7 +2332,7 @@
       state.pendingOrder = order;
       document.getElementById('qr-order-ref').textContent = order.id;
       document.getElementById('qr-amount').textContent = `RM${order.total.toFixed(2)}`;
-      document.getElementById('duitnow-qr-svg').innerHTML = <img src="QR code.png">
+      document.getElementById('duitnow-qr-svg').innerHTML = generateQRsvg(`${order.id}-${order.total}`);
       document.getElementById('payment-ref-input').value = '';
       document.getElementById('modal-duitnow').classList.remove('hidden');
       if (window.lucide) lucide.createIcons();
