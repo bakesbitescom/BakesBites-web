@@ -93,6 +93,16 @@
         </div>
         <div id="menu-editor" class="grid grid-cols-1 lg:grid-cols-2 gap-3.5"></div>
       </div>
+      <div class="bg-white rounded-2xl border border-[#EEDFCC] p-5 shadow-sm space-y-3.5">
+          <div class="border-b border-[#F2E7D8] pb-2.5 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="font-serif-brand text-lg font-bold text-[#4A251D] flex items-center gap-2"><i data-lucide="calendar-clock" class="w-4 h-4 text-[#8B1A24]"></i> Delivery &amp; Pickup Schedule</h3>
+              <p class="text-[11px] text-[#7D5A50]">Set each date, the delivery and pickup times, and how many slots are left. Customers see this straight away. Untick Open to hide a date.</p>
+            </div>
+            <button id="btn-add-wave" type="button" class="px-3 py-1.5 rounded-xl bg-[#8B1A24] text-white text-xs font-semibold">+ Add date</button>
+          </div>
+          <div id="schedule-editor" class="space-y-3"></div>
+        </div>
       </div>
       <!-- Sleek Hero with Official Poster -->
       <div class="rounded-2xl bg-gradient-to-br from-[#8B1A24] via-[#75131C] to-[#580D14] text-white p-5 sm:p-7 shadow-md">
@@ -780,10 +790,10 @@
     ];
 
     const DELIVERY_WAVES = [
-      { id: '2026-12-19', label: 'Sat, 19 Dec', window: '11am – 3pm', slots: 6 },
-      { id: '2026-12-22', label: 'Tue, 22 Dec', window: '11am – 3pm', slots: 8 },
-      { id: '2026-12-23', label: 'Wed, 23 Dec', window: '11am – 3pm', slots: 4 },
-      { id: '2026-12-24', label: 'Thu, 24 Dec (Eve)', window: '10am – 2pm', slots: 2 }
+      { id: '2026-12-19', note: '', dStart: '11:00', dEnd: '15:00', pStart: '11:00', pEnd: '15:00', slots: 6, open: true },
+      { id: '2026-12-22', note: '', dStart: '11:00', dEnd: '15:00', pStart: '11:00', pEnd: '15:00', slots: 8, open: true },
+      { id: '2026-12-23', note: '', dStart: '11:00', dEnd: '15:00', pStart: '11:00', pEnd: '15:00', slots: 4, open: true },
+      { id: '2026-12-24', note: 'Eve', dStart: '10:00', dEnd: '14:00', pStart: '10:00', pEnd: '14:00', slots: 2, open: true }
     ];
 
     const ZONES = {
@@ -975,15 +985,21 @@
             </div>
           `).join('');
 
-      document.getElementById('delivery-dates-grid').innerHTML = DELIVERY_WAVES.map(w => {
-        const active = state.selectedDate === w.id;
+      const openWaves = DELIVERY_WAVES.filter(w => w.open);
+      const avail = openWaves.filter(w => w.slots > 0);
+      if (!avail.some(w => w.id === state.selectedDate)) state.selectedDate = avail.length ? avail[0].id : '';
+      const isPickup = state.selectedZone === 'pickup';
+      document.getElementById('delivery-dates-grid').innerHTML = openWaves.length === 0
+        ? '<p class="col-span-2 text-xs italic text-[#7D5A50] py-2 text-center">No dates are open right now. Please check back soon or WhatsApp us.</p>'
+        : openWaves.map(w => {
+        const active = state.selectedDate === w.id, full = w.slots <= 0;
         return `
-          <button type="button" data-date="${w.id}" class="date-btn text-left p-2.5 rounded-xl border transition ${
-            active ? 'border-[#8B1A24] bg-[#FDF2F2] ring-1 ring-[#8B1A24]' : 'border-[#E6D5C3] bg-[#FDFBF8] hover:bg-[#FAF0E4]'
+          <button type="button" ${full ? 'disabled' : ''} data-date="${w.id}" class="date-btn text-left p-2.5 rounded-xl border transition ${
+            full ? 'border-[#E6D5C3] bg-[#F5EFE8] opacity-60 cursor-not-allowed' : active ? 'border-[#8B1A24] bg-[#FDF2F2] ring-1 ring-[#8B1A24]' : 'border-[#E6D5C3] bg-[#FDFBF8] hover:bg-[#FAF0E4]'
           }">
             <div class="text-xs font-bold text-[#2D1815]">${w.label}</div>
-            <div class="text-[11px] text-[#7D5A50]">${w.window}</div>
-            <div class="text-[10px] font-semibold ${w.slots <= 2 ? 'text-[#8B1A24]' : 'text-emerald-700'} mt-0.5">${w.slots} slots left</div>
+            <div class="text-[11px] text-[#7D5A50]">${isPickup ? 'Pickup' : 'Delivery'} ${isPickup ? w.pickup : w.window}</div>
+            <div class="text-[10px] font-semibold ${full || w.slots <= 2 ? 'text-[#8B1A24]' : 'text-emerald-700'} mt-0.5">${full ? 'Fully booked' : w.slots + ' slots left'}</div>
           </button>
         `;
       }).join('');
@@ -1002,7 +1018,7 @@
         : `RM${totals.deliveryFee.toFixed(2)}`;
 
       document.getElementById('summary-total').textContent = `RM${totals.total.toFixed(2)}`;
-      document.getElementById('btn-place-order').disabled = totals.totalQty === 0;
+      document.getElementById('btn-place-order').disabled = totals.totalQty === 0 || !state.selectedDate;
     }
 
     // ---------- RENDER: MY ORDERS ----------
@@ -1138,7 +1154,7 @@
         return `
           <div class="p-3 rounded-xl border border-[#F2E7D8] flex items-center justify-between">
             <div>
-              <div class="font-semibold text-[#2D1815]">${w.label} <span class="text-[#7D5A50] font-normal">(${w.window})</span></div>
+              <div class="font-semibold text-[#2D1815]">${w.label} <span class="text-[#7D5A50] font-normal">(Delivery ${w.window} • Pickup ${w.pickup})</span></div>
               <div class="text-[11px] text-[#7D5A50]">${wOrders.length} orders • ${wBoxes} boxes</div>
             </div>
             <span class="text-xs font-semibold ${wOrders.length > 0 ? 'text-[#8B1A24]' : 'text-[#9A8279]'}">
@@ -1322,6 +1338,8 @@
       renderBakerInbox();
       applyMenuMode();
       renderMenuEditor();
+      renderScheduleEditor();
+      renderWaveFilters();
       renderPackingAndDelivery();
       renderAccountLedger();
       renderTeamChat();
@@ -1474,6 +1492,7 @@
       }
       const totals = calcTotals();
       const wave = DELIVERY_WAVES.find(w => w.id === state.selectedDate);
+      if (!wave) { showToast('No pickup or delivery dates are open right now.'); return; }
       const items = PACKAGES.filter(p => (state.cart[p.id] || 0) > 0).map(p => ({
         id: p.id, name: p.name, qty: state.cart[p.id], price: p.price
       }));
@@ -1486,7 +1505,7 @@
         discount: totals.discount,
         deliveryFee: totals.deliveryFee,
         total: totals.total,
-        deliveryDate: `${wave.label} (${wave.window})`,
+        deliveryDate: `${wave.label} (${state.selectedZone === 'pickup' ? 'Pickup ' + wave.pickup : 'Delivery ' + wave.window})`,
         zoneKey: state.selectedZone,
         zone: ZONES[state.selectedZone].label,
         address: state.selectedZone === 'pickup' ? 'Self-Pickup Subang Jaya' : state.address.trim(),
@@ -2048,6 +2067,9 @@
 
     /* ledger + chat messages from other devices (team devices only; text is escaped before it is stored) */
     function handleExtraRemote(msg) {
+      if (msg.type === 'schedule' && Array.isArray(msg.waves)) {
+        const c = cleanWaves(msg.waves); setWaves(c); saveSchedule(); renderAll(); return true;
+      }
       if (msg.type === 'chat' && msg.msg && msg.msg.id) {
         if (!state.isTeamUnlocked) return true;
         const m = msg.msg, ch = CHANNELS.some(c => c.id === m.ch) ? m.ch : 'all-hands';
@@ -2118,6 +2140,84 @@
       minimised = b.dataset.minOrder ? minimised.concat(id) : minimised.filter(x => x !== id);
       saveJSON('bb_min_orders_v1', minimised); renderMyOrders(); if (window.lucide) lucide.createIcons();
     });
+
+    // ---------- DELIVERY & PICKUP SCHEDULE (set by the team) ----------
+    const SCHED_KEY = 'bb_schedule_v1', DAYN = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], MONN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    function fmt12(t) { const [h, m] = String(t).split(':').map(Number); return ((h % 12) || 12) + (m ? ':' + String(m).padStart(2, '0') : '') + (h >= 12 ? 'pm' : 'am'); }
+    function cleanNote(v) { return String(v || '').replace(/[^\w\s().,!-]/g, '').slice(0, 20); }
+    function normalizeWave(w) {
+      const [y, mo, d] = w.id.split('-').map(Number), dt = new Date(y, mo - 1, d);
+      return Object.assign({}, w, { label: DAYN[dt.getDay()] + ', ' + d + ' ' + MONN[mo - 1] + (w.note ? ' (' + w.note + ')' : ''), window: fmt12(w.dStart) + ' – ' + fmt12(w.dEnd), pickup: fmt12(w.pStart) + ' – ' + fmt12(w.pEnd) });
+    }
+    function setWaves(list) { DELIVERY_WAVES.splice(0, DELIVERY_WAVES.length, ...list.map(normalizeWave).sort((a, b) => a.id < b.id ? -1 : 1)); }
+    function waveRaw() { return DELIVERY_WAVES.map(w => ({ id: w.id, note: w.note || '', dStart: w.dStart, dEnd: w.dEnd, pStart: w.pStart, pEnd: w.pEnd, slots: w.slots, open: !!w.open })); }
+    function saveSchedule() { saveJSON(SCHED_KEY, waveRaw()); }
+    let schedTimer;
+    function broadcastSchedule() { clearTimeout(schedTimer); schedTimer = setTimeout(() => syncPost({ type: 'schedule', waves: waveRaw() }), 800); }
+    function cleanWaves(arr) {
+      const T = /^([01]\d|2[0-3]):[0-5]\d$/, D = /^\d{4}-\d{2}-\d{2}$/, seen = {};
+      return (Array.isArray(arr) ? arr : []).slice(0, 20).filter(w => w && D.test(w.id) && T.test(w.dStart) && T.test(w.dEnd) && T.test(w.pStart) && T.test(w.pEnd) && !seen[w.id] && (seen[w.id] = 1))
+        .map(w => ({ id: w.id, note: cleanNote(w.note), dStart: w.dStart, dEnd: w.dEnd, pStart: w.pStart, pEnd: w.pEnd, slots: Math.min(999, Math.max(0, parseInt(w.slots) || 0)), open: !!w.open }));
+    }
+    function renderWaveFilters() {
+      [['admin-wave-filter', 'All Delivery Waves', 'adminWaveFilter'], ['route-wave-select', 'All Active Deliveries', 'routeWaveFilter']].forEach(([id, all, key]) => {
+        const sel = document.getElementById(id);
+        const html = '<option value="all">' + all + '</option>' + DELIVERY_WAVES.map(w => `<option value="${w.label}">${w.label}</option>`).join('');
+        if (sel.dataset.sig === html) return;
+        const v = sel.value; sel.innerHTML = html; sel.dataset.sig = html;
+        sel.value = [...sel.options].some(o => o.value === v) ? v : 'all'; state[key] = sel.value;
+      });
+    }
+    function renderScheduleEditor() {
+      const box = document.getElementById('schedule-editor');
+      if (!box || state.activeTab !== 'menu' || !state.isTeamUnlocked || box.contains(document.activeElement)) return;
+      const inp = 'rounded-lg border border-[#DFCBB5] px-2 py-1.5 text-xs w-full focus:outline-none focus:ring-2 focus:ring-[#8B1A24]';
+      const f = (lbl, attr, i, extra) => `<label class="block text-[10px] font-semibold text-[#6A4A42]">${lbl}<input data-sc="${attr}" data-i="${i}" ${extra} class="${inp} mt-0.5 font-normal" /></label>`;
+      box.innerHTML = DELIVERY_WAVES.map((w, i) => `
+        <div class="rounded-2xl border border-[#EEDFCC] p-3.5 bg-[#FDFBF8] space-y-2.5">
+          <div class="grid grid-cols-2 sm:grid-cols-12 gap-2 items-end">
+            <div class="sm:col-span-3">${f('Date', 'id', i, `type="date" value="${w.id}"`)}</div>
+            <div class="sm:col-span-3">${f('Note (optional)', 'note', i, `maxlength="20" placeholder="e.g. Eve" value="${w.note || ''}"`)}</div>
+            <div class="sm:col-span-2">${f('Slots left', 'slots', i, `type="number" min="0" max="999" value="${w.slots}"`)}</div>
+            <label class="sm:col-span-2 flex items-center gap-1.5 text-[11px] font-semibold text-[#4A251D] pb-1.5"><input type="checkbox" data-sc="open" data-i="${i}" ${w.open ? 'checked' : ''} class="rounded border-[#DFCBB5] text-[#8B1A24]" /> Open</label>
+            <button type="button" data-sc-del="${i}" class="sm:col-span-2 px-2.5 py-1.5 rounded-lg bg-[#FDE4E7] text-[#8B1A24] text-[11px] font-semibold">Remove</button>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            ${f('Delivery from', 'dStart', i, `type="time" value="${w.dStart}"`)}${f('Delivery until', 'dEnd', i, `type="time" value="${w.dEnd}"`)}
+            ${f('Pickup from', 'pStart', i, `type="time" value="${w.pStart}"`)}${f('Pickup until', 'pEnd', i, `type="time" value="${w.pEnd}"`)}
+          </div>
+        </div>`).join('') || '<p class="text-xs italic text-[#7D5A50] text-center py-3">No dates yet. Tap + Add date.</p>';
+    }
+    function onScheduleEdit(e) {
+      const el = e.target.closest('[data-sc]'); if (!el) return;
+      const i = +el.dataset.i, w = DELIVERY_WAVES[i], k = el.dataset.sc; if (!w) return;
+      if (k === 'open') w.open = el.checked;
+      else if (k === 'slots') w.slots = Math.min(999, Math.max(0, parseInt(el.value) || 0));
+      else if (k === 'note') w.note = cleanNote(el.value);
+      else if (k === 'id') {
+        if (!el.value || e.type === 'input') return;
+        if (DELIVERY_WAVES.some((x, j) => j !== i && x.id === el.value)) { showToast('That date is already in the schedule'); el.value = w.id; return; }
+        w.id = el.value;
+      } else if (el.value) w[k] = el.value; else return;
+      DELIVERY_WAVES[i] = normalizeWave(w);
+      if (k === 'id') { DELIVERY_WAVES.sort((a, b) => a.id < b.id ? -1 : 1); el.blur(); }
+      saveSchedule(); renderAll(); broadcastSchedule();
+    }
+    document.getElementById('schedule-editor').addEventListener('input', onScheduleEdit);
+    document.getElementById('schedule-editor').addEventListener('change', onScheduleEdit);
+    document.getElementById('schedule-editor').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-sc-del]'); if (!b) return;
+      DELIVERY_WAVES.splice(+b.dataset.scDel, 1); saveSchedule(); renderAll(); broadcastSchedule();
+    });
+    document.getElementById('btn-add-wave').addEventListener('click', () => {
+      const last = DELIVERY_WAVES.length ? DELIVERY_WAVES[DELIVERY_WAVES.length - 1].id : null;
+      const d = last ? new Date(+last.slice(0, 4), +last.slice(5, 7) - 1, +last.slice(8) + 1) : new Date(Date.now() + 864e5);
+      const id = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      if (DELIVERY_WAVES.some(w => w.id === id)) return;
+      DELIVERY_WAVES.push(normalizeWave({ id, note: '', dStart: '11:00', dEnd: '15:00', pStart: '11:00', pEnd: '15:00', slots: 6, open: true }));
+      saveSchedule(); renderAll(); broadcastSchedule();
+    });
+    { const saved = loadJSON(SCHED_KEY, null); const c = saved && cleanWaves(saved); if (c) setWaves(c); else setWaves(waveRaw()); }
 
     // Init
     state.isTeamUnlocked = (function () { try { return localStorage.getItem('bb_team_v1') === '1'; } catch (e) { return false; } })();
