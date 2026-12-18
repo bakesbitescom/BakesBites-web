@@ -1878,7 +1878,11 @@
       const post = async (body) => {
         for (let t = 0; t < 8; t++) {
           try {
-            const r = await fetch(SYNC_BASE + '/' + SYNC_TOPIC, { method: 'POST', body: JSON.stringify(body) });
+            const r = await fetch(SYNC_BASE + '/' + SYNC_TOPIC, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(body)
+            });
             if (r.ok) return true;
             if (r.status >= 400 && r.status < 500 && r.status !== 429) return false;
           } catch (e) {}
@@ -1936,7 +1940,7 @@
     }
 
     // Items this device knows have a photo, but whose photo has not arrived yet
-    function missingPhotoItems() { return PACKAGES.filter(p => p.wantPhoto && p.wantPhoto > (p.photoAt || 0)); }
+    function missingPhotoItems() { return PACKAGES.filter(p => p.wantPhoto && !p.photo && p.wantPhoto >= (p.photoAt || 0)); }
 
     function requestMissingPhotos() {
       missingPhotoItems().forEach(p => {
@@ -2027,9 +2031,10 @@
         let p;
         if (i >= 0) { PACKAGES[i] = Object.assign({}, PACKAGES[i], it); p = PACKAGES[i]; }
         else { p = withDefaults(it); PACKAGES.push(p); }
-        if (pAt > (p.photoAt || 0)) {
-          if (hp) p.wantPhoto = pAt;                                       // a newer photo exists elsewhere
-          else { p.photo = ''; p.photoAt = pAt; p.wantPhoto = 0; }         // the photo was cleared
+        if (hp && !p.photo && pAt >= (p.photoAt || 0)) {
+          p.wantPhoto = pAt;                                               // request the photo whenever this device is missing it
+        } else if (pAt > (p.photoAt || 0)) {
+          p.photo = ''; p.photoAt = pAt; p.wantPhoto = 0;                 // the photo was cleared
         }
         saveMenu();
         renderAll();
