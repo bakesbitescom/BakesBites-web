@@ -10,6 +10,9 @@
 
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-storage-compat.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
@@ -655,6 +658,27 @@
 
   <script>
     // ================================================================
+    // FIREBASE CONNECTION
+    // ================================================================
+    const firebaseConfig = {
+      apiKey: "AIzaSyAokUr1Z9nekt-YkKVp_tOmxiuNRblDUQM",
+      authDomain: "bakesbiteswebpage.firebaseapp.com",
+      databaseURL: "https://bakesbiteswebpage-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "bakesbiteswebpage",
+      storageBucket: "bakesbiteswebpage.firebasestorage.app",
+      messagingSenderId: "228379028649",
+      appId: "1:228379028649:web:452477adc4d209086e0db8",
+      measurementId: "G-NLMBYEMZES"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const firebaseDb = firebase.database();
+    const firebaseStorage = firebase.storage();
+    let firebaseReady = false;
+    let firebaseApplying = false;
+    let firebaseMenuWrite = Promise.resolve();
+    let firebaseSharedWrite = Promise.resolve();
+
+    // ================================================================
     // 1. MASTER DATA
     // Each row: id, name, price, badge, promo, desc, unit, category, icon, emoji, theme,
     //           brownieTrays, brookiePouches, gingerbreadCount, ingCost, packCost, [extra tags]
@@ -800,6 +824,15 @@
         localStorage.setItem('bb_chat_v1', JSON.stringify(state.chatMessages));
         localStorage.setItem('bb_waves_v1', JSON.stringify(DELIVERY_WAVES));
       } catch (e) {}
+      if (firebaseReady && !firebaseApplying) {
+        const shared = {
+          orders: state.orders, ledger: state.ledger, chatMessages: state.chatMessages,
+          waves: DELIVERY_WAVES, ingredients: state.ingredients, costing: state.costing
+        };
+        firebaseSharedWrite = firebaseSharedWrite
+          .then(() => firebaseDb.ref('shared').update(shared))
+          .catch(e => { console.error('Firebase shared-data save failed:', e); showToast('Could not save shared data to Firebase. Check database rules and connection.'); });
+      }
     }
 
     function showToast(msg, ms) {
@@ -1729,6 +1762,28 @@
       try { localStorage.setItem(MENU_KEY, JSON.stringify({ items })); } catch (e) {
         showToast('Storage full. Use an image link instead of an uploaded photo.');
       }
+      if (firebaseReady && !firebaseApplying) {
+        firebaseMenuWrite = firebaseMenuWrite
+          .then(async () => {
+            // Uploaded photos go to Firebase Storage; the database stores only their download URLs.
+            for (const item of items) {
+              if (typeof item.photo === 'string' && item.photo.startsWith('data:image/')) {
+                const mime = (item.photo.match(/^data:(image\/[^;]+);base64,/) || [])[1] || 'image/jpeg';
+                const ext = mime.split('/')[1].replace('jpeg', 'jpg');
+                const photoRef = firebaseStorage.ref().child(`menuPhotos/${item.id}.${ext}`);
+                await photoRef.putString(item.photo, 'data_url', { contentType: mime });
+                const url = await photoRef.getDownloadURL();
+                item.photo = url;
+                item.imageUrl = url;
+                const live = PACKAGES.find(x => x.id === item.id);
+                if (live) { live.photo = url; live.imageUrl = url; }
+              }
+            }
+            await firebaseDb.ref('menu').set({ items, updatedAt: firebase.database.ServerValue.TIMESTAMP });
+            try { localStorage.setItem(MENU_KEY, JSON.stringify({ items })); } catch (e) {}
+          })
+          .catch(e => { console.error('Firebase menu/photo save failed:', e); showToast('Menu could not be saved to Firebase. Check Storage and Database rules.'); });
+      }
     }
 
     // Menu items sync one at a time (each message stays far below the 4 KB limit of the live channel)
@@ -1874,6 +1929,7 @@
     }
 
     function sharePhoto(p) {
+      if (!p || !p.photo || !String(p.photo).startsWith('data:image/')) return;
       const id = p.id, at = p.photoAt;
       const post = async (body) => {
         for (let t = 0; t < 8; t++) {
@@ -2873,6 +2929,66 @@
     }
 
     // ================================================================
+    // FIREBASE REALTIME LOAD + INITIAL MIGRATION
+    // ================================================================
+    function startFirebaseSync() {
+      const menuRef = firebaseDb.ref('menu');
+      const sharedRef = firebaseDb.ref('shared');
+      let menuFirst = true;
+      let sharedFirst = true;
+
+      menuRef.on('value', snapshot => {
+        const remote = snapshot.val();
+        firebaseReady = true;
+        if (remote && Array.isArray(remote.items) && remote.items.length) {
+          firebaseApplying = true;
+          applyMenu(remote);
+          try { localStorage.setItem(MENU_KEY, JSON.stringify({ items: remote.items })); } catch (e) {}
+          renderAll();
+          firebaseApplying = false;
+        } else if (menuFirst) {
+          // First connected device seeds Firebase with its existing menu.
+          saveMenu();
+        }
+        menuFirst = false;
+        setSyncStatus('online');
+      }, error => {
+        console.error('Firebase menu listener failed:', error);
+        setSyncStatus('offline');
+        showToast('Firebase menu connection failed. Check Realtime Database rules.');
+      });
+
+      sharedRef.on('value', snapshot => {
+        const remote = snapshot.val();
+        if (remote && typeof remote === 'object') {
+          firebaseApplying = true;
+          if (Array.isArray(remote.orders)) state.orders = remote.orders;
+          if (Array.isArray(remote.ledger)) state.ledger = remote.ledger;
+          if (remote.chatMessages && typeof remote.chatMessages === 'object') state.chatMessages = remote.chatMessages;
+          if (Array.isArray(remote.waves) && remote.waves.length) {
+            DELIVERY_WAVES.splice(0, DELIVERY_WAVES.length, ...remote.waves);
+          }
+          if (Array.isArray(remote.ingredients)) state.ingredients = remote.ingredients;
+          if (Array.isArray(remote.costing)) state.costing = remote.costing;
+          try {
+            localStorage.setItem('bb_orders_v3', JSON.stringify(state.orders));
+            localStorage.setItem('bb_ledger_v1', JSON.stringify(state.ledger));
+            localStorage.setItem('bb_chat_v1', JSON.stringify(state.chatMessages));
+            localStorage.setItem('bb_waves_v1', JSON.stringify(DELIVERY_WAVES));
+          } catch (e) {}
+          firebaseApplying = false;
+          renderAll();
+        } else if (sharedFirst) {
+          savePersisted();
+        }
+        sharedFirst = false;
+      }, error => {
+        console.error('Firebase shared-data listener failed:', error);
+        showToast('Firebase shared-data connection failed. Check database rules.');
+      });
+    }
+
+    // ================================================================
     // 12. INIT
     // ================================================================
     loadPersisted();
@@ -2883,6 +2999,7 @@
       saveMenu();
     }
     renderAll();
+    startFirebaseSync();
     startSync();
     setTimeout(refreshSharedPhotos, 5000);
     setTimeout(requestMissingPhotos, 8000);
