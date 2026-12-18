@@ -12,6 +12,7 @@
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-storage-compat.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -597,21 +598,25 @@
     </div>
   </div>
 
-  <!-- BAKERY TEAM PASSWORD MODAL (1234) -->
+  <!-- BAKERY TEAM FIREBASE LOGIN -->
   <div id="modal-team" class="hidden fixed inset-0 z-50 bg-black/55 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-sm w-full p-6 space-y-4 shadow-xl animate-fade-slide">
       <div class="flex items-center justify-between">
         <h3 class="font-serif-brand text-xl font-bold text-[#4A251D] flex items-center gap-2"><i data-lucide="lock" class="w-4 h-4 text-[#8B1A24]"></i> Bakery Team Access</h3>
         <button id="btn-team-close" class="p-1 rounded-lg hover:bg-[#F5EBE0] text-[#7D5A50]"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
-      <p class="text-xs text-[#6A4A42]">Enter the @bakesbitesmy kitchen password (demo: 1234) to access Edit Menu, Orders, Baker Admin, Packing &amp; Delivery, Ledger &amp; Team Chat.</p>
+      <p class="text-xs text-[#6A4A42]">Sign in with an authorised bakery team Firebase account.</p>
       <form id="team-form" class="space-y-3">
         <div>
-          <label class="block text-xs font-medium text-[#5C3A32] mb-1">Team Password</label>
-          <input id="team-password" type="password" required placeholder="Enter password" class="w-full rounded-xl border border-[#DFCBB5] px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#8B1A24]" />
-          <p id="team-error" class="hidden text-xs text-red-600 mt-1">Incorrect password. Please try again.</p>
+          <label class="block text-xs font-medium text-[#5C3A32] mb-1">Team email</label>
+          <input id="team-email" type="email" required autocomplete="username" placeholder="name@example.com" class="w-full rounded-xl border border-[#DFCBB5] px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#8B1A24]" />
         </div>
-        <button type="submit" class="w-full py-2.5 rounded-xl bg-[#8B1A24] hover:bg-[#70121B] text-white font-semibold text-sm transition">Unlock Team Tabs</button>
+        <div>
+          <label class="block text-xs font-medium text-[#5C3A32] mb-1">Password</label>
+          <input id="team-password" type="password" required autocomplete="current-password" placeholder="Firebase account password" class="w-full rounded-xl border border-[#DFCBB5] px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#8B1A24]" />
+          <p id="team-error" class="hidden text-xs text-red-600 mt-1">Sign-in failed or this account is not authorised for the bakery team.</p>
+        </div>
+        <button id="team-submit" type="submit" class="w-full py-2.5 rounded-xl bg-[#8B1A24] hover:bg-[#70121B] text-white font-semibold text-sm transition">Sign In</button>
       </form>
     </div>
   </div>
@@ -672,7 +677,10 @@
     };
     firebase.initializeApp(firebaseConfig);
     const firebaseDb = firebase.database();
+    const firebaseAuth = firebase.auth();
     const firebaseStorage = firebase.storage();
+    let firebaseTeamAuthorized = false;
+    let teamOrdersListenerStarted = false;
     let firebaseReady = false;
     let firebaseApplying = false;
     let firebaseMenuWrite = Promise.resolve();
@@ -799,8 +807,6 @@
         if (u) state.user = JSON.parse(u);
         const o = localStorage.getItem('bb_orders_v3');
         if (o) state.orders = JSON.parse(o);
-        const t = localStorage.getItem('bb_team_v1');
-        if (t === '1') state.isTeamUnlocked = true;
         const l = localStorage.getItem('bb_ledger_v1');
         if (l) state.ledger = JSON.parse(l);
         const c = localStorage.getItem('bb_chat_v1');
@@ -824,13 +830,19 @@
         localStorage.setItem('bb_chat_v1', JSON.stringify(state.chatMessages));
         localStorage.setItem('bb_waves_v1', JSON.stringify(DELIVERY_WAVES));
       } catch (e) {}
-      if (firebaseReady && !firebaseApplying) {
+      if (firebaseReady && firebaseTeamAuthorized && !firebaseApplying) {
         const shared = {
           orders: state.orders, ledger: state.ledger, chatMessages: state.chatMessages,
           waves: DELIVERY_WAVES, ingredients: state.ingredients, costing: state.costing
         };
         firebaseSharedWrite = firebaseSharedWrite
-          .then(() => firebaseDb.ref('shared').update(shared))
+          .then(async () => {
+            await firebaseDb.ref('shared').update(shared);
+            // Keep customer-visible order status in sync after team edits.
+            for (const order of state.orders) {
+              if (order && order.id) await firebaseDb.ref('publicOrders/' + order.id).update(order);
+            }
+          })
           .catch(e => { console.error('Firebase shared-data save failed:', e); showToast('Could not save shared data to Firebase. Check database rules and connection.'); });
       }
     }
@@ -2250,39 +2262,62 @@
     });
     document.getElementById('btn-poster-close').addEventListener('click', () => document.getElementById('modal-poster').classList.add('hidden'));
 
-    // Team Auth
+    // Team Auth: Firebase Authentication + teamMembers allow-list.
     function onTeamUnlocked() {
-      startSync('all');          // pick up orders placed while this device was closed or locked
+      state.isTeamUnlocked = true;
+      firebaseTeamAuthorized = true;
+      startTeamFirebaseSync();
+      startSync('all');
       setTimeout(refreshSharedPhotos, 5000);
       renderAll();
-      showToast('Bakery Team unlocked: Menu Editor + Admin tabs available.');
+      showToast('Bakery Team signed in.');
     }
 
-    document.getElementById('btn-team-auth').addEventListener('click', () => {
+    document.getElementById('btn-team-auth').addEventListener('click', async () => {
       closeLoginModal();
       if (state.isTeamUnlocked) {
+        try { await firebaseAuth.signOut(); } catch (e) { console.error(e); }
+        firebaseTeamAuthorized = false;
         state.isTeamUnlocked = false;
+        teamOrdersListenerStarted = false;
         try { localStorage.setItem('bb_team_v1', '0'); } catch (e) {}
-        showToast('Bakery Team tabs locked.');
+        showToast('Bakery Team signed out.');
+        renderAll();
         switchTab('menu');
       } else {
+        document.getElementById('team-email').value = '';
         document.getElementById('team-password').value = '';
         document.getElementById('team-error').classList.add('hidden');
         document.getElementById('modal-team').classList.remove('hidden');
       }
     });
     document.getElementById('btn-team-close').addEventListener('click', () => document.getElementById('modal-team').classList.add('hidden'));
-    document.getElementById('team-form').addEventListener('submit', (e) => {
+    document.getElementById('team-form').addEventListener('submit', async (e) => {
       e.preventDefault();
-      const pw = document.getElementById('team-password').value.trim();
-      if (pw === '1234') {
-        state.isTeamUnlocked = true;
-        try { localStorage.setItem('bb_team_v1', '1'); } catch (e) {}
+      const email = document.getElementById('team-email').value.trim();
+      const password = document.getElementById('team-password').value;
+      const submit = document.getElementById('team-submit');
+      const error = document.getElementById('team-error');
+      submit.disabled = true;
+      submit.textContent = 'Signing in…';
+      error.classList.add('hidden');
+      try {
+        const credential = await firebaseAuth.signInWithEmailAndPassword(email, password);
+        const memberSnap = await firebaseDb.ref('teamMembers/' + credential.user.uid).once('value');
+        if (memberSnap.val() !== true) {
+          await firebaseAuth.signOut();
+          throw new Error('This account is not an authorised team member.');
+        }
         onTeamUnlocked();
         document.getElementById('modal-team').classList.add('hidden');
         switchTab('menu');
-      } else {
-        document.getElementById('team-error').classList.remove('hidden');
+      } catch (err) {
+        console.error('Team sign-in failed:', err);
+        error.textContent = err.message || 'Sign-in failed. Check your email and password.';
+        error.classList.remove('hidden');
+      } finally {
+        submit.disabled = false;
+        submit.textContent = 'Sign In';
       }
     });
 
@@ -2385,20 +2420,29 @@
     });
 
     // Confirm payment
-    document.getElementById('payment-confirm-form').addEventListener('submit', (e) => {
+    document.getElementById('payment-confirm-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       if (!state.pendingOrder) return;
       state.pendingOrder.paymentRef = document.getElementById('payment-ref-input').value.trim() || 'DuitNow QR Transfer';
-      state.orders.unshift(state.pendingOrder);
-      savePersisted();
-      syncPost({ type: 'order', order: state.pendingOrder });
+      const placed = state.pendingOrder;
+      // Visitors can create a new order but cannot read the publicOrders collection.
+      try {
+        const publicOrderRef = firebaseDb.ref('publicOrders/' + placed.id);
+        await publicOrderRef.set({ ...placed, submittedAt: firebase.database.ServerValue.TIMESTAMP });
+      } catch (err) {
+        console.error('Could not submit visitor order:', err);
+        showToast('Could not submit your order. Please check your connection and try again.');
+        return;
+      }
+      // Keep a local copy for the customer's My Orders view on this device only.
+      state.orders.unshift(placed);
+      try { localStorage.setItem('bb_orders_v3', JSON.stringify(state.orders)); } catch (e) {}
       phoneAlert(
-        'New order ' + state.pendingOrder.id + ' • RM' + state.pendingOrder.total.toFixed(2),
-        state.pendingOrder.items.map(i => i.qty + '× ' + i.name).join(', ') + ' • ' + state.pendingOrder.deliveryDate,
+        'New order ' + placed.id + ' • RM' + placed.total.toFixed(2),
+        placed.items.map(i => i.qty + '× ' + i.name).join(', ') + ' • ' + placed.deliveryDate,
         4,
         ['bell', 'shopping_cart']
       );
-      const placed = state.pendingOrder;
       state.pendingOrder = null;
       state.cart = {};
       state.giftNote = '';
@@ -2929,45 +2973,43 @@
     }
 
     // ================================================================
-    // FIREBASE REALTIME LOAD + INITIAL MIGRATION
+    // FIREBASE REALTIME LOAD + TEAM-ONLY PRIVATE DATA
     // ================================================================
-    function startFirebaseSync() {
-      const menuRef = firebaseDb.ref('menu');
+    function startTeamFirebaseSync() {
+      if (!firebaseTeamAuthorized || teamOrdersListenerStarted) return;
+      teamOrdersListenerStarted = true;
       const sharedRef = firebaseDb.ref('shared');
-      let menuFirst = true;
-      let sharedFirst = true;
+      const publicOrdersRef = firebaseDb.ref('publicOrders');
 
-      menuRef.on('value', snapshot => {
-        const remote = snapshot.val();
-        firebaseReady = true;
-        if (remote && Array.isArray(remote.items) && remote.items.length) {
-          firebaseApplying = true;
-          applyMenu(remote);
-          try { localStorage.setItem(MENU_KEY, JSON.stringify({ items: remote.items })); } catch (e) {}
-          renderAll();
-          firebaseApplying = false;
-        } else if (menuFirst) {
-          // First connected device seeds Firebase with its existing menu.
-          saveMenu();
-        }
-        menuFirst = false;
-        setSyncStatus('online');
+      // Team-only listener: visitors never attach to either private collection.
+      publicOrdersRef.on('value', snapshot => {
+        const incoming = [];
+        snapshot.forEach(child => {
+          const order = child.val();
+          if (order && order.id) incoming.push(order);
+        });
+        const byId = new Map(state.orders.map(o => [o.id, o]));
+        incoming.forEach(order => byId.set(order.id, { ...byId.get(order.id), ...order }));
+        state.orders = Array.from(byId.values()).sort((a, b) => (b.createdMs || 0) - (a.createdMs || 0));
+        try { localStorage.setItem('bb_orders_v3', JSON.stringify(state.orders)); } catch (e) {}
+        renderAll();
       }, error => {
-        console.error('Firebase menu listener failed:', error);
-        setSyncStatus('offline');
-        showToast('Firebase menu connection failed. Check Realtime Database rules.');
+        console.error('Firebase public-orders listener failed:', error);
+        showToast('Could not load customer orders. Check database rules.');
       });
 
       sharedRef.on('value', snapshot => {
         const remote = snapshot.val();
         if (remote && typeof remote === 'object') {
           firebaseApplying = true;
-          if (Array.isArray(remote.orders)) state.orders = remote.orders;
+          if (Array.isArray(remote.orders)) {
+            const publicById = new Map(state.orders.map(o => [o.id, o]));
+            remote.orders.forEach(o => publicById.set(o.id, { ...publicById.get(o.id), ...o }));
+            state.orders = Array.from(publicById.values());
+          }
           if (Array.isArray(remote.ledger)) state.ledger = remote.ledger;
           if (remote.chatMessages && typeof remote.chatMessages === 'object') state.chatMessages = remote.chatMessages;
-          if (Array.isArray(remote.waves) && remote.waves.length) {
-            DELIVERY_WAVES.splice(0, DELIVERY_WAVES.length, ...remote.waves);
-          }
+          if (Array.isArray(remote.waves) && remote.waves.length) DELIVERY_WAVES.splice(0, DELIVERY_WAVES.length, ...remote.waves);
           if (Array.isArray(remote.ingredients)) state.ingredients = remote.ingredients;
           if (Array.isArray(remote.costing)) state.costing = remote.costing;
           try {
@@ -2978,13 +3020,54 @@
           } catch (e) {}
           firebaseApplying = false;
           renderAll();
-        } else if (sharedFirst) {
+        } else {
           savePersisted();
         }
-        sharedFirst = false;
       }, error => {
         console.error('Firebase shared-data listener failed:', error);
-        showToast('Firebase shared-data connection failed. Check database rules.');
+        showToast('Firebase private-data connection failed. Check database rules.');
+      });
+    }
+
+    function startFirebaseSync() {
+      const menuRef = firebaseDb.ref('menu');
+      let menuFirst = true;
+      menuRef.on('value', snapshot => {
+        const remote = snapshot.val();
+        firebaseReady = true;
+        if (remote && Array.isArray(remote.items) && remote.items.length) {
+          firebaseApplying = true;
+          applyMenu(remote);
+          try { localStorage.setItem(MENU_KEY, JSON.stringify({ items: remote.items })); } catch (e) {}
+          renderAll();
+          firebaseApplying = false;
+        } else if (menuFirst && state.isTeamUnlocked) {
+          saveMenu();
+        }
+        menuFirst = false;
+        setSyncStatus('online');
+      }, error => {
+        console.error('Firebase menu listener failed:', error);
+        setSyncStatus('offline');
+        showToast('Firebase menu connection failed. Check Realtime Database rules.');
+      });
+
+      // Restore team privileges only after Firebase verifies the signed-in UID
+      // against the teamMembers allow-list. No localStorage team flag is trusted.
+      firebaseAuth.onAuthStateChanged(async user => {
+        firebaseTeamAuthorized = false;
+        state.isTeamUnlocked = false;
+        if (user) {
+          try {
+            const memberSnap = await firebaseDb.ref('teamMembers/' + user.uid).once('value');
+            if (memberSnap.val() === true) onTeamUnlocked();
+            else await firebaseAuth.signOut();
+          } catch (err) {
+            console.error('Could not verify team membership:', err);
+            await firebaseAuth.signOut();
+          }
+        }
+        renderAll();
       });
     }
 
