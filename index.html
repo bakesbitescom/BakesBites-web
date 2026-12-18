@@ -1901,7 +1901,7 @@
     function receivePhoto(m) {
       if (!m || typeof m.id !== 'string' || !/^[\w-]{1,40}$/.test(m.id)) return;
       const p = PACKAGES.find(x => x.id === m.id);
-      if (!p || Number(m.at) < (p.photoAt || 0) || (Number(m.at) === (p.photoAt || 0) && !!p.photo) || !(Number.isInteger(m.n) && m.n >= 0 && m.n <= 100)) return; // accept a resend when the timestamp matches but this device has no image
+      if (!p || Number(m.at) < (p.photoAt || 0) || (Number(m.at) === (p.photoAt || 0) && !!p.photo) || !(Number.isInteger(m.n) && m.n >= 0 && m.n <= 500)) return; // accept a resend when the timestamp matches but this device has no image
       photoSeen[m.id] = Date.now();
       let data = '';
       if (m.n) {
