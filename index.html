@@ -685,6 +685,7 @@
     let firebaseApplying = false;
     let firebaseMenuWrite = Promise.resolve();
     let firebaseSharedWrite = Promise.resolve();
+    const firebasePhotoUploadCache = new Map();
 
     // ================================================================
     // 1. MASTER DATA
@@ -1774,28 +1775,59 @@
       try { localStorage.setItem(MENU_KEY, JSON.stringify({ items })); } catch (e) {
         showToast('Storage full. Use an image link instead of an uploaded photo.');
       }
-      if (firebaseReady && !firebaseApplying) {
-        firebaseMenuWrite = firebaseMenuWrite
-          .then(async () => {
-            // Uploaded photos go to Firebase Storage; the database stores only their download URLs.
-            for (const item of items) {
-              if (typeof item.photo === 'string' && item.photo.startsWith('data:image/')) {
+
+      // Firebase is the shared source of truth for menu data and photos.
+      // Do not attempt writes until Firebase has verified an authorised team account.
+      if (!firebaseReady || firebaseApplying || !firebaseTeamAuthorized) return Promise.resolve(false);
+
+      firebaseMenuWrite = firebaseMenuWrite.then(async () => {
+        let stage = 'Firebase Storage photo upload';
+        try {
+          for (const item of items) {
+            if (typeof item.photo === 'string' && item.photo.startsWith('data:image/')) {
+              const cacheKey = `${item.id}:${item.photoAt}:${item.photo.length}`;
+              let uploadPromise = firebasePhotoUploadCache.get(cacheKey);
+              if (!uploadPromise) {
                 const mime = (item.photo.match(/^data:(image\/[^;]+);base64,/) || [])[1] || 'image/jpeg';
                 const ext = mime.split('/')[1].replace('jpeg', 'jpg');
                 const photoRef = firebaseStorage.ref().child(`menuPhotos/${item.id}.${ext}`);
-                await photoRef.putString(item.photo, 'data_url', { contentType: mime });
-                const url = await photoRef.getDownloadURL();
-                item.photo = url;
-                item.imageUrl = url;
-                const live = PACKAGES.find(x => x.id === item.id);
-                if (live) { live.photo = url; live.imageUrl = url; }
+                uploadPromise = photoRef.putString(item.photo, 'data_url', { contentType: mime })
+                  .then(() => photoRef.getDownloadURL());
+                firebasePhotoUploadCache.set(cacheKey, uploadPromise);
+                uploadPromise.catch(() => firebasePhotoUploadCache.delete(cacheKey));
               }
+              const url = await uploadPromise;
+              item.photo = url;
+              item.imageUrl = url;
+              const live = PACKAGES.find(x => x.id === item.id);
+              if (live) { live.photo = url; live.imageUrl = url; }
             }
-            await firebaseDb.ref('menu').set({ items, updatedAt: firebase.database.ServerValue.TIMESTAMP });
-            try { localStorage.setItem(MENU_KEY, JSON.stringify({ items })); } catch (e) {}
-          })
-          .catch(e => { console.error('Firebase menu/photo save failed:', e); showToast('Menu could not be saved to Firebase. Check Storage and Database rules.'); });
-      }
+          }
+
+          stage = 'Realtime Database menu write';
+          await firebaseDb.ref('menu').set({
+            items: items.map(item => {
+              const clean = { ...item };
+              delete clean.wantPhoto;
+              return clean;
+            }),
+            updatedAt: firebase.database.ServerValue.TIMESTAMP
+          });
+          try { localStorage.setItem(MENU_KEY, JSON.stringify({ items })); } catch (e) {}
+          return true;
+        } catch (e) {
+          console.error('Firebase menu/photo save failed:', {
+            stage,
+            code: e && e.code ? e.code : 'unknown',
+            message: e && e.message ? e.message : String(e),
+            error: e
+          });
+          const detail = e && e.code ? ` (${e.code})` : '';
+          showToast(`Firebase ${stage.toLowerCase()} failed${detail}. Open the browser console for the exact error.`, 7000);
+          return false;
+        }
+      });
+      return firebaseMenuWrite;
     }
 
     // Menu items sync one at a time (each message stays far below the 4 KB limit of the live channel)
@@ -1807,7 +1839,7 @@
         brownieTrays: p.brownieTrays || 0, brookiePouches: p.brookiePouches || 0, gingerbreadCount: p.gingerbreadCount || 0,
         ingCost: p.ingCost || 0, packCost: p.packCost || 0,
         availability: p.availability || 'available', hidden: !!p.hidden, tags: p.tags || [], imageUrl: p.imageUrl || '',
-        pAt: p.photoAt || 0, hp: !!p.photo      // tells other devices that a photo exists and which version it is
+        pAt: 0, hp: false      // Photos are synchronised through Firebase Storage/Realtime Database, not ntfy
       };
     }
     const itemTimers = {};
@@ -2011,43 +2043,23 @@
     function missingPhotoItems() { return PACKAGES.filter(p => p.wantPhoto && !p.photo && p.wantPhoto >= (p.photoAt || 0)); }
 
     function requestMissingPhotos() {
-      missingPhotoItems().forEach(p => {
-        if (Date.now() - (photoReqAt[p.id] || 0) < 30000) return;
-        photoReqAt[p.id] = Date.now();
-        syncPost({ type: 'photo-req', id: p.id, at: p.wantPhoto, ts: Date.now() });
-      });
+      // Menu photos are delivered by the Firebase menu listener using Storage download URLs.
+      // Do not send repeated photo requests through ntfy.
+      return;
     }
 
     function answerPhotoRequest(m) {
-      if (!(Date.now() - (Number(m.ts) || 0) < 180000)) return;          // ignore old requests replayed from history
-      const p = PACKAGES.find(x => x.id === m.id);
-      if (!p || !p.photo || (p.photoAt || 0) < (Number(m.at) || 0)) return;
-      clearTimeout(photoReqTimers[p.id]);
-      const wait = state.isTeamUnlocked ? 1500 + Math.random() * 2500 : 5000 + Math.random() * 10000;
-      photoReqTimers[p.id] = setTimeout(() => {
-        // Allow another available device to answer too; duplicate chunks are harmless
-        // and this avoids getting stuck when the first sender only sent part of a photo.
-        if (p.photo && (p.photoAt || 0) >= (Number(m.at) || 0)) sharePhoto(p);
-      }, wait);
+      // Kept as a compatibility handler for old ntfy messages.
+      // New photo transfers are handled by Firebase Storage and Realtime Database.
+      return;
     }
 
-    // Team devices re-send photos before the relay forgets them. force = send everything now.
+    // Re-save the menu through Firebase when a team member requests a photo resync.
     function refreshSharedPhotos(force) {
-      let first = false;
-      try { if (!localStorage.getItem('bb_photo_resync_v2')) { first = true; localStorage.setItem('bb_photo_resync_v2', '1'); } } catch (e) {}
-      let n = 0;
-      PACKAGES.forEach(p => {
-        if (!p.photo) return;
-        let sent = 0;
-        try { sent = Number(localStorage.getItem('bb_photo_sent_' + p.id)) || 0; } catch (e) {}
-        if (!force && !first && Date.now() - sent < 36000000) return;
-        if (!p.photoAt) { p.photoAt = Date.now(); saveMenu(); }
-        // sharePhoto records the sent time only after every chunk succeeds.
-        broadcastItem(p.id, true);
-        sharePhoto(p);
-        n++;
-      });
-      return n;
+      if (!firebaseTeamAuthorized) return 0;
+      const pending = PACKAGES.filter(p => typeof p.photo === 'string' && p.photo.startsWith('data:image/')).length;
+      if (force || pending) saveMenu();
+      return pending;
     }
 
     function setSyncStatus(st) {
@@ -2179,6 +2191,7 @@
     // later still sees the latest menu, hidden items and schedule.
     function startSync(since) {
       if (typeof EventSource === 'undefined') { setSyncStatus('offline'); return; }
+      if (!since && es && (es.readyState === EventSource.OPEN || es.readyState === EventSource.CONNECTING)) return;
       if (es) { try { es.close(); } catch (e) {} }
       setSyncStatus('connecting');
       let s0 = since || 'all';
@@ -2194,15 +2207,33 @@
       }
     }
 
-    // Phones pause live connections in the background, so also check for missed messages
+    // Fallback only: the live EventSource connection handles normal real-time updates.
+    // Limit polling to at most once every 90 seconds and never poll while SSE is connected.
+    let lastNtfyPollAt = 0;
+    let ntfyPollInFlight = false;
     function pollOnce() {
+      if (document.hidden || ntfyPollInFlight) return;
+      if (es && es.readyState === EventSource.OPEN) return;
+      const now = Date.now();
+      if (now - lastNtfyPollAt < 90000) return;
+      lastNtfyPollAt = now;
+      ntfyPollInFlight = true;
+
       let s0 = 'all';
       try { s0 = localStorage.getItem(SINCE_KEY) || 'all'; } catch (e) {}
-      if (missingPhotoItems().length && Date.now() - (pollOnce.fullAt || 0) > 60000) { s0 = 'all'; pollOnce.fullAt = Date.now(); }
-      fetch(SYNC_BASE + '/' + SYNC_TOPIC + '/json?poll=1&since=' + encodeURIComponent(s0))
-        .then(r => r.text())
-        .then(t => { t.split('\n').forEach(l => { if (l.trim()) { try { processOuter(JSON.parse(l)); } catch (e) {} } }); requestMissingPhotos(); })
-        .catch(() => {});
+      fetch(SYNC_BASE + '/' + SYNC_TOPIC + '/json?poll=1&since=' + encodeURIComponent(s0), { cache: 'no-store' })
+        .then(r => {
+          if (!r.ok) {
+            if (r.status === 429) console.warn('ntfy fallback poll was rate-limited (HTTP 429).');
+            return '';
+          }
+          return r.text();
+        })
+        .then(t => {
+          if (t) t.split('\n').forEach(l => { if (l.trim()) { try { processOuter(JSON.parse(l)); } catch (e) {} } });
+        })
+        .catch(e => console.warn('ntfy fallback poll failed:', e))
+        .finally(() => { ntfyPollInFlight = false; });
     }
 
     function phoneNotificationLocal(order) {
@@ -2268,8 +2299,7 @@
       firebaseTeamAuthorized = true;
       startTeamFirebaseSync();
       startSync('all');
-      setTimeout(refreshSharedPhotos, 5000);
-      renderAll();
+        renderAll();
       showToast('Bakery Team signed in.');
     }
 
@@ -2466,7 +2496,7 @@
     // Menu Editor: Add Menu Item
     document.getElementById('btn-resync-photos').addEventListener('click', () => {
       const n = refreshSharedPhotos(true);
-      showToast(n ? `Sending ${n} photo${n === 1 ? '' : 's'} to other devices…` : 'No uploaded photos on this device. Photos added by image link already show everywhere.', 4500);
+      showToast(n ? `Re-saving ${n} photo${n === 1 ? '' : 's'} through Firebase…` : 'Photos are synchronised through Firebase. If one is missing, check the Firebase Storage and Database errors in the console.', 5000);
     });
 
     document.getElementById('btn-add-menu-item').addEventListener('click', () => {
@@ -2527,11 +2557,11 @@
           p.photo = c.toDataURL('image/jpeg', 0.65);
           p.photoAt = Math.max(Date.now(), (p.photoAt || 0) + 1);
           p.wantPhoto = 0;
-          saveMenu();
-          broadcastItem(p.id, true);
-          sharePhoto(p);
+          saveMenu().then(ok => {
+            if (ok) showToast('Photo uploaded to Firebase and synced to other devices.', 4500);
+            else showToast('Photo is saved on this device, but Firebase did not confirm the upload. Check the console error.', 6500);
+          });
           refreshNow();
-          showToast('Photo saved and being sent to other devices.', 4000);
         };
         im.src = reader.result;
       };
@@ -2590,7 +2620,6 @@
         p.imageUrl = '';
         p.wantPhoto = 0;
         p.photoAt = Date.now();
-        sharePhoto(p);
         saveMenu();
         broadcastItem(p.id);
         refreshNow();
@@ -3084,10 +3113,8 @@
     renderAll();
     startFirebaseSync();
     startSync();
-    setTimeout(refreshSharedPhotos, 5000);
     setTimeout(requestMissingPhotos, 8000);
-    setInterval(refreshSharedPhotos, 1800000);
-    setInterval(pollOnce, 20000);
+    setInterval(pollOnce, 120000);
     document.addEventListener('visibilitychange', () => { if (!document.hidden) { pollOnce(); startSync(); } });
     window.addEventListener('online', () => { flushOutbox(); pollOnce(); startSync(); });
     flushOutbox();
