@@ -13,6 +13,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
@@ -676,6 +677,25 @@
     firebase.initializeApp(firebaseConfig);
     const firebaseDb = firebase.database();
     const firebaseAuth = firebase.auth();
+
+    // ================================================================
+    // SUPABASE STORAGE (images only; Firebase remains the app database)
+    // Firebase ID tokens are passed directly to Supabase Third-Party Auth.
+    // The Firebase user must have the custom claim role: "authenticated".
+    // ================================================================
+    const SUPABASE_URL = 'https://lneqxulsodwhwwjfpjnh.supabase.co';
+    const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_vmUztA6mgFUAHlXM8FnKrQ_L2GWWgq1';
+    const SUPABASE_IMAGE_BUCKET = 'BakesBitesWebpageImages';
+    const supabaseClient = window.supabase.createClient(
+      SUPABASE_URL,
+      SUPABASE_PUBLISHABLE_KEY,
+      {
+        accessToken: async () => {
+          const user = firebaseAuth.currentUser;
+          return user ? await user.getIdToken() : null;
+        }
+      }
+    );
     let firebaseTeamAuthorized = false;
     let teamOrdersListenerStarted = false;
     let firebaseReady = false;
@@ -1203,7 +1223,10 @@
             </div>
 
             <div class="flex flex-wrap items-center gap-2 text-[11px]">
-              <span class="px-2.5 py-1 rounded-lg border border-[#E2C693] bg-[#FFF9EC] font-semibold text-[#6E4912]">Image URL only</span>
+              <label class="px-2.5 py-1 rounded-lg border border-[#E2C693] bg-[#FFF9EC] font-semibold text-[#6E4912] cursor-pointer hover:bg-[#F7E5C4]">
+                Upload image to Supabase
+                <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" data-me-image-file="${escH(p.id)}" class="hidden" />
+              </label>
               <button type="button" data-me-reset="${escH(p.id)}" class="px-2.5 py-1 rounded-lg bg-[#FDE4E7] text-[#8B1A24] font-semibold">Clear photo</button>
               <span class="ml-auto text-[10px] text-[#B39C86]">ID: ${escH(p.id)}</span>
             </div>
@@ -2472,7 +2495,7 @@
     // Menu Editor: Add Menu Item
     document.getElementById('btn-resync-photos').addEventListener('click', () => {
       const n = refreshSharedPhotos(true);
-      showToast(n ? `Sending ${n} photo${n === 1 ? '' : 's'} to other devices…` : 'No uploaded photos on this device. Photos added by image link already show everywhere.', 4500);
+      showToast(n ? `Sending ${n} photo${n === 1 ? '' : 's'} to other devices…` : 'No uploaded photos on this device. Supabase-hosted images and public image links already show everywhere.', 4500);
     });
 
     document.getElementById('btn-add-menu-item').addEventListener('click', () => {
@@ -2516,7 +2539,79 @@
       broadcastItem(p.id);
     });
 
-    // Menu images are entered as public GitHub/raw image URLs in the Image URL field.
+    // Menu images can be uploaded to Supabase Storage or entered as public URLs.
+    async function uploadMenuImage(fileInput) {
+      const itemId = fileInput.dataset.meImageFile;
+      const item = PACKAGES.find(x => x.id === itemId);
+      if (!item) return;
+      const file = fileInput.files && fileInput.files[0];
+      if (!file) return;
+
+      if (!firebaseTeamAuthorized || !firebaseAuth.currentUser) {
+        fileInput.value = '';
+        showToast('Please sign in as an authorised team member before uploading images.');
+        return;
+      }
+      if (!/^image\/(jpeg|png|webp|gif)$/i.test(file.type)) {
+        fileInput.value = '';
+        showToast('Please choose a JPG, PNG, WEBP or GIF image.');
+        return;
+      }
+      if (file.size > 8 * 1024 * 1024) {
+        fileInput.value = '';
+        showToast('Image must be 8 MB or smaller.');
+        return;
+      }
+
+      const originalLabel = fileInput.parentElement;
+      const originalText = originalLabel ? originalLabel.childNodes[0].textContent : '';
+      if (originalLabel) originalLabel.childNodes[0].textContent = 'Uploading… ';
+      fileInput.disabled = true;
+      try {
+        // Refresh and verify the Firebase claims required by Supabase Storage RLS.
+        const tokenResult = await firebaseAuth.currentUser.getIdTokenResult(true);
+        if (tokenResult.claims.role !== 'authenticated' || tokenResult.claims.bakesbitesTeam !== true) {
+          throw new Error('This team account is not yet enabled for Supabase uploads. Run the Firebase team-claims setup, then sign out and sign in again.');
+        }
+        // Also re-check the existing Firebase team allow-list before attempting the upload.
+        const memberSnap = await firebaseDb.ref('teamMembers/' + firebaseAuth.currentUser.uid).once('value');
+        if (memberSnap.val() !== true) throw new Error('This Firebase account is not an authorised team member.');
+
+        const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_').slice(-100) || 'menu-image';
+        const storagePath = `${firebaseAuth.currentUser.uid}/${itemId}/${Date.now()}-${safeName}`;
+        const { data: uploaded, error: uploadError } = await supabaseClient.storage
+          .from(SUPABASE_IMAGE_BUCKET)
+          .upload(storagePath, file, { cacheControl: '3600', contentType: file.type, upsert: false });
+        if (uploadError) throw uploadError;
+
+        const { data: publicData } = supabaseClient.storage
+          .from(SUPABASE_IMAGE_BUCKET)
+          .getPublicUrl(uploaded.path);
+        const publicUrl = publicData && publicData.publicUrl;
+        if (!publicUrl) throw new Error('Supabase did not return a public image URL.');
+
+        item.imageUrl = publicUrl;
+        item.photo = publicUrl;
+        item.photoAt = Date.now();
+        saveMenu(); // Saves only the image URL and menu data to Firebase RTDB.
+        broadcastItem(item.id);
+        renderAll();
+        showToast('Image uploaded to Supabase and its URL saved in Firebase.');
+      } catch (err) {
+        console.error('Supabase menu image upload failed:', err);
+        const detail = err && (err.message || err.error_description || err.error) || 'Unknown upload error';
+        showToast('Image upload failed: ' + detail, 6000);
+      } finally {
+        fileInput.disabled = false;
+        fileInput.value = '';
+        if (originalLabel) originalLabel.childNodes[0].textContent = originalText || 'Upload image to Supabase';
+      }
+    }
+
+    document.getElementById('menu-editor').addEventListener('change', (e) => {
+      const fileInput = e.target.closest('[data-me-image-file]');
+      if (fileInput) uploadMenuImage(fileInput);
+    });
 
     // Menu Editor: clicks (hide, availability, delete, clear photo)
     document.getElementById('menu-editor').addEventListener('click', (e) => {
