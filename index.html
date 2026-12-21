@@ -5,21 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>@bakesbitesmy • Christmas Pre-Order &amp; Kitchen Suite</title>
 
-  <!-- Tab Icon: red square with a white B -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23C41E0C'/%3E%3Ctext x='32' y='47' font-family='Georgia,serif' font-size='46' font-weight='bold' text-anchor='middle' fill='%23ffffff'%3EB%3C/text%3E%3C/svg%3E" />
 
-  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.5"></script>
   <style>
-    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; background-color: #FDF8F3; color: #2D1815; }
-    .font-serif-brand { font-family: 'Playfair Display', Georgia, serif; }
+    body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background-color: #FDF8F3; color: #2D1815; }
+    .font-serif-brand { font-family: Georgia, "Times New Roman", serif; }
     .duitnow-pink { background-color: #ED2C67; }
     .duitnow-border { border-color: #ED2C67; }
     @keyframes fadeSlide { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
@@ -32,6 +23,7 @@
     @media (max-width: 1023px) {
       #order-panel.sheet-open { position: fixed; left: 0; right: 0; bottom: 0; z-index: 45; max-height: 92vh; max-height: 92dvh; box-shadow: 0 0 0 100vmax rgba(0,0,0,.55); }
     }
+    .ico { width: 1em; height: 1em; display: inline-block; vertical-align: -0.125em; flex-shrink: 0; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -52,7 +44,6 @@
         </div>
       </div>
 
-      <!-- Nav Tabs -->
       <nav class="flex items-center gap-1 sm:gap-1.5 overflow-x-auto no-scrollbar">
         <button id="nav-menu" class="nav-btn px-3 py-1.5 rounded-full text-xs sm:text-sm font-medium bg-[#8B1A24] text-white transition whitespace-nowrap">Order Menu</button>
         <button id="nav-orders" class="nav-btn px-3 py-1.5 rounded-full text-xs sm:text-sm font-medium text-[#5C3A32] hover:bg-[#F3E5D5] transition flex items-center gap-1 whitespace-nowrap">
@@ -70,9 +61,8 @@
       </nav>
 
       <div class="flex items-center gap-2 shrink-0">
-        <!-- Customer Login Pill -->
         <button id="btn-login-open" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-[#D9C2A8] bg-white hover:bg-[#FAF0E4] text-xs font-medium text-[#4A251D] transition shadow-sm">
-          <i data-lucide="user" class="w-3.5 h-3.5 text-[#8B1A24]"></i>
+          <span class="ico" aria-hidden="true"></span>
           <span id="header-user-label">Sign In</span>
         </button>
       </div>
@@ -85,27 +75,23 @@
     <!-- ==================== 1. CUSTOMER MENU VIEW ==================== -->
     <section id="view-menu" class="space-y-6 animate-fade-slide">
 
-      <!-- TEAM MENU & SCHEDULE EDITOR (visible only when team unlocked) -->
+      <!-- TEAM MENU & SCHEDULE EDITOR -->
       <div id="team-menu-editor-wrap" class="hidden space-y-5">
         <div class="bg-white rounded-2xl border border-[#EEDFCC] p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <h2 class="font-serif-brand text-2xl font-bold text-[#4A251D] flex items-center gap-2">
-              <i data-lucide="pencil" class="w-5 h-5 text-[#8B1A24]"></i> Edit Menu
-            </h2>
-            <p class="text-xs text-[#7D5A50] mt-1">Change names, prices, promos, photos and <strong>tags</strong>. Set items to <strong>Available</strong>, <strong>Not Available</strong> or <strong>Sold Out</strong>, or <strong>hide</strong> them completely from customers. Customers see your changes on their own devices.</p>
+            <h2 class="font-serif-brand text-2xl font-bold text-[#4A251D]">Edit Menu</h2>
+            <p class="text-xs text-[#7D5A50] mt-1">Change names, prices, promos, photos and <strong>tags</strong>. Set items to <strong>Available</strong>, <strong>Not Available</strong> or <strong>Sold Out</strong>, or <strong>hide</strong> them completely from customers. Photos are resized and kept in this session.</p>
           </div>
           <button id="btn-add-menu-item" type="button" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#8B1A24] hover:bg-[#70121B] text-white text-xs font-semibold shadow-sm transition shrink-0">
-            <i data-lucide="plus-circle" class="w-4 h-4"></i> Add Menu Item
+            + Add Menu Item
           </button>
         </div>
 
         <div class="bg-white rounded-2xl border border-[#EEDFCC] p-5 shadow-sm space-y-3.5">
           <div class="border-b border-[#F2E7D8] pb-2.5 flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h3 class="font-serif-brand text-lg font-bold text-[#4A251D] flex items-center gap-2">
-                <i data-lucide="image-plus" class="w-4 h-4 text-[#8B1A24]"></i> Menu Items, Tags, Availability &amp; Photos
-              </h3>
-              <p class="text-[11px] text-[#7D5A50]">Customers see items grouped by tag. Separate several tags with commas, e.g. <span class="font-mono">Christmas, Brownies</span>. Uploaded photos are stored in your Supabase image bucket and show on every device. Pasting an image link also works.</p>
+              <h3 class="font-serif-brand text-lg font-bold text-[#4A251D]">Menu Items, Tags, Availability &amp; Photos</h3>
+              <p class="text-[11px] text-[#7D5A50]">Customers see items grouped by tag. Separate several tags with commas, e.g. <span class="font-mono">Christmas, Brownies</span>. Uploaded photos are resized to fit and shown on the menu card. Pasting an image link also works.</p>
             </div>
             <div class="flex items-center gap-2">
               <span id="menu-item-count-pill" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-[#FDF3E3] text-[#8B6220]">0 items</span>
@@ -117,9 +103,7 @@
         <div class="bg-white rounded-2xl border border-[#EEDFCC] p-5 shadow-sm space-y-3.5">
           <div class="border-b border-[#F2E7D8] pb-2.5 flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h3 class="font-serif-brand text-lg font-bold text-[#4A251D] flex items-center gap-2">
-                <i data-lucide="calendar-clock" class="w-4 h-4 text-[#8B1A24]"></i> Delivery &amp; Pickup Schedule
-              </h3>
+              <h3 class="font-serif-brand text-lg font-bold text-[#4A251D]">Delivery &amp; Pickup Schedule</h3>
               <p class="text-[11px] text-[#7D5A50]">Set each date, delivery/dropoff &amp; pickup times, and slots left. Untick Open to hide a date.</p>
             </div>
             <button id="btn-add-wave" type="button" class="px-3 py-1.5 rounded-xl bg-[#8B1A24] text-white text-xs font-semibold">+ Add date</button>
@@ -133,17 +117,17 @@
         <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
           <div class="md:col-span-8 space-y-3">
             <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#C89B3C]/25 border border-[#F3D27A]/40 text-[#FDE8B4] text-xs font-medium">
-              <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> @bakesbitesmy • Christmas &amp; Festive Menu
+               @bakesbitesmy • Christmas &amp; Festive Menu
             </span>
             <h2 class="font-serif-brand text-2xl sm:text-3xl font-bold leading-snug">Pure Butter, Dark Couverture &amp; Less Sweet</h2>
             <p class="text-xs sm:text-sm text-[#F9E8D6]/90 leading-relaxed">Every box is ready-to-gift with a free festive ribbon &amp; tag. Free Klang Valley delivery on orders RM150+.</p>
             <div class="flex flex-wrap items-center gap-3 pt-1">
               <div class="bg-white/10 backdrop-blur border border-white/20 rounded-xl px-3.5 py-2.5 text-xs space-y-0.5">
-                <div class="font-semibold text-[#FDE8B4] flex items-center gap-1.5"><i data-lucide="calendar-heart" class="w-3.5 h-3.5"></i> Delivery Waves: 19, 22, 23 &amp; 24 Dec</div>
+                <div class="font-semibold text-[#FDE8B4]">📅 Delivery Waves: 19, 22, 23 &amp; 24 Dec</div>
                 <div class="text-[#FDE8B4]/80">Subang Jaya Self-Pickup: RM0</div>
               </div>
               <button type="button" id="btn-zoom-poster" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-[#C89B3C] hover:bg-[#B5892E] text-white text-xs font-semibold shadow-sm transition">
-                <i data-lucide="maximize-2" class="w-3.5 h-3.5"></i> View Full Poster
+                View Full Poster
               </button>
             </div>
           </div>
@@ -159,14 +143,12 @@
       <!-- CUSTOMER MENU + STICKY CHECKOUT -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
-        <!-- Left: Menu Cards -->
         <div class="lg:col-span-7 space-y-4">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <h3 class="font-serif-brand text-xl font-bold text-[#4A251D]">Select Your Holiday Bakes &amp; Gift Boxes</h3>
             <span class="text-xs text-[#8B1A24] font-semibold bg-[#F9E6E7] px-3 py-1 rounded-full">Tap + to add</span>
           </div>
 
-          <!-- Search & Tag Filter -->
           <div class="flex flex-col sm:flex-row gap-2">
             <input id="menu-search" type="search" placeholder="Search bakes (e.g. brownie, walnut, muffin)…"
                    class="flex-1 rounded-xl border border-[#DFCBB5] bg-white px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[#8B1A24]" />
@@ -175,47 +157,41 @@
             </select>
           </div>
 
-          <!-- Rendered by JS: one section per tag -->
           <div id="package-list" class="space-y-7"></div>
         </div>
 
-        <!-- Right: Order & Delivery Panel -->
         <div id="order-panel" class="lg:col-span-5 bg-white rounded-2xl border border-[#EEDFCC] shadow-sm p-5 pb-0 space-y-3 lg:sticky lg:top-20">
           <div class="flex items-center justify-between border-b border-[#F2E7D8] pb-3">
-            <h3 class="font-serif-brand text-lg font-bold text-[#4A251D] flex items-center gap-2"><i data-lucide="shopping-bag" class="w-4 h-4 text-[#8B1A24]"></i> Your Order</h3>
+            <h3 class="font-serif-brand text-lg font-bold text-[#4A251D]">🛍 Your Order</h3>
             <button type="button" id="cart-close" class="lg:hidden ml-auto mr-2 text-xs font-semibold text-[#8B1A24] underline">Back to menu</button>
             <span id="cart-count-pill" class="text-xs font-semibold bg-[#FDF3E3] text-[#8B6220] px-2.5 py-0.5 rounded-full">0 items</span>
           </div>
 
           <div id="cart-items-box" class="space-y-2 text-sm max-h-72 overflow-y-auto pr-0.5"></div>
 
-          <!-- Delivery Date -->
           <div class="space-y-2 pt-2 border-t border-[#F2E7D8]">
             <label class="block text-xs font-semibold uppercase tracking-wider text-[#7D5A50]">1. Delivery / Pickup Date</label>
             <div id="delivery-dates-grid" class="grid grid-cols-2 gap-2"></div>
           </div>
 
-          <!-- Zone & Address -->
           <div class="space-y-2">
             <label for="zone-select" class="block text-xs font-semibold uppercase tracking-wider text-[#7D5A50]">2. Klang Valley Zone</label>
             <select id="zone-select" class="w-full rounded-xl border border-[#DFCBB5] bg-[#FDFBF8] px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#8B1A24]">
-              <option value="pickup">Self-Pickup (Subang Jaya / USJ) — RM0</option>
-              <option value="subang">Subang Jaya / USJ / Sunway — RM8</option>
-              <option value="pj">PJ / Shah Alam / Damansara — RM10</option>
-              <option value="kl">KL City / Bangsar / Mont Kiara / Cheras — RM12</option>
+              <option value="pickup">Self-Pickup (Subang Jaya / USJ) - RM0</option>
+              <option value="subang">Subang Jaya / USJ / Sunway - RM8</option>
+              <option value="pj">PJ / Shah Alam / Damansara - RM10</option>
+              <option value="kl">KL City / Bangsar / Mont Kiara / Cheras - RM12</option>
             </select>
             <div id="address-wrap" class="hidden">
               <input id="delivery-address" type="text" placeholder="Full delivery address (unit, street, postcode)" class="w-full rounded-xl border border-[#DFCBB5] bg-[#FDFBF8] px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#8B1A24]" />
             </div>
           </div>
 
-          <!-- Gift Note -->
           <div class="space-y-1.5">
             <label for="gift-note" class="block text-xs font-semibold uppercase tracking-wider text-[#7D5A50]">3. Free Gift Tag Message (Optional)</label>
             <input id="gift-note" type="text" maxlength="100" placeholder="e.g. Merry Christmas! Love, Mei" class="w-full rounded-xl border border-[#DFCBB5] bg-[#FDFBF8] px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#8B1A24]" />
           </div>
 
-          <!-- Totals + checkout stay visible -->
           <div id="checkout-foot">
           <div class="bg-[#FAF4EC] rounded-xl p-2.5 mb-2 space-y-0.5 text-sm">
             <div class="flex justify-between text-[#6A4A42]"><span>Subtotal</span><span id="summary-subtotal">RM0.00</span></div>
@@ -225,7 +201,7 @@
           </div>
 
           <button id="btn-place-order" class="w-full py-3 rounded-xl bg-[#8B1A24] hover:bg-[#70121B] text-white font-semibold text-sm shadow-sm transition flex items-center justify-center gap-2 disabled:opacity-45 disabled:cursor-not-allowed">
-            <i data-lucide="qr-code" class="w-4 h-4"></i> Place Order &amp; Pay via DuitNow
+            Place Order &amp; Pay via DuitNow
           </button>
           <p class="text-[11px] text-center text-[#8A6A60]">Instant DuitNow QR • Confirmed by @bakesbitesmy via WhatsApp</p>
           </div>
@@ -250,7 +226,7 @@
     <section id="view-kitchen" class="hidden space-y-6 animate-fade-slide">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white rounded-2xl border border-[#EEDFCC] p-5 shadow-sm">
         <div>
-          <h2 class="font-serif-brand text-2xl font-bold text-[#4A251D] flex items-center gap-2"><i data-lucide="chef-hat" class="w-5 h-5 text-[#8B1A24]"></i> @bakesbitesmy Baker Admin &amp; Costing</h2>
+          <h2 class="font-serif-brand text-2xl font-bold text-[#4A251D]">@bakesbitesmy Baker Admin &amp; Costing</h2>
           <p class="text-xs text-[#7D5A50]">Batch prep schedule, bulk batter calculator, ingredient wastage &amp; recipe costing.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
@@ -265,14 +241,14 @@
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
         <div class="lg:col-span-6 bg-white rounded-2xl border border-[#EEDFCC] p-5 shadow-sm space-y-3.5">
           <div class="flex items-center justify-between border-b border-[#F2E7D8] pb-2.5">
-            <h3 class="font-serif-brand text-lg font-bold text-[#4A251D] flex items-center gap-2"><i data-lucide="layers" class="w-4 h-4 text-[#8B1A24]"></i> Bulk Batches to Bake</h3>
+            <h3 class="font-serif-brand text-lg font-bold text-[#4A251D]">Bulk Batches to Bake</h3>
             <span class="text-[11px] text-[#7D5A50]">Auto-calculated from orders</span>
           </div>
           <div id="batch-prep-box" class="space-y-2.5 text-xs"></div>
         </div>
         <div class="lg:col-span-6 bg-white rounded-2xl border border-[#EEDFCC] p-5 shadow-sm space-y-3.5">
           <div class="flex items-center justify-between border-b border-[#F2E7D8] pb-2.5">
-            <h3 class="font-serif-brand text-lg font-bold text-[#4A251D] flex items-center gap-2"><i data-lucide="calendar-clock" class="w-4 h-4 text-[#8B1A24]"></i> Order Summary by Wave</h3>
+            <h3 class="font-serif-brand text-lg font-bold text-[#4A251D]">Order Summary by Wave</h3>
             <span class="text-[11px] text-[#7D5A50]">SKU breakdown</span>
           </div>
           <div id="wave-schedule-box" class="space-y-2.5 text-xs"></div>
@@ -282,7 +258,7 @@
       <div class="bg-white rounded-2xl border border-[#EEDFCC] p-5 shadow-sm space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#F2E7D8] pb-3">
           <div>
-            <h3 class="font-serif-brand text-lg font-bold text-[#4A251D] flex items-center gap-2"><i data-lucide="package-check" class="w-4 h-4 text-[#8B1A24]"></i> Kitchen Material Tracking (Usage, Saving &amp; Wastage)</h3>
+            <h3 class="font-serif-brand text-lg font-bold text-[#4A251D]">Kitchen Material Tracking (Usage, Saving &amp; Wastage)</h3>
             <p class="text-xs text-[#7D5A50]">Edit stock on hand or wastage % to track bulk-buy savings and reorder alerts.</p>
           </div>
         </div>
@@ -302,11 +278,11 @@
       <div class="bg-white rounded-2xl border border-[#EEDFCC] p-5 shadow-sm space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#F2E7D8] pb-3">
           <div>
-            <h3 class="font-serif-brand text-lg font-bold text-[#4A251D] flex items-center gap-2"><i data-lucide="calculator" class="w-4 h-4 text-[#8B1A24]"></i> Recipe Costing Sheet</h3>
+            <h3 class="font-serif-brand text-lg font-bold text-[#4A251D]">Recipe Costing Sheet</h3>
             <p class="text-xs text-[#7D5A50]">Edit ingredient/packaging costs or upload your PDF/CSV recipe sheet.</p>
           </div>
           <label class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#FDF3E3] hover:bg-[#F7E5C4] border border-[#E2C693] text-[#6E4912] text-xs font-semibold cursor-pointer transition shrink-0">
-            <i data-lucide="file-up" class="w-3.5 h-3.5"></i><span>Upload Recipe PDF / CSV</span>
+            <span>Upload Recipe PDF / CSV</span>
             <input id="recipe-file-input" type="file" accept=".pdf,.csv,.txt" class="hidden" />
           </label>
         </div>
@@ -332,34 +308,17 @@
     <section id="view-baker" class="hidden space-y-6 animate-fade-slide">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white rounded-2xl border border-[#EEDFCC] p-5 shadow-sm">
         <div>
-          <h2 class="font-serif-brand text-2xl font-bold text-[#4A251D] flex items-center gap-2"><i data-lucide="bell-ring" class="w-5 h-5 text-[#8B1A24]"></i> Orders</h2>
-          <p class="text-xs text-[#7D5A50]">New orders reach every unlocked team device instantly.</p>
+          <h2 class="font-serif-brand text-2xl font-bold text-[#4A251D]">Orders</h2>
+          <p class="text-xs text-[#7D5A50]">New orders appear here instantly on this device.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2 text-xs">
-          <span id="sync-pill" class="px-2.5 py-1 rounded-full bg-[#F5EBE0] text-[#7D5A50] font-semibold">Connecting…</span>
-          <button id="btn-enable-alerts" class="px-3 py-1.5 rounded-xl bg-[#FDF3E3] hover:bg-[#F7E5C4] border border-[#E2C693] text-[#6E4912] font-semibold">Browser alerts</button>
-          <button id="btn-phone-alerts" class="px-3 py-1.5 rounded-xl bg-[#8B1A24] text-white font-semibold">Phone alerts setup</button>
-        </div>
-      </div>
-
-      <div id="phone-alerts-box" class="hidden bg-[#FFF9EC] border border-[#E7CFA0] rounded-2xl p-5 text-xs space-y-3">
-        <h3 class="font-serif-brand text-lg font-bold text-[#4A251D]">Get new-order alerts on your phone</h3>
-        <ol class="list-decimal pl-5 space-y-1.5 text-[#5C3A32]">
-          <li>Install the free <strong>ntfy</strong> app (App Store or Google Play).</li>
-          <li>Open it, tap <strong>+</strong>, leave the server as <span class="font-mono">ntfy.sh</span>, and subscribe to the topic below.</li>
-          <li>Tap <strong>Send test alert</strong>. Your phone should buzz even with this page closed.</li>
-        </ol>
-        <p class="text-[11px] text-[#7D5A50]">This is only for order notifications — menu photos use Supabase, not ntfy.</p>
-        <div class="flex flex-wrap items-center gap-2">
-          <code id="alert-topic" class="px-3 py-1.5 rounded-lg bg-white border border-[#E2C693] font-mono text-[11px] select-all">bbm-xmas26-alerts-0ab2a380bf</code>
-          <button id="btn-copy-topic" class="px-3 py-1.5 rounded-lg border border-[#E2C693] bg-white font-semibold text-[#6E4912]">Copy topic</button>
-          <button id="btn-test-alert" class="px-3 py-1.5 rounded-lg bg-[#8B1A24] text-white font-semibold">Send test alert</button>
+          <span id="sync-pill" class="px-2.5 py-1 rounded-full bg-[#F5EBE0] text-[#7D5A50] font-semibold">Local session</span>
         </div>
       </div>
 
       <div class="bg-white rounded-2xl border border-[#EEDFCC] p-5 shadow-sm space-y-3.5">
         <div class="flex items-center justify-between border-b border-[#F2E7D8] pb-2.5">
-          <h3 class="font-serif-brand text-lg font-bold text-[#4A251D] flex items-center gap-2"><i data-lucide="inbox" class="w-4 h-4 text-[#8B1A24]"></i> Order Inbox</h3>
+          <h3 class="font-serif-brand text-lg font-bold text-[#4A251D]">Order Inbox</h3>
           <div class="flex items-center gap-3">
             <span id="inbox-count" class="text-[11px] text-[#7D5A50]"></span>
             <button id="inbox-read-all" class="text-[11px] font-semibold text-[#8B1A24] hover:underline">Mark all seen</button>
@@ -373,7 +332,7 @@
     <section id="view-packing" class="hidden space-y-6 animate-fade-slide">
       <div class="bg-[#FFF9EC] border border-[#E7CFA0] rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h2 class="font-serif-brand text-2xl font-bold text-[#4A251D] flex items-center gap-2"><i data-lucide="truck" class="w-5 h-5 text-[#B48224]"></i> Packing &amp; Delivery Route Hub</h2>
+          <h2 class="font-serif-brand text-2xl font-bold text-[#4A251D]">Packing &amp; Delivery Route Hub</h2>
           <p class="text-xs text-[#7D5A50]">Verify DuitNow payments, check off packing, optimize Klang Valley routes on Google Maps &amp; track fuel/toll costs.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2 text-xs">
@@ -386,7 +345,7 @@
         <div class="lg:col-span-7 bg-white rounded-2xl border border-[#EEDFCC] p-5 shadow-sm space-y-4">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#F2E7D8] pb-3">
             <div>
-              <h3 class="font-serif-brand text-lg font-bold text-[#4A251D] flex items-center gap-2"><i data-lucide="map-pinned" class="w-4 h-4 text-[#8B1A24]"></i> Klang Valley Route Sequence</h3>
+              <h3 class="font-serif-brand text-lg font-bold text-[#4A251D]">Klang Valley Route Sequence</h3>
               <p class="text-[11px] text-[#7D5A50]">Origin: @bakesbitesmy Kitchen (Subang Jaya USJ)</p>
             </div>
             <div class="flex items-center gap-2">
@@ -403,21 +362,21 @@
               <span>Toll-Saving Mode (avoid tolled highways in Google Maps)</span>
             </label>
             <a id="btn-open-gmaps" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#1A73E8] hover:bg-[#1558B0] text-white text-xs font-semibold shadow-sm transition">
-              <i data-lucide="navigation" class="w-3.5 h-3.5"></i> Open Route in Google Maps
+              Open Route in Google Maps
             </a>
           </div>
         </div>
 
         <div class="lg:col-span-5 bg-white rounded-2xl border border-[#EEDFCC] p-5 shadow-sm space-y-4">
           <div class="border-b border-[#F2E7D8] pb-3">
-            <h3 class="font-serif-brand text-lg font-bold text-[#4A251D] flex items-center gap-2"><i data-lucide="fuel" class="w-4 h-4 text-[#8B1A24]"></i> Route Costing &amp; Toll Saving</h3>
+            <h3 class="font-serif-brand text-lg font-bold text-[#4A251D]">Route Costing &amp; Toll Saving</h3>
             <p class="text-[11px] text-[#7D5A50]">Compare rider/fuel &amp; toll expenses against delivery fees collected.</p>
           </div>
           <div class="grid grid-cols-2 gap-3 text-xs">
-            <div><label class="block text-[#6A4A42] font-medium mb-1">Est. Distance (km)</label><input id="calc-km" type="number" min="1" step="1" value="38" class="w-full rounded-xl border border-[#DFCBB5] px-3 py-2 text-sm" /></div>
-            <div><label class="block text-[#6A4A42] font-medium mb-1">Car Mileage (km/L)</label><input id="calc-kml" type="number" min="1" step="0.5" value="14" class="w-full rounded-xl border border-[#DFCBB5] px-3 py-2 text-sm" /></div>
-            <div><label class="block text-[#6A4A42] font-medium mb-1">RON95 Fuel (RM/L)</label><input id="calc-fuel-price" type="number" min="0.5" step="0.05" value="2.05" class="w-full rounded-xl border border-[#DFCBB5] px-3 py-2 text-sm" /></div>
-            <div><label class="block text-[#6A4A42] font-medium mb-1">Est. Tolls (RM)</label><input id="calc-tolls" type="number" min="0" step="0.5" value="6.50" class="w-full rounded-xl border border-[#DFCBB5] px-3 py-2 text-sm" /></div>
+            <div><label class="block text-[#6A4A42] font-medium mb-1" for="calc-km">Est. Distance (km)</label><input id="calc-km" type="number" min="1" step="1" value="38" class="w-full rounded-xl border border-[#DFCBB5] px-3 py-2 text-sm" /></div>
+            <div><label class="block text-[#6A4A42] font-medium mb-1" for="calc-kml">Car Mileage (km/L)</label><input id="calc-kml" type="number" min="1" step="0.5" value="14" class="w-full rounded-xl border border-[#DFCBB5] px-3 py-2 text-sm" /></div>
+            <div><label class="block text-[#6A4A42] font-medium mb-1" for="calc-fuel-price">RON95 Fuel (RM/L)</label><input id="calc-fuel-price" type="number" min="0.5" step="0.05" value="2.05" class="w-full rounded-xl border border-[#DFCBB5] px-3 py-2 text-sm" /></div>
+            <div><label class="block text-[#6A4A42] font-medium mb-1" for="calc-tolls">Est. Tolls (RM)</label><input id="calc-tolls" type="number" min="0" step="0.5" value="6.50" class="w-full rounded-xl border border-[#DFCBB5] px-3 py-2 text-sm" /></div>
           </div>
           <div id="route-cost-summary" class="bg-[#FAF4EC] rounded-xl p-3.5 space-y-1.5 text-xs"></div>
         </div>
@@ -425,7 +384,7 @@
 
       <div class="bg-white rounded-2xl border border-[#EEDFCC] p-5 shadow-sm space-y-3.5">
         <div class="border-b border-[#F2E7D8] pb-2.5 flex items-center justify-between">
-          <h3 class="font-serif-brand text-lg font-bold text-[#4A251D] flex items-center gap-2"><i data-lucide="clipboard-check" class="w-4 h-4 text-[#8B1A24]"></i> Packaging &amp; Payment Verification Queue</h3>
+          <h3 class="font-serif-brand text-lg font-bold text-[#4A251D]">Packaging &amp; Payment Verification Queue</h3>
           <span class="text-[11px] text-[#7D5A50]">Tick packing items &amp; confirm DuitNow</span>
         </div>
         <div id="admin-orders-list" class="space-y-3"></div>
@@ -436,18 +395,18 @@
     <section id="view-ledger" class="hidden space-y-5 animate-fade-slide">
       <div class="bg-white rounded-2xl border border-[#EEDFCC] p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h2 class="font-serif-brand text-2xl font-bold text-[#4A251D] flex items-center gap-2"><i data-lucide="book-open-check" class="w-5 h-5 text-[#8B1A24]"></i> @bakesbitesmy Account Ledger</h2>
-          <p class="text-xs text-[#7D5A50]">Confirmed orders post automatically with recipe cost and delivery costs. Add your own expenses; every team device sees the same entries.</p>
+          <h2 class="font-serif-brand text-2xl font-bold text-[#4A251D]">@bakesbitesmy Account Ledger</h2>
+          <p class="text-xs text-[#7D5A50]">Confirmed orders post automatically with recipe cost and delivery costs. Add your own expenses.</p>
         </div>
         <button type="button" id="btn-export-ledger" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#FDF3E3] hover:bg-[#F7E5C4] border border-[#E2C693] text-[#6E4912] text-xs font-semibold transition">
-          <i data-lucide="download" class="w-3.5 h-3.5"></i> Export CSV Ledger
+          Export CSV Ledger
         </button>
       </div>
       <div id="ledger-kpi-grid" class="grid grid-cols-2 lg:grid-cols-5 gap-3"></div>
       <div id="ledger-tax-compliance" class="bg-[#FFF9EC] border border-[#E7CFA0] rounded-2xl p-4 grid grid-cols-1 md:grid-cols-3 gap-3 text-xs"></div>
       <form id="ledger-entry-form" class="bg-white rounded-2xl border border-[#EEDFCC] p-4 shadow-sm grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end text-xs">
         <div class="sm:col-span-3">
-          <label class="block text-[#6A4A42] font-medium mb-1">Account Category</label>
+          <label class="block text-[#6A4A42] font-medium mb-1" for="le-account">Account Category</label>
           <select id="le-account" class="w-full rounded-xl border border-[#DFCBB5] bg-[#FDFBF8] px-2.5 py-2 text-xs">
             <option value="5100 - Raw Ingredients (COGS)">5100 - Raw Ingredients (COGS)</option>
             <option value="5200 - Packaging &amp; Ribbons">5200 - Packaging &amp; Ribbons</option>
@@ -457,12 +416,12 @@
             <option value="4000 - Sales / Other Income">4000 - Sales / Other Income</option>
           </select>
         </div>
-        <div class="sm:col-span-4"><label class="block text-[#6A4A42] font-medium mb-1">Description / Invoice Ref</label><input id="le-desc" type="text" required placeholder="e.g. Anchor Butter 10kg carton (Inv #441)" class="w-full rounded-xl border border-[#DFCBB5] px-2.5 py-2 text-xs" /></div>
+        <div class="sm:col-span-4"><label class="block text-[#6A4A42] font-medium mb-1" for="le-desc">Description / Invoice Ref</label><input id="le-desc" type="text" required placeholder="e.g. Anchor Butter 10kg carton (Inv #441)" class="w-full rounded-xl border border-[#DFCBB5] px-2.5 py-2 text-xs" /></div>
         <div class="sm:col-span-2">
-          <label class="block text-[#6A4A42] font-medium mb-1">Type</label>
+          <label class="block text-[#6A4A42] font-medium mb-1" for="le-type">Type</label>
           <select id="le-type" class="w-full rounded-xl border border-[#DFCBB5] bg-[#FDFBF8] px-2.5 py-2 text-xs"><option value="debit">Debit (Expense)</option><option value="credit">Credit (Income)</option></select>
         </div>
-        <div class="sm:col-span-2"><label class="block text-[#6A4A42] font-medium mb-1">Amount (RM)</label><input id="le-amount" type="number" step="0.01" min="0.01" required placeholder="0.00" class="w-full rounded-xl border border-[#DFCBB5] px-2.5 py-2 text-xs" /></div>
+        <div class="sm:col-span-2"><label class="block text-[#6A4A42] font-medium mb-1" for="le-amount">Amount (RM)</label><input id="le-amount" type="number" step="0.01" min="0.01" required placeholder="0.00" class="w-full rounded-xl border border-[#DFCBB5] px-2.5 py-2 text-xs" /></div>
         <div class="sm:col-span-1"><button type="submit" class="w-full py-2 rounded-xl bg-[#8B1A24] hover:bg-[#70121B] text-white font-semibold text-xs transition">+ Post</button></div>
       </form>
       <div class="bg-white rounded-2xl border border-[#EEDFCC] p-5 shadow-sm space-y-3">
@@ -488,8 +447,8 @@
     <section id="view-chat" class="hidden space-y-5 animate-fade-slide">
       <div class="bg-gradient-to-r from-[#4A251D] to-[#7A141E] text-white rounded-2xl p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h2 class="font-serif-brand text-2xl font-bold flex items-center gap-2"><i data-lucide="messages-square" class="w-5 h-5 text-[#FDE8B4]"></i> @bakesbitesmy Team Chat</h2>
-          <p class="text-xs text-[#F9E8D6]/90">Live chat between everyone unlocked on the team. Only the team sees it.</p>
+          <h2 class="font-serif-brand text-2xl font-bold">@bakesbitesmy Team Chat</h2>
+          <p class="text-xs text-[#F9E8D6]/90">Live chat between everyone unlocked on the team.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2 text-xs">
           <label class="flex items-center gap-1.5 text-[#FDE8B4] font-semibold">Your name
@@ -519,7 +478,7 @@
   <!-- Footer -->
   <footer class="border-t border-[#EEDFCC] bg-[#FAF3EA] py-4 px-4 text-center text-xs text-[#7D5A50]">
     @bakesbitesmy • Subang Jaya, Klang Valley • WhatsApp / IG:
-    <a href="https://wa.me/60380811168" target="_blank" rel="noopener noreferrer" class="text-[#8B1A24] font-semibold underline">@bakesbitesmy (+60 3-8081 1168)</a>
+    <a href="https://wa.me/60380811168" target="_blank" rel="noopener noreferrer" class="text-[#8B1A24] font-semibold underline">@bakesbitesmy</a>
   </footer>
 
   <!-- LOGIN MODAL -->
@@ -527,16 +486,16 @@
     <div class="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 shadow-xl animate-fade-slide">
       <div class="flex items-center justify-between">
         <h3 class="font-serif-brand text-xl font-bold text-[#4A251D]">Sign In with WhatsApp</h3>
-        <button id="btn-login-close" class="p-1 rounded-lg hover:bg-[#F5EBE0] text-[#7D5A50]"><i data-lucide="x" class="w-5 h-5"></i></button>
+        <button id="btn-login-close" class="p-1 rounded-lg hover:bg-[#F5EBE0] text-[#7D5A50]" aria-label="Close">✕</button>
       </div>
       <p class="text-xs text-[#6A4A42]">Enter your name &amp; Malaysian mobile number so @bakesbitesmy can send your DuitNow confirmation &amp; delivery updates.</p>
       <form id="login-form" class="space-y-3">
         <div>
-          <label class="block text-xs font-medium text-[#5C3A32] mb-1">Your Name</label>
+          <label class="block text-xs font-medium text-[#5C3A32] mb-1" for="login-name">Your Name</label>
           <input id="login-name" type="text" required placeholder="e.g. Mei Ling" class="w-full rounded-xl border border-[#DFCBB5] px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#8B1A24]" />
         </div>
         <div>
-          <label class="block text-xs font-medium text-[#5C3A32] mb-1">WhatsApp / Mobile Number</label>
+          <label class="block text-xs font-medium text-[#5C3A32] mb-1" for="login-phone">WhatsApp / Mobile Number</label>
           <input id="login-phone" type="tel" required placeholder="e.g. 012-345 6789" class="w-full rounded-xl border border-[#DFCBB5] px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#8B1A24]" />
           <p id="login-error" class="hidden text-xs text-red-600 mt-1">Please enter a valid Malaysian mobile number (e.g. 012-3456789).</p>
         </div>
@@ -545,7 +504,7 @@
       <div class="pt-3 border-t border-[#F2E7D8] space-y-2">
         <p class="text-[11px] text-[#7D5A50] text-center">Bakery staff?</p>
         <button type="button" id="btn-team-auth" class="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl border border-[#E2C693] bg-[#FFF9EC] hover:bg-[#F7E5C4] text-sm font-semibold text-[#6E4912] transition">
-          <i data-lucide="lock" class="w-4 h-4"></i><span id="team-auth-label">Sign in as Bakery Team</span>
+          <span id="team-auth-label">Sign in as Bakery Team</span>
         </button>
       </div>
     </div>
@@ -559,7 +518,7 @@
           <span class="bg-white text-[#ED2C67] font-bold text-xs px-2 py-0.5 rounded">DuitNow QR</span>
           <span class="font-semibold text-sm">Instant Payment</span>
         </div>
-        <button id="btn-duitnow-close" class="p-1 rounded-lg hover:bg-white/20"><i data-lucide="x" class="w-5 h-5"></i></button>
+        <button id="btn-duitnow-close" class="p-1 rounded-lg hover:bg-white/20" aria-label="Close">✕</button>
       </div>
       <div class="p-5 space-y-4 text-center">
         <div>
@@ -567,23 +526,24 @@
           <p class="font-bold text-base text-[#2D1815]">ONCHAINZ RESOURCES <span class="font-medium text-[#7D5A50]">(@bakesbitesmy)</span></p>
           <p class="text-xs text-[#7D5A50]">Order Ref: <span id="qr-order-ref" class="font-mono font-semibold text-[#8B1A24]"></span></p>
         </div>
-        <div class="inline-block rounded-2xl border-2 duitnow-border bg-white shadow-sm overflow-hidden max-w-[240px]">
-          <img id="duitnow-qr-img" alt="DuitNow QR for ONCHAINZ RESOURCES" class="w-full max-h-[46vh] object-contain block" />
+        <div id="duitnow-qr-box" class="inline-flex flex-col items-center justify-center rounded-2xl border-2 duitnow-border bg-white shadow-sm p-5 max-w-[240px] min-h-[180px]">
+          <div class="text-4xl font-bold text-[#ED2C67] tracking-tight">DuitNow</div>
+          <div class="text-[11px] font-semibold text-[#2D1815] mt-1">Scan or type the amount</div>
+          <div class="text-[10px] text-[#7D5A50] mt-1 text-center">Use any banking or e-wallet app and enter the reference below.</div>
         </div>
-        <a id="duitnow-qr-save" download="bakesbitesmy-duitnow-qr.png" href="#" class="block text-[11px] font-semibold text-[#ED2C67] underline">Save QR image to your phone</a>
         <div id="qr-order-items" class="bg-[#FDFBF8] border border-[#EEDFCC] rounded-xl p-3 text-left text-xs space-y-1"></div>
         <div class="bg-[#FAF4EC] rounded-xl py-2.5 px-4 flex items-center justify-between">
           <span class="text-xs text-[#6A4A42] font-medium">Amount to Transfer</span>
           <span id="qr-amount" class="text-xl font-bold text-[#8B1A24]">RM0.00</span>
         </div>
-        <p class="text-[11px] text-[#6A4A42] leading-relaxed">Scan with any banking or e-wallet app. Type the exact amount above and put <strong>your order ref</strong> in the DuitNow note. Your bank app will show <strong>ONCHAINZ RESOURCES</strong> as the payee.</p>
+        <p class="text-[11px] text-[#6A4A42] leading-relaxed">Type the exact amount above and put <strong>your order ref</strong> in the DuitNow note. Your bank app will show <strong>ONCHAINZ RESOURCES</strong> as the payee.</p>
         <form id="payment-confirm-form" class="space-y-3 text-left pt-1">
           <div>
-            <label class="block text-xs font-medium text-[#5C3A32] mb-1">DuitNow Reference / Note (Optional)</label>
+            <label class="block text-xs font-medium text-[#5C3A32] mb-1" for="payment-ref-input">DuitNow Reference / Note (Optional)</label>
             <input id="payment-ref-input" type="text" placeholder="e.g. Ref 994812 or Paid via MAE" class="w-full rounded-xl border border-[#DFCBB5] px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#ED2C67]" />
           </div>
           <button type="submit" class="w-full py-2.5 rounded-xl duitnow-pink hover:opacity-95 text-white font-semibold text-sm transition flex items-center justify-center gap-2">
-            <i data-lucide="check-circle-2" class="w-4 h-4"></i> I Have Paid — Submit for Verification
+            I Have Paid - Submit for Verification
           </button>
         </form>
       </div>
@@ -593,56 +553,41 @@
   <!-- FULL POSTER MODAL -->
   <div id="modal-poster" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="relative max-w-md w-full animate-fade-slide">
-      <button id="btn-poster-close" class="absolute -top-3 -right-3 z-10 w-8 h-8 rounded-full bg-white text-[#8B1A24] shadow-md flex items-center justify-center hover:bg-[#FAF0E4]"><i data-lucide="x" class="w-4 h-4"></i></button>
-      <img id="poster-full-img" alt="bakesbitesmy Christmas Menu" class="w-full h-auto max-h-[88vh] object-contain rounded-2xl shadow-2xl mx-auto" />
+      <button id="btn-poster-close" class="absolute -top-3 -right-3 z-10 w-8 h-8 rounded-full bg-white text-[#8B1A24] shadow-md flex items-center justify-center hover:bg-[#FAF0E4]" aria-label="Close">✕</button>
+      <div id="poster-full-box" class="w-full rounded-2xl shadow-2xl bg-[#7A141E] text-[#FDE8B4] p-8 text-center space-y-3">
+        <div class="font-serif-brand text-3xl font-bold">@bakesbitesmy</div>
+        <div class="text-sm">Christmas &amp; Festive Menu</div>
+        <div class="text-xs text-[#FDE8B4]/80">Pure Butter • Dark Couverture • Less Sweet</div>
+        <div class="text-xs text-[#FDE8B4]/80">Delivery Waves: 19, 22, 23 &amp; 24 Dec</div>
+        <div class="text-xs text-[#FDE8B4]/80">Self-Pickup: Subang Jaya / USJ</div>
+      </div>
     </div>
   </div>
 
-  <!-- BAKERY TEAM FIREBASE LOGIN -->
+  <!-- BAKERY TEAM LOGIN -->
   <div id="modal-team" class="hidden fixed inset-0 z-50 bg-black/55 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-sm w-full p-6 space-y-4 shadow-xl animate-fade-slide">
       <div class="flex items-center justify-between">
-        <h3 class="font-serif-brand text-xl font-bold text-[#4A251D] flex items-center gap-2"><i data-lucide="lock" class="w-4 h-4 text-[#8B1A24]"></i> Bakery Team Access</h3>
-        <button id="btn-team-close" class="p-1 rounded-lg hover:bg-[#F5EBE0] text-[#7D5A50]"><i data-lucide="x" class="w-5 h-5"></i></button>
+        <h3 class="font-serif-brand text-xl font-bold text-[#4A251D]">Bakery Team Access</h3>
+        <button id="btn-team-close" class="p-1 rounded-lg hover:bg-[#F5EBE0] text-[#7D5A50]" aria-label="Close">✕</button>
       </div>
-      <p class="text-xs text-[#6A4A42]">Sign in with an authorised bakery team Firebase account.</p>
+      <p class="text-xs text-[#6A4A42]">Enter the shared bakery PIN to unlock the team tools on this device.</p>
       <form id="team-form" class="space-y-3">
         <div>
-          <label class="block text-xs font-medium text-[#5C3A32] mb-1">Team email</label>
-          <input id="team-email" type="email" required autocomplete="username" placeholder="name@example.com" class="w-full rounded-xl border border-[#DFCBB5] px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#8B1A24]" />
-        </div>
-        <div>
-          <label class="block text-xs font-medium text-[#5C3A32] mb-1">Password</label>
-          <input id="team-password" type="password" required autocomplete="current-password" placeholder="Firebase account password" class="w-full rounded-xl border border-[#DFCBB5] px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#8B1A24]" />
-          <p id="team-error" class="hidden text-xs text-red-600 mt-1">Sign-in failed or this account is not authorised for the bakery team.</p>
+          <label class="block text-xs font-medium text-[#5C3A32] mb-1" for="team-pin">Team PIN</label>
+          <input id="team-pin" type="password" required autocomplete="off" placeholder="Enter PIN" class="w-full rounded-xl border border-[#DFCBB5] px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#8B1A24]" />
+          <p id="team-error" class="hidden text-xs text-red-600 mt-1">Wrong PIN. Please try again.</p>
         </div>
         <button id="team-submit" type="submit" class="w-full py-2.5 rounded-xl bg-[#8B1A24] hover:bg-[#70121B] text-white font-semibold text-sm transition">Sign In</button>
       </form>
-    </div>
-  </div>
-
-  <!-- NEW ORDER ALERT MODAL (team) -->
-  <div id="modal-order-alert" class="hidden fixed inset-0 z-[60] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-sm w-full overflow-hidden shadow-2xl animate-fade-slide">
-      <div class="bg-gradient-to-r from-[#9E1F2A] to-[#74141D] text-white px-5 py-4 flex items-center gap-3">
-        <span class="animate-pulse text-2xl">🔔</span>
-        <div>
-          <div class="font-serif-brand text-xl font-bold" id="oa-title">New order!</div>
-          <div class="text-[11px] text-[#FDE8B4]">Check the payment, then confirm</div>
-        </div>
-      </div>
-      <div id="oa-list" class="p-4 space-y-3 max-h-[50vh] overflow-y-auto text-xs"></div>
-      <div class="p-4 pt-0 flex gap-2">
-        <button id="oa-view" class="flex-1 py-2.5 rounded-xl bg-[#8B1A24] hover:bg-[#70121B] text-white font-semibold text-sm transition">View orders</button>
-        <button id="oa-dismiss" class="px-4 py-2.5 rounded-xl border border-[#DFCBB5] text-[#5C3A32] text-sm font-medium hover:bg-[#FAF0E4] transition">Dismiss</button>
-      </div>
+      <p class="text-[11px] text-[#7D5A50]">Demo PIN: <span class="font-mono font-semibold">2468</span></p>
     </div>
   </div>
 
   <!-- ORDER PLACED MODAL -->
   <div id="modal-placed" class="hidden fixed inset-0 z-50 bg-black/55 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-sm w-full p-6 space-y-4 shadow-2xl text-center animate-fade-slide">
-      <div class="w-14 h-14 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto"><i data-lucide="check" class="w-7 h-7"></i></div>
+      <div class="w-14 h-14 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto text-2xl">✓</div>
       <div>
         <h3 class="font-serif-brand text-2xl font-bold text-[#4A251D]">Order placed!</h3>
         <p class="text-xs text-[#7D5A50] mt-1">Order <span id="placed-id" class="font-mono font-semibold text-[#8B1A24]"></span> • <span id="placed-total" class="font-semibold"></span></p>
@@ -657,51 +602,11 @@
 
   <!-- TOAST -->
   <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-[#2D1815] text-white text-xs sm:text-sm px-4 py-2.5 rounded-full shadow-lg flex items-center gap-2">
-    <i data-lucide="check" class="w-4 h-4 text-[#F3D27A]"></i>
+    <span class="text-[#F3D27A]">✓</span>
     <span id="toast-msg"></span>
   </div>
 
   <script>
-    // ================================================================
-    // FIREBASE CONNECTION
-    // ================================================================
-    const firebaseConfig = {
-      apiKey: "AIzaSyAokUr1Z9nekt-YkKVp_tOmxiuNRblDUQM",
-      authDomain: "bakesbiteswebpage.firebaseapp.com",
-      databaseURL: "https://bakesbiteswebpage-default-rtdb.asia-southeast1.firebasedatabase.app",
-      projectId: "bakesbiteswebpage",
-      messagingSenderId: "228379028649",
-      appId: "1:228379028649:web:452477adc4d209086e0db8",
-      measurementId: "G-NLMBYEMZES"
-    };
-    firebase.initializeApp(firebaseConfig);
-    const firebaseDb = firebase.database();
-    const firebaseAuth = firebase.auth();
-
-    // ================================================================
-    // SUPABASE STORAGE (menu images only; Firebase remains the app database)
-    // Firebase ID tokens are passed directly to Supabase Third-Party Auth.
-    // ================================================================
-    const SUPABASE_URL = 'https://lneqxulsodwhwwjfpjnh.supabase.co';
-    const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_vmUztA6mgFUAHlXM8FnKrQ_L2GWWgq1';
-    const SUPABASE_IMAGE_BUCKET = 'BakesBitesWebpageImages';
-    const supabaseClient = window.supabase.createClient(
-      SUPABASE_URL,
-      SUPABASE_PUBLISHABLE_KEY,
-      {
-        accessToken: async () => {
-          const user = firebaseAuth.currentUser;
-          return user ? await user.getIdToken() : null;
-        }
-      }
-    );
-    let firebaseTeamAuthorized = false;
-    let teamOrdersListenerStarted = false;
-    let firebaseReady = false;
-    let firebaseApplying = false;
-    let firebaseMenuWrite = Promise.resolve();
-    let firebaseSharedWrite = Promise.resolve();
-
     // ================================================================
     // 1. MASTER DATA
     // ================================================================
@@ -725,7 +630,7 @@
 
     const PACKAGES = [
       mk('secret-santa', 'Secret Santa Duo', 35, 'Best Seller', '3 boxes for RM96 (Save RM9)', '100g Sea Salt Brookies pouch + 8pc Sea Salt Brownies in a ribboned window box.', 'Box', 'box', 'gift', '🎁', 'red', 0.125, 1, 0, 11.50, 3.20, ['Christmas']),
-      mk('hostess-luxe', 'Hostess Luxe Box', 58, 'Girlfriends Favourite', 'Includes Gingerbread & Card', '100g Brookies + 16pc 2-Flavor Brownies + Gingerbread Cookie + Greeting Card.', 'Box', 'box', 'sparkles', '✨', 'gold', 0.25, 1, 1, 19.80, 4.50, ['Christmas']),
+      mk('hostess-luxe', 'Hostess Luxe Box', 58, 'Girlfriends Favourite', 'Includes Gingerbread & Card', '100g Brookies + 16pc 2-Flavor Brownies + Gingerbread Cookie + Greeting Card.', 'Box', 'box', 'sparkles', '', 'gold', 0.25, 1, 1, 19.80, 4.50, ['Christmas']),
       mk('party-brownies', '4-Flavor Party Brownies', 95, 'Value King', '8" Square • 64 bite-size pcs', 'Sea Salt, Dark Choc Almond, Biscoff Crunch & Peppermint with satin ribbon.', '8" Tray', 'brownie', 'cake-slice', '🍫', 'green', 1.0, 0, 0, 33.00, 5.50, ['Christmas']),
       mk('office-bulk', 'Office Bulk Brookie Pack', 135, 'Corporate & Teachers', 'RM13.50/pouch • 2-wk shelf life', '10x 100g Sea Salt Brookie pouches finished with Merry Christmas stickers.', '10-Pack', 'box', 'package', '📦', 'purple', 0, 10, 0, 46.00, 8.50, ['Corporate']),
       mk('brownie-cookies-sea-salt', 'Brownie Cookies with Sea Salt Flakes', 30, 'Signature', 'Fudgy brownie cookie • Sea salt', 'Brownie Cookies with Sea Salt Flakes. Crisp edges, chewy fudgy centers.', 'Jar / Box', 'brownie', 'cookie', '🍪', 'red', 0.1, 1, 0, 9.50, 2.80),
@@ -733,8 +638,8 @@
       mk('traditional-walnut-cookies', 'Traditional Walnut Cookies - 核桃酥', 33, 'Heirloom Recipe', 'Crumbly melt-in-mouth walnut', '1. Traditional Walnut Cookies - 核桃酥, fragrant roasted walnuts.', 'Jar / Box', 'cookie', 'cookie', '🌰', 'brown', 0, 0, 0, 10.50, 3.00),
       mk('gingerbreadman-cookie-6', 'Gingerbreadman Cookie', 6, 'Kids Favourite', 'Spiced molasses & royal icing', 'Our Gingerbreadman was baked with aromatic festive spices.', '1 pc', 'cookie', 'cookie', '🧑‍🍳', 'red', 0, 0, 1, 1.80, 0.70),
       mk('gingersnaps-organic-molasses', 'Gingersnaps with Organic Molasses', 30, 'European Classic', 'Chewy spiced gingersnaps', 'Traditional European chewy cookies with organic molasses.', 'Jar / Box', 'cookie', 'cookie', '🍪', 'brown', 0, 0, 0, 9.00, 2.80),
-      mk('maamoul-ajwa-dates-box', "Ma'amoul & Ajwa Dates Gift Box", 34, 'Gift Ready', 'Localised Arab-Medjool style', 'The "1st & Only" Localised Arab Product gift box with Ajwa dates & maamoul.', 'Gift Box', 'nuts', 'gift', '🌙', 'green', 0, 0, 0, 14.00, 4.00),
-      mk('brownie-cookie-sea-salt-peppermint', 'Brownie Cookie (Sea-salt or Peppermint)', 28, '2 Flavours', 'Choose Sea-Salt or Peppermint', 'Brownie Cookie (Sea-salt or Peppermint) — specify choice in notes.', 'Box', 'brownie', 'cookie', '🍪', 'red', 0.125, 1, 0, 9.00, 2.50),
+      mk('maamoul-ajwa-dates-box', "Ma'amoul & Ajwa Dates Gift Box", 34, 'Gift Ready', 'Localised Arab-Medjool style', 'The "1st & Only" Localised Arab Product gift box with Ajwa dates & maamoul.', 'Gift Box', 'nuts', 'gift', '', 'green', 0, 0, 0, 14.00, 4.00),
+      mk('brownie-cookie-sea-salt-peppermint', 'Brownie Cookie (Sea-salt or Peppermint)', 28, '2 Flavours', 'Choose Sea-Salt or Peppermint', 'Brownie Cookie (Sea-salt or Peppermint) - specify choice in notes.', 'Box', 'brownie', 'cookie', '🍪', 'red', 0.125, 1, 0, 9.00, 2.50),
       mk('butter-shortbread-cheese', 'Butter Shortbread - with shredded cheese', 33, '2 Types Combo', 'Savory cheese + sweet butter', 'A box with a combination of 2 types of butter shortbread with shredded cheese.', 'Box', 'cookie', 'cookie', '🧀', 'gold', 0, 0, 0, 10.50, 3.00),
       mk('sea-salt-peppermint-brownie', 'Sea-Salt or Peppermint Brownie', 28, 'Signature', 'Specify Sea-Salt or Peppermint', 'Specify your choice of either Sea-Salt or Peppermint Brownie.', 'Box of 9', 'brownie', 'cake-slice', '🍫', 'green', 0.15, 0, 0, 8.50, 2.50),
       mk('roasted-almond-nuts', 'Roasted Almond Nuts', 28, 'Freshly Baked', 'Crunchy home-roasted almonds', 'Freshly homebaked Almond nuts with a light savoury-sweet roast.', 'Jar / Pouch', 'nuts', 'nut', '🥜', 'brown', 0, 0, 0, 13.00, 2.50),
@@ -751,7 +656,7 @@
       mk('dark-choc-chip-loaded-muffins', 'Dark Choc-chip Loaded Muffins', 26, 'Freshly Baked', 'Loaded with dark choc chips', 'Freshly baked with LOADS of dark choc chips in every bite.', 'Box of 4 / 6', 'bread', 'cake', '🧁', 'brown', 0, 0, 0, 8.50, 2.50),
       mk('almond-double-choc-muffin', 'Almond Double Choc Muffin.', 26, 'Freshly Baked', 'Roasted almond + double choc', 'Freshly baked with Roasted Almond and double chocolate.', 'Box of 4 / 6', 'bread', 'cake', '🧁', 'brown', 0, 0, 0, 8.80, 2.50),
       mk('baked-bites-mixed-nuts', 'Baked Bites!', 10, 'Healthy Snack', 'Oven-baked mixed nuts', 'Oven baked mixed nuts Consisting Almond, walnut & seeds.', 'Snack Pack', 'nuts', 'nut', '🥜', 'green', 0, 0, 0, 4.00, 1.20),
-      mk('party-box-sea-salt-brownies', 'Party Box - Signature Sea salt Chewy Brownies', 85, 'Party Size', 'Signature sea-salt chewy brownies', 'Signature Sea-Salt Chewy brownies party box for sharing.', 'Party Box', 'brownie', 'cake-slice', '🎉', 'red', 0.75, 0, 0, 26.00, 5.00),
+      mk('party-box-sea-salt-brownies', 'Party Box - Signature Sea salt Chewy Brownies', 85, 'Party Size', 'Signature sea-salt chewy brownies', 'Signature Sea-Salt Chewy brownies party box for sharing.', 'Party Box', 'brownie', 'cake-slice', '', 'red', 0.75, 0, 0, 26.00, 5.00),
       mk('roasted-walnut-banana-loaf', 'Roasted Walnut Banana Loaf', 32, 'Omega-3 & 6', 'Moist banana loaf + walnuts', 'You gotta love this Omega-3 & 6 powerhouse banana loaf.', 'Loaf', 'bread', 'cake', '🍌', 'gold', 0, 0, 0, 10.50, 2.80),
       mk('roasted-almond-banana-loaf', 'Roasted Almond nuts Banana Loaf', 32, 'High Protein', 'Moist banana loaf + almonds', 'You gotta love this High Protein & Moist roasted almond banana loaf.', 'Loaf', 'bread', 'cake', '🍌', 'gold', 0, 0, 0, 10.50, 2.80)
     ];
@@ -772,12 +677,10 @@
 
     const WA_NUMBER = '60380811168';
     const ORIGIN_ADDRESS = 'USJ 11, Subang Jaya, Selangor';
-
-    // Menu poster image (full Christmas menu). Replace with any direct image URL.
-    const POSTER_IMAGE = '';
+    const TEAM_PIN = '2468';
 
     // ================================================================
-    // 2. STATE
+    // 2. STATE (in memory only - no localStorage)
     // ================================================================
     let minimised = [];
     let state = {
@@ -812,67 +715,8 @@
     };
 
     // ================================================================
-    // 3. PERSISTENCE & HELPERS
+    // 3. HELPERS
     // ================================================================
-    function loadPersisted() {
-      try {
-        const u = localStorage.getItem('bb_user_v2');
-        if (u) state.user = JSON.parse(u);
-        const o = localStorage.getItem('bb_orders_v3');
-        if (o) state.orders = JSON.parse(o);
-        const l = localStorage.getItem('bb_ledger_v1');
-        if (l) state.ledger = JSON.parse(l);
-        const c = localStorage.getItem('bb_chat_v1');
-        if (c) state.chatMessages = JSON.parse(c);
-        const w = localStorage.getItem('bb_waves_v1');
-        if (w) {
-          const saved = JSON.parse(w);
-          if (Array.isArray(saved) && saved.length) {
-            DELIVERY_WAVES.length = 0;
-            saved.forEach(x => DELIVERY_WAVES.push(x));
-          }
-        }
-      } catch (e) {}
-    }
-
-    function savePersisted() {
-      try {
-        if (state.user) localStorage.setItem('bb_user_v2', JSON.stringify(state.user));
-        localStorage.setItem('bb_orders_v3', JSON.stringify(state.orders));
-        localStorage.setItem('bb_ledger_v1', JSON.stringify(state.ledger));
-        localStorage.setItem('bb_chat_v1', JSON.stringify(state.chatMessages));
-        localStorage.setItem('bb_waves_v1', JSON.stringify(DELIVERY_WAVES));
-      } catch (e) {}
-      if (firebaseReady && firebaseTeamAuthorized && !firebaseApplying) {
-        const shared = {
-          orders: state.orders, ledger: state.ledger, chatMessages: state.chatMessages,
-          waves: DELIVERY_WAVES, ingredients: state.ingredients, costing: state.costing
-        };
-        firebaseSharedWrite = firebaseSharedWrite
-          .then(async () => {
-            await firebaseDb.ref('shared').update(shared);
-            for (const order of state.orders) {
-              if (order && order.id) await firebaseDb.ref('publicOrders/' + order.id).update(order);
-            }
-          })
-          .catch(e => { console.error('Firebase shared-data save failed:', e); showToast('Could not save shared data to Firebase. Check database rules and connection.'); });
-      }
-    }
-
-    function saveMenuToFirebase() {
-      if (!firebaseReady) return;
-      const menu = PACKAGES.map(p => ({
-        id: p.id, name: p.name, price: p.price, badge: p.badge, promo: p.promo, desc: p.desc,
-        unit: p.unit, category: p.category, icon: p.icon, emoji: p.emoji, accent: p.accent, headerBg: p.headerBg,
-        brownieTrays: p.brownieTrays, brookiePouches: p.brookiePouches, gingerbreadCount: p.gingerbreadCount,
-        ingCost: p.ingCost, packCost: p.packCost, availability: p.availability, hidden: p.hidden,
-        imageUrl: p.imageUrl, tags: tagsOf(p)
-      }));
-      firebaseMenuWrite = firebaseMenuWrite
-        .then(() => firebaseDb.ref('menu').set(menu))
-        .catch(e => { console.error('Firebase menu save failed:', e); });
-    }
-
     function showToast(msg, ms) {
       const toast = document.getElementById('toast');
       document.getElementById('toast-msg').textContent = msg;
@@ -893,10 +737,10 @@
       const h = Number(m[1]);
       return `${h % 12 || 12}:${m[2]} ${h >= 12 ? 'PM' : 'AM'}`;
     }
-    function fmtRange(a, b) { return `${fmt12(a)} – ${fmt12(b)}`; }
+    function fmtRange(a, b) { return `${fmt12(a)} - ${fmt12(b)}`; }
     function tidyTimes(s) {
       return String(s == null ? '' : s)
-        .replace(/\b(\d{1,2}:\d{2})\s*[–-]\s*(\d{1,2}:\d{2})\b/g, (m, a, b) => fmtRange(a, b))
+        .replace(/\b(\d{1,2}:\d{2})\s*[--]\s*(\d{1,2}:\d{2})\b/g, (m, a, b) => fmtRange(a, b))
         .replace(/\b(\d{1,2}):(\d{2})\s*([ap])\.?m\.?/gi, (m, h, mi, ap) => `${Number(h)}:${mi} ${ap.toUpperCase()}M`);
     }
     function fmtStoredTime(t) {
@@ -997,7 +841,6 @@
           <div>
             <div class="bg-gradient-to-r ${escH(pkg.headerBg || 'from-[#9E1F2A] to-[#74141D]')} text-white px-4 py-3 flex items-center justify-between gap-2">
               <span class="inline-flex items-center gap-1.5 text-xs font-semibold truncate">
-                <i data-lucide="${escH(pkg.icon || 'gift')}" class="w-4 h-4 text-[#FDE8B4] shrink-0"></i>
                 <span class="truncate">${escH(pkg.badge || 'Bakesbites')}</span>
               </span>
               <span class="text-lg font-bold text-[#FDE8B4] shrink-0">RM${Number(pkg.price).toFixed(2)}</span>
@@ -1017,9 +860,9 @@
             <div class="flex items-center gap-2 ml-auto">
               ${disabled
                 ? `<span class="text-[11px] font-semibold text-[#8B1A24] bg-[#FDE4E7] px-2.5 py-1 rounded-lg">${isSoldOut ? 'Sold Out' : 'Not Available'}</span>`
-                : `<button type="button" data-action="dec" data-id="${escH(pkg.id)}" class="qty-btn w-8 h-8 rounded-full border border-[#DFCBB5] flex items-center justify-center text-[#5C3A32] hover:bg-[#FAF0E4] transition"><i data-lucide="minus" class="w-3.5 h-3.5"></i></button>
+                : `<button type="button" data-action="dec" data-id="${escH(pkg.id)}" aria-label="One less ${escH(pkg.name)}" class="qty-btn w-8 h-8 rounded-full border border-[#DFCBB5] flex items-center justify-center text-[#5C3A32] hover:bg-[#FAF0E4] transition">−</button>
                    <span class="w-6 text-center font-bold text-sm">${qty}</span>
-                   <button type="button" data-action="inc" data-id="${escH(pkg.id)}" class="qty-btn w-8 h-8 rounded-full bg-[#8B1A24] text-white flex items-center justify-center hover:bg-[#70121B] transition"><i data-lucide="plus" class="w-3.5 h-3.5"></i></button>`}
+                   <button type="button" data-action="inc" data-id="${escH(pkg.id)}" aria-label="One more ${escH(pkg.name)}" class="qty-btn w-8 h-8 rounded-full bg-[#8B1A24] text-white flex items-center justify-center hover:bg-[#70121B] transition">+</button>`}
             </div>
           </div>
         </div>`;
@@ -1076,14 +919,6 @@
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">${items.map(menuCardHtml).join('')}</div>
         </section>`).join('');
-    }
-
-    function renderPoster() {
-      if (!POSTER_IMAGE) return;
-      ['poster-thumb-img', 'poster-full-img'].forEach(id => {
-        const img = document.getElementById(id);
-        if (img && img.getAttribute('src') !== POSTER_IMAGE) img.src = POSTER_IMAGE;
-      });
     }
 
     function renderCartAndDates() {
@@ -1207,7 +1042,7 @@
                 </div>
               </div>
               <div class="flex flex-col gap-1 shrink-0">
-                <button type="button" data-me-hide="${escH(p.id)}" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition ${p.hidden ? 'bg-[#2D1815] text-white border-[#2D1815]' : 'bg-white text-[#5C3A32] border-[#DFCBB5] hover:bg-[#FAF0E4]'}">${p.hidden ? 'Show to customers' : 'Hide from customers'}</button>
+                <button type="button" data-me-hide="${escH(p.id)}" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition ${p.hidden ?'bg-[#2D1815] text-white border-[#2D1815]' : 'bg-white text-[#5C3A32] border-[#DFCBB5] hover:bg-[#FAF0E4]'}">${p.hidden ? 'Show to customers' : 'Hide from customers'}</button>
                 <button type="button" data-me-del="${escH(p.id)}" class="px-2.5 py-1 rounded-lg bg-[#FDE4E7] text-[#8B1A24] text-[11px] font-semibold hover:bg-[#FBD5DB]">Delete</button>
               </div>
             </div>
@@ -1221,21 +1056,21 @@
 
             <div class="flex flex-wrap items-center gap-2 text-[11px]">
               <label class="px-2.5 py-1 rounded-lg border border-[#E2C693] bg-[#FFF9EC] font-semibold text-[#6E4912] cursor-pointer hover:bg-[#F7E5C4]">
-                Upload image to Supabase
-                <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" data-me-image-file="${escH(p.id)}" class="hidden" />
+                Choose photo
+                <input type="file" accept="image/*" data-me-image-file="${escH(p.id)}" class="hidden" />
               </label>
               <button type="button" data-me-reset="${escH(p.id)}" class="px-2.5 py-1 rounded-lg bg-[#FDE4E7] text-[#8B1A24] font-semibold">Clear photo</button>
               <span class="ml-auto text-[10px] text-[#B39C86]">ID: ${escH(p.id)}</span>
             </div>
 
             <div class="grid grid-cols-6 gap-2">
-              <input data-me="name" data-id="${escH(p.id)}" value="${escH(p.name)}" class="${inp} col-span-4" placeholder="Name" />
-              <input data-me="price" data-id="${escH(p.id)}" type="number" min="0.5" step="0.5" value="${p.price}" class="${inp} col-span-2" placeholder="RM" />
-              <input data-me="tagsText" data-id="${escH(p.id)}" value="${escH(tagsOf(p).join(', '))}" class="${inp} col-span-6" placeholder="Tags, separated by commas (e.g. Christmas, Brownies)" />
-              <input data-me="badge" data-id="${escH(p.id)}" value="${escH(p.badge || '')}" class="${inp} col-span-3" placeholder="Badge" />
-              <input data-me="promo" data-id="${escH(p.id)}" value="${escH(p.promo || '')}" class="${inp} col-span-3" placeholder="Promo line" />
-              <textarea data-me="desc" data-id="${escH(p.id)}" rows="2" class="${inp} col-span-6" placeholder="Description">${escH(p.desc || '')}</textarea>
-              <input data-me="imageUrl" data-id="${escH(p.id)}" value="${escH(p.imageUrl || '')}" class="${inp} col-span-6" placeholder="Image link (or upload above)" />
+              <input data-me="name" data-id="${escH(p.id)}" value="${escH(p.name)}" class="${inp} col-span-4" placeholder="Name" aria-label="Item name" />
+              <input data-me="price" data-id="${escH(p.id)}" type="number" min="0.5" step="0.5" value="${p.price}" class="${inp} col-span-2" placeholder="RM" aria-label="Price" />
+              <input data-me="tagsText" data-id="${escH(p.id)}" value="${escH(tagsOf(p).join(', '))}" class="${inp} col-span-6" placeholder="Tags, separated by commas (e.g. Christmas, Brownies)" aria-label="Tags" />
+              <input data-me="badge" data-id="${escH(p.id)}" value="${escH(p.badge || '')}" class="${inp} col-span-3" placeholder="Badge" aria-label="Badge" />
+              <input data-me="promo" data-id="${escH(p.id)}" value="${escH(p.promo || '')}" class="${inp} col-span-3" placeholder="Promo line" aria-label="Promo line" />
+              <textarea data-me="desc" data-id="${escH(p.id)}" rows="2" class="${inp} col-span-6" placeholder="Description" aria-label="Description">${escH(p.desc || '')}</textarea>
+              <input data-me="imageUrl" data-id="${escH(p.id)}" value="${escH(p.imageUrl || '')}" class="${inp} col-span-6" placeholder="Image link (or choose a photo above)" aria-label="Image link" />
             </div>
           </div>
         `;
@@ -1251,19 +1086,19 @@
         const opts = [];
         for (let m = 5 * 60; m <= 23 * 60 + 45; m += 15) opts.push(String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'));
         if (value && !opts.includes(value)) { opts.push(value); opts.sort(); }
-        return `<select data-sw="${idx}" data-field="${field}" class="${inp} w-[6.75rem] bg-white">${opts.map(o => `<option value="${o}" ${o === value ? 'selected' : ''}>${fmt12(o)}</option>`).join('')}</select>`;
+        return `<select data-sw="${idx}" data-field="${field}" class="${inp} w-[6.75rem] bg-white" aria-label="${field}">${opts.map(o => `<option value="${o}" ${o === value ? 'selected' : ''}>${fmt12(o)}</option>`).join('')}</select>`;
       };
       box.innerHTML = DELIVERY_WAVES.map((w, idx) => `
         <div class="rounded-xl border border-[#EEDFCC] bg-[#FDFBF8] p-3 flex flex-wrap items-end gap-x-4 gap-y-2.5 text-xs">
           <div class="grow basis-32">
             <label class="block text-[10px] text-[#7D5A50] font-semibold mb-1">Date Label</label>
-            <input data-sw="${idx}" data-field="label" value="${escH(w.label)}" class="${inp} w-full" />
+            <input data-sw="${idx}" data-field="label" value="${escH(w.label)}" class="${inp} w-full" aria-label="Date label" />
           </div>
           <div class="">
             <label class="block text-[10px] text-[#7D5A50] font-semibold mb-1">Dropoff / Delivery</label>
             <div class="flex items-center gap-1">
               ${timeSel(idx, 'dStart', w.dStart)}
-              <span>–</span>
+              <span>-</span>
               ${timeSel(idx, 'dEnd', w.dEnd)}
             </div>
           </div>
@@ -1271,13 +1106,13 @@
             <label class="block text-[10px] text-[#7D5A50] font-semibold mb-1">Pickup Time</label>
             <div class="flex items-center gap-1">
               ${timeSel(idx, 'pStart', w.pStart)}
-              <span>–</span>
+              <span>-</span>
               ${timeSel(idx, 'pEnd', w.pEnd)}
             </div>
           </div>
           <div class="">
             <label class="block text-[10px] text-[#7D5A50] font-semibold mb-1">Slots Left</label>
-            <input data-sw="${idx}" data-field="slots" type="number" min="0" value="${w.slots}" class="${inp} w-20" />
+            <input data-sw="${idx}" data-field="slots" type="number" min="0" value="${w.slots}" class="${inp} w-20" aria-label="Slots left" />
           </div>
           <div class="flex items-center gap-2 py-1.5">
             <label class="inline-flex items-center gap-1 font-semibold text-[#5C3A32]">
@@ -1340,7 +1175,7 @@
               <span><strong>Total:</strong> RM${o.total.toFixed(2)}</span>
             </div>
             <a href="https://wa.me/${WA_NUMBER}?text=${waText}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#25D366] text-white text-xs font-semibold hover:opacity-95 transition">
-              <i data-lucide="message-circle" class="w-3.5 h-3.5"></i> Send Receipt to @bakesbitesmy
+              Send Receipt to @bakesbitesmy
             </a>
           </div>
         `;
@@ -1431,7 +1266,7 @@
         <div class="p-3 rounded-xl bg-[#FAF4EC] flex items-center justify-between">
           <div>
             <div class="font-semibold text-[#2D1815]">Signature Sea Salt Brookie Dough</div>
-            <div class="text-[#7D5A50]">100g per pouch • Can bake 1–2 weeks ahead</div>
+            <div class="text-[#7D5A50]">100g per pouch • Can bake 1-2 weeks ahead</div>
           </div>
           <span class="px-2.5 py-1 rounded-lg bg-[#8B6220] text-white font-bold">${(totalPouches * 0.1).toFixed(1)} kg</span>
         </div>
@@ -1465,8 +1300,8 @@
           <tr>
             <td class="py-2.5 pr-3 font-medium text-[#2D1815]">${escH(ing.name)}</td>
             <td class="py-2.5 px-2 font-mono">${withWastage.toFixed(1)} ${escH(ing.unit)}</td>
-            <td class="py-2.5 px-2"><input type="number" step="0.5" min="0" data-ing-id="${ing.id}" data-field="onHand" value="${ing.onHand}" class="ing-input w-20 rounded-lg border border-[#DFCBB5] px-2 py-1 text-xs" /></td>
-            <td class="py-2.5 px-2"><input type="number" step="1" min="0" max="50" data-ing-id="${ing.id}" data-field="wastagePct" value="${ing.wastagePct}" class="ing-input w-14 rounded-lg border border-[#DFCBB5] px-2 py-1 text-xs" />%</td>
+            <td class="py-2.5 px-2"><input type="number" step="0.5" min="0" data-ing-id="${ing.id}" data-field="onHand" value="${ing.onHand}" class="ing-input w-20 rounded-lg border border-[#DFCBB5] px-2 py-1 text-xs" aria-label="On hand ${escH(ing.name)}" /></td>
+            <td class="py-2.5 px-2"><input type="number" step="1" min="0" max="50" data-ing-id="${ing.id}" data-field="wastagePct" value="${ing.wastagePct}" class="ing-input w-14 rounded-lg border border-[#DFCBB5] px-2 py-1 text-xs" aria-label="Wastage percent ${escH(ing.name)}" />%</td>
             <td class="py-2.5 px-2 text-emerald-700 font-medium">${escH(ing.bulkSaving)}</td>
             <td class="py-2.5 pl-2"><span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${ok ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-700'}">${ok ? 'Stock OK' : 'Restock'}</span></td>
           </tr>`;
@@ -1479,8 +1314,8 @@
           <tr>
             <td class="py-2.5 pr-3 font-medium text-[#2D1815]">${escH(c.name)}</td>
             <td class="py-2.5 px-2 font-semibold">RM${c.price.toFixed(2)}</td>
-            <td class="py-2.5 px-2"><input type="number" step="0.5" min="0" data-cost-id="${escH(c.id)}" data-field="ingCost" value="${c.ingCost.toFixed(2)}" class="cost-input w-20 rounded-lg border border-[#DFCBB5] px-2 py-1 text-xs" /></td>
-            <td class="py-2.5 px-2"><input type="number" step="0.5" min="0" data-cost-id="${escH(c.id)}" data-field="packCost" value="${c.packCost.toFixed(2)}" class="cost-input w-20 rounded-lg border border-[#DFCBB5] px-2 py-1 text-xs" /></td>
+            <td class="py-2.5 px-2"><input type="number" step="0.5" min="0" data-cost-id="${escH(c.id)}" data-field="ingCost" value="${c.ingCost.toFixed(2)}" class="cost-input w-20 rounded-lg border border-[#DFCBB5] px-2 py-1 text-xs" aria-label="Ingredient cost ${escH(c.name)}" /></td>
+            <td class="py-2.5 px-2"><input type="number" step="0.5" min="0" data-cost-id="${escH(c.id)}" data-field="packCost" value="${c.packCost.toFixed(2)}" class="cost-input w-20 rounded-lg border border-[#DFCBB5] px-2 py-1 text-xs" aria-label="Packaging cost ${escH(c.name)}" /></td>
             <td class="py-2.5 px-2 font-bold ${profit >= 0 ? 'text-emerald-700' : 'text-red-600'}">RM${profit.toFixed(2)}</td>
             <td class="py-2.5 pl-2 font-semibold text-[#8B1A24]">${margin.toFixed(1)}%</td>
           </tr>`;
@@ -1582,7 +1417,7 @@
                   </select>`}
             </div>
           </div>`;
-      }).join('');
+      }).join('') || `<p class="text-xs text-[#7D5A50] italic py-3 text-center">No orders yet.</p>`;
     }
 
     function renderBakerInbox() {
@@ -1623,7 +1458,7 @@
       document.getElementById('ledger-tax-compliance').innerHTML = `
         <div><strong>SSM / Tax Note:</strong> Keep supplier receipts for raw ingredients &amp; packaging.</div>
         <div><strong>Delivery Cost Allocation:</strong> Fuel &amp; tolls logged here can be deducted against delivery fees.</div>
-        <div><strong>Data:</strong> Entries stored locally &amp; synced across team devices via live channel.</div>
+        <div><strong>Data:</strong> Entries are kept for this session only. Export CSV to save a copy.</div>
       `;
 
       const countEl = document.getElementById('ledger-entry-count');
@@ -1638,8 +1473,8 @@
             <td class="py-2 pr-2 text-[#7D5A50]">${escH(e.date)}</td>
             <td class="py-2 px-2 font-medium text-[#2D1815]">${escH(e.account)}</td>
             <td class="py-2 px-2 text-[#4A251D]">${escH(e.desc)}</td>
-            <td class="py-2 px-2 text-right">${e.type === 'debit' ? 'RM' + amt.toFixed(2) : '—'}</td>
-            <td class="py-2 px-2 text-right">${e.type === 'credit' ? 'RM' + amt.toFixed(2) : '—'}</td>
+            <td class="py-2 px-2 text-right">${e.type === 'debit' ? 'RM' + amt.toFixed(2) : '-'}</td>
+            <td class="py-2 px-2 text-right">${e.type === 'credit' ? 'RM' + amt.toFixed(2) : '-'}</td>
             <td class="py-2 pl-2 text-right font-semibold">RM${running.toFixed(2)}</td>
             <td class="py-2 pl-2 text-right"><button data-del-ledger="${idx}" class="text-red-600 font-semibold hover:underline">Delete</button></td>
           </tr>`;
@@ -1689,7 +1524,6 @@
     function renderAll() {
       renderHeader();
       renderPackages();
-      renderPoster();
       renderCartAndDates();
       renderMyOrders();
       renderBakerAdmin();
@@ -1701,7 +1535,6 @@
       renderPackingAndDelivery();
       renderAccountLedger();
       renderTeamChat();
-      if (window.lucide) lucide.createIcons();
     }
 
     // ================================================================
@@ -1735,26 +1568,15 @@
     }
 
     // ================================================================
-    // 9. SUPABASE IMAGE UPLOAD (menu photos — no ntfy)
+    // 9. PHOTO HANDLING (in-memory data URLs, no network upload)
     // ================================================================
-    function fileExt(name) {
-      const m = /\.([a-z0-9]+)$/i.exec(String(name || ''));
-      return m ? m[1].toLowerCase() : 'jpg';
-    }
-
-    async function uploadMenuImage(file, itemId) {
-      if (!firebaseAuth.currentUser) {
-        showToast('Sign in as Bakery Team first to upload photos.');
-        return null;
-      }
-      const ext = fileExt(file.name);
-      const path = `menu/${itemId}-${Date.now()}.${ext}`;
-      const { error } = await supabaseClient.storage
-        .from(SUPABASE_IMAGE_BUCKET)
-        .upload(path, file, { cacheControl: '31536000', contentType: file.type || 'image/jpeg', upsert: false });
-      if (error) throw error;
-      const { data } = supabaseClient.storage.from(SUPABASE_IMAGE_BUCKET).getPublicUrl(path);
-      return data && data.publicUrl ? data.publicUrl : null;
+    function readImageAsDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result || ''));
+        reader.onerror = () => reject(new Error('Could not read the image file.'));
+        reader.readAsDataURL(file);
+      });
     }
 
     // ================================================================
@@ -1768,8 +1590,11 @@
       });
       document.getElementById('btn-back-to-menu').addEventListener('click', () => switchTab('menu'));
       document.getElementById('btn-login-open').addEventListener('click', () => {
-        if (state.isTeamUnlocked) { firebaseAuth.signOut(); }
-        else openLoginModal();
+        if (state.isTeamUnlocked) {
+          state.isTeamUnlocked = false;
+          showToast('Signed out of Bakery Team.');
+          renderAll();
+        } else openLoginModal();
       });
       document.getElementById('btn-login-close').addEventListener('click', () => document.getElementById('modal-login').classList.add('hidden'));
 
@@ -1785,7 +1610,6 @@
         }
         err.classList.add('hidden');
         state.user = { name, phone };
-        savePersisted();
         document.getElementById('modal-login').classList.add('hidden');
         showToast(`Welcome, ${name}!`);
         renderAll();
@@ -1794,39 +1618,40 @@
       // Team sign-in
       document.getElementById('btn-team-auth').addEventListener('click', () => {
         if (state.isTeamUnlocked) {
-          firebaseAuth.signOut();
+          state.isTeamUnlocked = false;
           document.getElementById('modal-login').classList.add('hidden');
+          showToast('Signed out of Bakery Team.');
+          renderAll();
         } else {
           document.getElementById('modal-login').classList.add('hidden');
           document.getElementById('modal-team').classList.remove('hidden');
         }
       });
       document.getElementById('btn-team-close').addEventListener('click', () => document.getElementById('modal-team').classList.add('hidden'));
-      document.getElementById('team-form').addEventListener('submit', async e => {
+      document.getElementById('team-form').addEventListener('submit', e => {
         e.preventDefault();
         const err = document.getElementById('team-error');
-        err.classList.add('hidden');
-        try {
-          await firebaseAuth.signInWithEmailAndPassword(
-            document.getElementById('team-email').value.trim(),
-            document.getElementById('team-password').value
-          );
-          document.getElementById('modal-team').classList.add('hidden');
-        } catch (ex) {
+        const pin = document.getElementById('team-pin').value;
+        if (pin !== TEAM_PIN) {
           err.classList.remove('hidden');
+          return;
         }
+        err.classList.add('hidden');
+        state.isTeamUnlocked = true;
+        document.getElementById('team-pin').value = '';
+        document.getElementById('modal-team').classList.add('hidden');
+        showToast('Bakery Team unlocked.');
+        renderAll();
       });
 
       // Menu search / tag filter
       document.getElementById('menu-search').addEventListener('input', e => {
         state.menuSearch = e.target.value;
         renderPackages();
-        if (window.lucide) lucide.createIcons();
       });
       document.getElementById('menu-category-filter').addEventListener('change', e => {
         state.menuCategory = e.target.value;
         renderPackages();
-        if (window.lucide) lucide.createIcons();
       });
 
       // Poster modal
@@ -1843,368 +1668,74 @@
       document.getElementById('delivery-address').addEventListener('input', e => { state.address = e.target.value; });
       document.getElementById('gift-note').addEventListener('input', e => { state.giftNote = e.target.value; });
 
-      // Delegated clicks: cart, menu editor, schedule, orders, ledger, chat
-      document.addEventListener('click', async e => {
-        const t = e.target.closest('button, [data-cart-inc], [data-cart-dec], [data-cart-remove]');
-        if (!t) return;
-
-        // Menu +/- 
-        if (t.dataset.action === 'inc' || t.dataset.action === 'dec' || t.dataset.action === 'bundle3') {
-          const id = t.dataset.id;
-          const pkg = PACKAGES.find(p => p.id === id);
-          if (!pkg || !isItemAvailable(pkg)) return;
-          const cur = state.cart[id] || 0;
-          state.cart[id] = t.dataset.action === 'inc' ? cur + 1
-            : t.dataset.action === 'dec' ? Math.max(0, cur - 1)
-            : cur + 3;
-          if (state.cart[id] === 0) delete state.cart[id];
-          refreshNow();
-          return;
-        }
-        if (t.dataset.cartInc || t.dataset.cartDec || t.dataset.cartRemove) {
-          const id = t.dataset.cartInc || t.dataset.cartDec || t.dataset.cartRemove;
-          const pkg = PACKAGES.find(p => p.id === id);
-          if (!pkg) return;
-          const cur = state.cart[id] || 0;
-          state.cart[id] = t.dataset.cartRemove ? 0 : t.dataset.cartInc ? cur + 1 : Math.max(0, cur - 1);
-          if (state.cart[id] === 0) delete state.cart[id];
-          refreshNow();
-          return;
-        }
-
-        // Date select
-        if (t.dataset.date) {
-          if (t.disabled) return;
-          state.selectedDate = t.dataset.date;
-          renderCartAndDates();
-          return;
-        }
-
-        // Menu editor: hide / delete / availability / reset photo
-        if (t.dataset.meHide) {
-          const p = PACKAGES.find(x => x.id === t.dataset.meHide);
-          if (p) { p.hidden = !p.hidden; saveMenuToFirebase(); refreshNow(); }
-          return;
-        }
-        if (t.dataset.meDel) {
-          const id = t.dataset.meDel;
-          if (!confirm('Delete this menu item?')) return;
-          const idx = PACKAGES.findIndex(p => p.id === id);
-          if (idx >= 0) PACKAGES.splice(idx, 1);
-          saveMenuToFirebase();
-          refreshNow();
-          return;
-        }
-        if (t.dataset.meAvail) {
-          const p = PACKAGES.find(x => x.id === t.dataset.meAvail);
-          if (p) { p.availability = t.dataset.val; saveMenuToFirebase(); refreshNow(); }
-          return;
-        }
-        if (t.dataset.meReset) {
-          const p = PACKAGES.find(x => x.id === t.dataset.meReset);
-          if (p) { p.imageUrl = ''; saveMenuToFirebase(); refreshNow(); }
-          return;
-        }
-
-        // Schedule remove
-        if (t.dataset.swDel !== undefined) {
-          DELIVERY_WAVES.splice(Number(t.dataset.swDel), 1);
-          savePersisted();
-          refreshNow();
-          return;
-        }
-
-        // Orders: verify / packing / status
-        if (t.dataset.verifyId) {
-          const o = state.orders.find(x => x.id === t.dataset.verifyId);
-          if (o) {
-            o.status = 'Confirmed & Baking';
-            o.isNew = false;
-            state.ledger.push({
-              date: new Date().toISOString().slice(0, 10),
-              account: '4000 - Sales / Other Income',
-              desc: `Order ${o.id} — ${o.customerName}`,
-              type: 'credit',
-              amount: Number(o.total || 0)
-            });
-            savePersisted();
-            refreshNow();
-            showToast('Payment confirmed & posted to ledger.');
-          }
-          return;
-        }
-
-        // Ledger delete
-        if (t.dataset.delLedger !== undefined) {
-          state.ledger.splice(Number(t.dataset.delLedger), 1);
-          savePersisted();
-          refreshNow();
-          return;
-        }
-
-        // Chat channel
-        if (t.dataset.chatCh) {
-          state.chatChannel = t.dataset.chatCh;
-          renderTeamChat();
-          return;
-        }
-
-        // Minimise / expand orders
-        if (t.dataset.minOrder) {
-          minimised.push(t.dataset.minOrder);
-          renderMyOrders();
-          return;
-        }
-        if (t.dataset.expOrder) {
-          minimised = minimised.filter(x => x !== t.dataset.expOrder);
-          renderMyOrders();
-          return;
-        }
-
-        // Order alert modal
-        if (t.id === 'oa-view') {
-          document.getElementById('modal-order-alert').classList.add('hidden');
-          switchTab('baker');
-          return;
-        }
-        if (t.id === 'oa-dismiss') {
-          document.getElementById('modal-order-alert').classList.add('hidden');
-          return;
-        }
+      // DuitNow modal close
+      document.getElementById('btn-duitnow-close').addEventListener('click', () => {
+        document.getElementById('modal-duitnow').classList.add('hidden');
       });
 
-      // Packing checkboxes
-      document.addEventListener('change', e => {
-        const el = e.target;
-        if (el.dataset && el.dataset.packId) {
-          const o = state.orders.find(x => x.id === el.dataset.packId);
-          if (o) {
-            o.packedChecks = o.packedChecks || { box: false, ribbon: false, tag: false };
-            o.packedChecks[el.dataset.packKey] = el.checked;
-            savePersisted();
-          }
-        }
-        if (el.dataset && el.dataset.statusId) {
-          const o = state.orders.find(x => x.id === el.dataset.statusId);
-          if (o) { o.status = el.value; savePersisted(); }
-        }
-        if (el.classList && el.classList.contains('ing-input')) {
-          const ing = state.ingredients.find(x => x.id === el.dataset.ingId);
-          if (ing) { ing[el.dataset.field] = Number(el.value); savePersisted(); renderBakerAdmin(); }
-        }
-        if (el.classList && el.classList.contains('cost-input')) {
-          const c = state.costing.find(x => x.id === el.dataset.costId);
-          if (c) { c[el.dataset.field] = Number(el.value); savePersisted(); renderBakerAdmin(); }
-        }
-        if (el.dataset && el.dataset.sw !== undefined && el.dataset.field) {
-          const w = DELIVERY_WAVES[Number(el.dataset.sw)];
-          if (w) {
-            w[el.dataset.field] = el.type === 'checkbox' ? el.checked
-              : el.type === 'number' ? Number(el.value) : el.value;
-            savePersisted();
-          }
-        }
-        // Menu editor fields (live as typed)
-        if (el.dataset && el.dataset.me) {
-          const p = PACKAGES.find(x => x.id === el.dataset.id);
-          if (p) {
-            const f = el.dataset.me;
-            if (f === 'tagsText') p.tags = parseTags(el.value);
-            else if (f === 'price') p.price = Number(el.value);
-            else p[f] = el.value;
-            saveMenuToFirebase();
-          }
-        }
-      });
-
-      // Menu image file input
-      document.addEventListener('change', async e => {
-        const el = e.target;
-        if (!(el.dataset && el.dataset.meImageFile)) return;
-        const file = el.files && el.files[0];
-        if (!file) return;
-        if (file.size > 8 * 1024 * 1024) { showToast('Image too large — please use under 8 MB.'); return; }
-        showToast('Uploading photo…');
-        try {
-          const url = await uploadMenuImage(file, el.dataset.meImageFile);
-          if (!url) { showToast('Upload failed.'); return; }
-          const p = PACKAGES.find(x => x.id === el.dataset.meImageFile);
-          if (p) { p.imageUrl = url; saveMenuToFirebase(); refreshNow(); }
-          showToast('Photo saved — customers will see it.');
-        } catch (ex) {
-          console.error(ex);
-          showToast('Upload failed: ' + (ex.message || 'check Supabase bucket permissions.'));
-        }
-      });
-
-      // Schedule text inputs also update on input (live)
-      document.addEventListener('input', e => {
-        const el = e.target;
-        if (el.dataset && el.dataset.sw !== undefined && el.dataset.field && el.type === 'text') {
-          const w = DELIVERY_WAVES[Number(el.dataset.sw)];
-          if (w) { w[el.dataset.field] = el.value; savePersisted(); }
-        }
-      });
-
-      // Add date
-      document.getElementById('btn-add-wave').addEventListener('click', () => {
-        DELIVERY_WAVES.push({ id: 'wave-' + Date.now(), label: 'New Date', note: '', dStart: '11:00', dEnd: '15:00', pStart: '11:00', pEnd: '15:00', slots: 4, open: true });
-        savePersisted();
-        refreshNow();
-      });
-
-      // Add menu item
-      document.getElementById('btn-add-menu-item').addEventListener('click', () => {
-        const id = 'custom-' + Date.now();
-        PACKAGES.push(mk(id, 'New Menu Item', 25, 'New', 'Short promo line', 'Describe this bake…', 'Box', 'box', 'gift', '🍪', 'red', 0, 0, 0, 8, 2.5));
-        saveMenuToFirebase();
-        refreshNow();
-      });
-
-      // Checkout
-      document.getElementById('btn-place-order').addEventListener('click', () => {
-        const totals = calcTotals();
-        if (totals.totalQty === 0 || !state.selectedDate) return;
-        if (!state.user) { openLoginModal(); showToast('Please sign in to place your order.'); return; }
-        if (state.selectedZone !== 'pickup' && !state.address.trim()) { showToast('Please enter your delivery address.'); return; }
-        const wave = DELIVERY_WAVES.find(w => w.id === state.selectedDate);
-        const isPickup = state.selectedZone === 'pickup';
-        const items = PACKAGES.filter(p => (state.cart[p.id] || 0) > 0 && isItemAvailable(p))
-          .map(p => ({ id: p.id, name: p.name, price: p.price, qty: state.cart[p.id] }));
-        const order = {
-          id: 'BB' + Date.now().toString().slice(-6),
-          createdAt: new Date().toLocaleString('en-US', { hour12: true }).replace(/[\u202f\u00a0]/g, ' '),
-          customerName: state.user.name,
-          customerPhone: state.user.phone,
-          items,
-          total: totals.total,
-          subtotal: totals.netSubtotal,
-          deliveryFee: totals.deliveryFee,
-          zone: ZONES[state.selectedZone].label,
-          zoneKey: state.selectedZone,
-          address: isPickup ? 'Self-pickup — Subang Jaya / USJ' : state.address,
-          giftNote: state.giftNote,
-          deliveryDate: wave ? `${wave.label} • ${isPickup ? 'Pickup ' + fmtRange(wave.pStart, wave.pEnd) : 'Delivery ' + fmtRange(wave.dStart, wave.dEnd)}` : '',
-          status: 'Pending Payment Verification',
-          paymentRef: '',
-          isNew: true,
-          packedChecks: { box: false, ribbon: false, tag: false }
-        };
-        state.orders.push(order);
-        state.cart = {};
-        state.giftNote = '';
-        document.getElementById('gift-note').value = '';
-        savePersisted();
-        refreshNow();
-        // Show placed modal
-        document.getElementById('placed-id').textContent = order.id;
-        document.getElementById('placed-total').textContent = `RM${order.total.toFixed(2)}`;
-        document.getElementById('modal-placed').classList.remove('hidden');
-      });
-
-      document.getElementById('btn-placed-close').addEventListener('click', () => {
-        document.getElementById('modal-placed').classList.add('hidden');
-        switchTab('menu');
-      });
-      document.getElementById('btn-placed-view').addEventListener('click', () => {
-        document.getElementById('modal-placed').classList.add('hidden');
-        switchTab('orders');
-      });
-
-      // Ledger form
-      document.getElementById('ledger-entry-form').addEventListener('submit', e => {
-        e.preventDefault();
-        const account = document.getElementById('le-account').value;
-        const desc = document.getElementById('le-desc').value.trim();
-        const type = document.getElementById('le-type').value;
-        const amount = Number(document.getElementById('le-amount').value);
-        if (!desc || !(amount > 0)) return;
-        state.ledger.push({ date: new Date().toISOString().slice(0, 10), account, desc, type, amount });
-        savePersisted();
-        document.getElementById('le-desc').value = '';
-        document.getElementById('le-amount').value = '';
-        refreshNow();
-        showToast('Entry posted to ledger.');
-      });
-
-      // Chat send
-      document.getElementById('chat-send-form').addEventListener('submit', e => {
-        e.preventDefault();
-        const input = document.getElementById('chat-input');
-        const text = input.value.trim();
-        if (!text) return;
-        const sender = (document.getElementById('chat-name').value.trim() || 'Team');
-        state.chatMessages[state.chatChannel] = state.chatMessages[state.chatChannel] || [];
-        state.chatMessages[state.chatChannel].push({ sender, text, time: fmtClock(new Date()) });
-        input.value = '';
-        savePersisted();
-        renderTeamChat();
-      });
-    }
-
-    // ================================================================
-    // 11. INIT
-    // ================================================================
-    function initFirebaseListeners() {
-      // Customer-facing menu (readable by everyone)
-      firebaseDb.ref('menu').on('value', snap => {
-        const data = snap.val();
-        if (!Array.isArray(data)) return;
-        firebaseApplying = true;
-        data.forEach(m => {
-          const p = PACKAGES.find(x => x.id === m.id);
-          if (p) Object.assign(p, m);
+      // Fuel calculator inputs
+      ['calc-km', 'calc-kml', 'calc-fuel-price', 'calc-tolls'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener('input', () => {
+          state.fuelCalc = {
+            km: Number(document.getElementById('calc-km').value) || 0,
+            kml: Number(document.getElementById('calc-kml').value) || 1,
+            fuelPrice: Number(document.getElementById('calc-fuel-price').value) || 0,
+            tolls: Number(document.getElementById('calc-tolls').value) || 0
+          };
+          renderPackingAndDelivery();
         });
-        firebaseApplying = false;
-        renderPackages();
-        renderMenuEditor();
-        if (window.lucide) lucide.createIcons();
-      }, err => console.warn('Menu listener error:', err));
-
-      // Shared team data (protected by database rules for authorised team)
-      firebaseDb.ref('shared').on('value', snap => {
-        const data = snap.val();
-        if (!data) { firebaseReady = true; return; }
-        firebaseApplying = true;
-        if (Array.isArray(data.orders)) state.orders = data.orders.filter(Boolean);
-        if (Array.isArray(data.ledger)) state.ledger = data.ledger.filter(Boolean);
-        if (data.chatMessages) state.chatMessages = data.chatMessages;
-        if (Array.isArray(data.waves) && data.waves.length) {
-          DELIVERY_WAVES.length = 0;
-          data.waves.forEach(w => DELIVERY_WAVES.push(w));
-        }
-        if (Array.isArray(data.ingredients)) state.ingredients = data.ingredients;
-        if (Array.isArray(data.costing)) state.costing = data.costing;
-        firebaseApplying = false;
-        firebaseReady = true;
-        renderAll();
-      }, err => {
-        console.warn('Shared listener error (team data is protected):', err);
-        firebaseReady = true;
       });
 
-      firebaseAuth.onAuthStateChanged(user => {
-        if (user) {
-          state.isTeamUnlocked = true;
-          firebaseTeamAuthorized = true;
-          document.getElementById('sync-pill').textContent = 'Team synced';
-          document.getElementById('sync-pill').className = 'px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 font-semibold';
-        } else {
-          state.isTeamUnlocked = false;
-          firebaseTeamAuthorized = false;
-          document.getElementById('sync-pill').textContent = 'Customer mode';
-          document.getElementById('sync-pill').className = 'px-2.5 py-1 rounded-full bg-[#F5EBE0] text-[#7D5A50] font-semibold';
-        }
-        renderAll();
+      // Avoid tolls toggle
+      document.getElementById('toggle-avoid-tolls').addEventListener('change', e => {
+        state.avoidTolls = e.target.checked;
+        renderPackingAndDelivery();
       });
-    }
 
-    document.addEventListener('DOMContentLoaded', () => {
-      loadPersisted();
-      // A returned team session restores itself through onAuthStateChanged
-      wireEvents();
-      initFirebaseListeners();
-      // Small safety net so a slow Google Fonts/CDN load never blocks first paint
+      // Auto-sort zones
+      document.getElementById('btn-auto-optimize').addEventListener('click', () => {
+        const stops = getRouteDeliveries();
+        stops.sort((a, b) => (ZONES[a.zoneKey] ? ZONES[a.zoneKey].priority : 9) - (ZONES[b.zoneKey] ? ZONES[b.zoneKey].priority : 9));
+        showToast('Route sorted by zone priority.');
+        renderPackingAndDelivery();
+      });
+
+      // Wave filters
+      document.getElementById('admin-wave-filter').addEventListener('change', e => {
+        state.adminWaveFilter = e.target.value;
+        renderBakerAdmin();
+      });
+      document.getElementById('route-wave-select').addEventListener('change', e => {
+        state.routeWaveFilter = e.target.value;
+        renderPackingAndDelivery();
+      });
+
+      // Inbox mark all seen
+      document.getElementById('inbox-read-all').addEventListener('click', () => {
+        state.orders.forEach(o => { o.isNew = false; });
+        renderAll();
+        showToast('All orders marked as seen.');
+      });
+
+      // Export ledger CSV (in-memory blob)
+      document.getElementById('btn-export-ledger').addEventListener('click', () => {
+        const rows = [['Date', 'Account', 'Particulars', 'Debit', 'Credit']];
+        state.ledger.forEach(e => rows.push([e.date, e.account, e.desc, e.type === 'debit' ? e.amount : '', e.type ===e.amount : '']]);
+        const csv = rows.map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n');
+        const blob = new Blob([csv], { type: 'text/csv' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'bakesbites-ledger.csv';
+        a.click();
+        URL.revokeObjectURL(a.href);
+        showToast('Ledger exported.');
+      });
+
+      // Print receipt
+      document.getElementById('btn-print-receipt').addEventListener('click', () => window.print());
+
+      // Initial render
       renderAll();
     });
   </script>
