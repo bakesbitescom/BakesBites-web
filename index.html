@@ -941,13 +941,37 @@
     // ================================================================
     // 4. RENDER: HEADER & MENU
     // ================================================================
+    // Yellow number on "My Orders & Payment": orders that are still in progress, plus finished ones not yet viewed
+    const SEEN_DONE_KEY = 'bb_seen_done_v1';
+    function readSeenDone() {
+      try { const r = JSON.parse(localStorage.getItem(SEEN_DONE_KEY) || '[]'); return Array.isArray(r) ? r : []; } catch (e) { return []; }
+    }
+    function myOrdersList() {
+      return state.user ? state.orders.filter(o => o.customerPhone === state.user.phone) : [];
+    }
+    function updateOrdersBadge() {
+      const seen = readSeenDone();
+      const n = myOrdersList().filter(o => !(o.status === 'Delivered' && seen.includes(o.id))).length;
+      const badge = document.getElementById('orders-badge');
+      if (!badge) return;
+      badge.textContent = n;
+      badge.classList.toggle('hidden', n === 0);
+    }
+    // Called while the customer is looking at their orders: finished orders count as viewed
+    function markDeliveredSeen() {
+      const seen = readSeenDone();
+      let changed = false;
+      myOrdersList().forEach(o => { if (o.status === 'Delivered' && !seen.includes(o.id)) { seen.push(o.id); changed = true; } });
+      if (changed) {
+        try { localStorage.setItem(SEEN_DONE_KEY, JSON.stringify(seen.slice(-300))); } catch (e) {}
+        updateOrdersBadge();
+      }
+    }
+
     function renderHeader() {
       document.getElementById('header-user-label').textContent = state.isTeamUnlocked ? 'Bakery Team'
         : (state.user ? `${state.user.name} (${state.user.phone})` : 'Sign In');
-      const myCount = state.user ? state.orders.filter(o => o.customerPhone === state.user.phone).length : 0;
-      const badge = document.getElementById('orders-badge');
-      badge.textContent = myCount;
-      badge.classList.toggle('hidden', myCount === 0);
+      updateOrdersBadge();
 
       document.getElementById('nav-baker').classList.toggle('hidden', !state.isTeamUnlocked);
       document.getElementById('nav-kitchen').classList.toggle('hidden', !state.isTeamUnlocked);
@@ -1347,6 +1371,7 @@
             </a>
           </div>`;
       }).join('');
+      if (state.activeTab === 'orders') markDeliveredSeen();
     }
 
     function renderWaveFilters() {
